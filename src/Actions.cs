@@ -9,12 +9,36 @@ using Forms=System.Windows.Forms;
 
 namespace TideDock {
     internal sealed partial class DockWindow {
-        double pressedAt;
-        int FirstPin{get{return p.ShowStart?1:0;}}
-        int InsertSlot(double x){
-            int index=FirstPin;
-            while(index<catalog.Items.Count&&catalog.Items[index].Fixed&&x>shelf.Center(index))index++;
-            return index;
+        double releasedSince=-1;
+        void TrackReorder(Point pt){
+            if(pressed<0||shelf.Peek>=0)return;
+            if(shelf.Drag<0){
+                if(Math.Abs(pt.X-down.X)<=6||!catalog.SameSection(pressed,pressed))return;
+                ClosePicker();
+                selected=-1;visibleByKey=false;
+                shelf.Drag=pressed;
+            }
+            int destination=shelf.Closest(pt.X);
+            bool valid=pt.Y>=-2&&pt.Y<=shelf.HitHeight+8&&pt.X>=shelf.LeftEdge-7&&
+                pt.X<=shelf.LeftEdge+shelf.Total+7&&!shelf.InStatusColumn(pt.X)&&
+                catalog.SameSection(pressed,destination);
+            shelf.DragX=pt.X;
+            shelf.DropIndex=valid?destination:-1;
+        }
+        bool FinishReorder(Point pt){
+            // A quick flick can finish between two animation frames.
+            TrackReorder(pt);
+            int from=pressed,to=shelf.DropIndex;
+            bool dragged=shelf.Drag>=0;
+            EndDrag();
+            if(dragged&&catalog.MoveWithinSection(from,to)){
+                // The slot count and separators are unchanged. Keep the current
+                // magnification and let the normal frame loop settle in place.
+                saveAfter=Now+120;
+                shelf.InvalidateVisual();
+                Frames(true);
+            }
+            return dragged;
         }
         int Choice(){
             if(shelf.Peek>=0&&shelf.Peek<catalog.Items.Count)return shelf.Peek;
@@ -27,25 +51,20 @@ namespace TideDock {
             if(status>=0){e.Handled=true;StatusClick(status);return;}
             if(shelf.Peek<0&&shelf.InStatusColumn(CursorPoint().X))return;
             CancelPanelRequest();
-            down=CursorPoint();pressed=Choice();pressedAt=Now;
-            Mouse.Capture(shelf);
+            down=CursorPoint();pressed=Choice();releasedSince=-1;
+            if(!Mouse.Capture(shelf))EndDrag();
             e.Handled=true;
         }
         void EndDrag(){
-            pressed=-1;shelf.Drag=-1;shelf.DropIndex=-1;
+            pressed=-1;shelf.ClearDrag();
             if(Mouse.Captured==shelf)Mouse.Capture(null);
             shelf.InvalidateVisual();
         }
         void Release(object o,MouseButtonEventArgs e){
             if(pressed<0)return;
-            int idx=pressed,to=shelf.DropIndex;
-            EndDrag();
-            if(to>=0){
-                int pos=to-FirstPin;
-                if(idx<to)pos--;
-                catalog.SetPin(catalog.Items[idx].Pin,Math.Max(0,pos));
-                Updated();
-            }else if((CursorPoint()-down).Length<12)Open(idx,(Keyboard.Modifiers&ModifierKeys.Shift)!=0);
+            int idx=pressed;
+            Point pt=CursorPoint();
+            if(!FinishReorder(pt)&&(pt-down).Length<12)Open(idx,(Keyboard.Modifiers&ModifierKeys.Shift)!=0);
             e.Handled=true;
         }
         void Updated(){

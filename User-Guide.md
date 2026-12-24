@@ -1,4 +1,4 @@
-# TideDock 1.4.2 User Guide
+# TideDock 1.4.3 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The main 
 
 ## First launch
 
-1. Download [`TideDock-1.4.2-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.4.2/TideDock-1.4.2-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.2).
+1. Download [`TideDock-1.4.3-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.4.3/TideDock-1.4.3-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.3).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -34,8 +34,16 @@ Double-click `TideDock.exe` again to open settings.
 ## Pin and arrange icons
 
 - Drag a local app, shortcut, file, or folder to the app area of the dock. Release when you see **固定到程序坞** (Pin to dock). You can also right-click an existing icon and select **添加应用或快捷方式…** (Add app or shortcut).
-- Right-click a running app and choose **固定到程序坞**. Drag pinned icons to reorder them.
+- Right-click a running app and choose **固定到程序坞**.
 - Right-click and choose **取消固定** (Unpin) to remove a pin. The original file or app stays in place. A running app may still appear on the dock.
+
+### Reorder icons
+
+Hold an icon and drag it horizontally. A blue marker shows where it will land. Release to place it, or drag up out of the dock and release to cancel. TideDock saves your order locally.
+
+- **Pinned items** can move within the pinned section.
+- **Running apps** can move within the middle section. Dragging a running app leaves it unpinned. Its icon disappears when you close it. Reopened apps follow your saved order, with new apps at the end.
+- **Shortcuts on the right** let you swap Downloads and Recycle Bin. The desktop button stays at the far right. Status items stay in place.
 
 ## System tray and Recycle Bin
 

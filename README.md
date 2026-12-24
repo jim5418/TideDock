@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.4.2/TideDock-1.4.2-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.4.2">v1.4.2 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.4.3/TideDock-1.4.3-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.4.3">v1.4.3 · Release notes</a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.4.2)下载 **`TideDock-1.4.2-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.4.3)下载 **`TideDock-1.4.3-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启 / Allow」即可开启。选择「暂不开启 / Skip」、关闭弹窗或按 Esc 都不会开启。
 
@@ -39,7 +39,10 @@
 | 预览大小 | 缩略图画面参照 Windows 原生预览，最大为 200 × 110 逻辑像素。大窗口预览尽量保留原尺寸和位置，过大时按比例缩小到主屏范围内。 |
 | 多窗口顺序 | 同一应用的新窗口依次排在右侧，切换焦点不会打乱顺序。启动程序坞前已打开的窗口，按当时的叠放层级估算初始顺序。 |
 | 查找标签页 | 单击 Chrome 缩略图标题行的放大镜，或右键单击 Chrome 图标并选择「搜索标签页」。 |
-| 整理程序坞 | 拖入本机应用或快捷方式来固定，拖动图标排序，右键取消固定。 |
+| 固定应用 | 拖入本机应用或快捷方式即可固定，右键单击图标可取消固定。 |
+| 拖动排序 | 按住图标横向拖动，蓝色标记指示落点。向上拖出程序坞再松手即可取消。顺序保存在本机。 |
+| 分区规则 | 固定项和正在运行的应用各自在区内排序。右侧可交换下载和回收站的位置。桌面按钮始终在最右侧，状态区不参与排序。 |
+| 运行中的应用 | 拖动应用不会将它固定。关闭后图标消失，重新打开时优先按手动顺序排列，新应用排在后面。 |
 | 使用系统功能 | 上箭头打开托盘，音量或电量打开快捷设置，时间打开日历。最右侧的显示器按钮切换桌面。 |
 | 自定义 | 右键应用图标打开「程序坞设置…」，调整透明度、滚轮、消息角标和时钟。在「交互」中可单独关闭「悬停缩略图时预览大窗口」，保留缩略图。 |
 | 还原单项 | 每个滑杆旁都有「恢复默认」按钮。悬停可查看默认值，当前值已是默认值时按钮变灰。单击只还原该数值，其他开关和固定应用保持不变。 |
@@ -53,7 +56,7 @@
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.4.2-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.2).
+1. Download **`TideDock-1.4.3-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.3).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 
@@ -66,7 +69,10 @@ Double-click the executable again and open **系统** (System) to change startup
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
 | Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
-| Organize apps | Drag a local app or shortcut onto the dock to pin it. Drag to reorder or right-click to unpin. |
+| Pin apps | Drag a local app or shortcut onto the dock to pin it. Right-click its icon to unpin it. |
+| Reorder icons | Hold an icon and drag it horizontally. A blue marker shows where it will land. To cancel, drag up out of the dock and release. TideDock saves the order locally. |
+| Dock sections | Reorder pinned items and running apps within their own sections. On the right, you can swap Downloads and Recycle Bin. The desktop button stays at the far right. Status items stay in place. |
+| Running apps | Dragging a running app leaves it unpinned. Its icon disappears when you close it. Reopened apps follow your saved order, with new apps at the end. |
 | Use system controls | Click the up arrow for the tray, volume or battery for Quick Settings, and the time for the calendar. The monitor icon at the far right toggles the desktop. |
 | Customize | Right-click an app and choose **程序坞设置…** to adjust opacity, wheel navigation, badges, or the clock. Under **交互** (Interaction), turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
 | Reset a slider | Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged. |

@@ -17,6 +17,11 @@ namespace TideDock {
         double reveal, bounce, kickAt=-9999;
         int hot=-1, kick=-1;
         public int Drag=-1,DropIndex=-1;
+        double[] slide={};
+        public void ClearDrag(){
+            Drag=DropIndex=-1;
+            Array.Clear(slide,0,slide.Length);
+        }
         public bool Compact;
         public bool NoLabel;
         public string FileHint;
@@ -49,6 +54,7 @@ namespace TideDock {
         }
         public void Reset(double screen){
             int n=Count;centers=new double[n];sizes=new double[n];targets=new double[n];breaks=new bool[n];
+            slide=new double[n];
             statusWidth=StatusArea.WidthFor(P);
             if(statusWidth>0)statusWidth+=12;
             statusIndex=n>0&&catalog.Items[n-1].Key=="#desktop"?n-1:n;
@@ -143,6 +149,19 @@ namespace TideDock {
         }
         public bool Step(double now,double dt,bool show,double pointer,int selection,bool hover){
             if(sizes.Length!=Count)Reset(ActualWidth);
+            if(Drag>=0&&Drag<Count){
+                // Freeze the hit targets as icons slide aside to show the drop slot.
+                for(int i=0;i<Count;i++){
+                    int slot=i;
+                    if(DropIndex>=0&&DropIndex<Count){
+                        if(i>Drag&&i<=DropIndex)slot--;
+                        if(i<Drag&&i>=DropIndex)slot++;
+                    }
+                    slide[i]=Follow(slide[i],centers[slot]-centers[i],dt,45);
+                }
+                InvalidateVisual();
+                return true;
+            }
             bool dirty=false;
             if(!locked&&shift!=0){shift=Follow(shift,0,dt,45);dirty=true;}
             double r=Follow(reveal,show?1:0,dt,show?52:48);
@@ -327,12 +346,11 @@ namespace TideDock {
                     Round(d,new Rect(x-.6,bar.Top+14,.75,Math.Max(1,h-28)),.6,P.Dark?"43ECF5FF":"32303C53");
                     Round(d,new Rect(x+.6,bar.Top+12,.75,Math.Max(1,h-24)),.35,"50FFFFFF");
                 }
-                var item=catalog.Items[i]; double s=sizes[i],cx=centers[i],rise=(s-unit)*.135+(kick==i?bounce:0);
+                if(Drag==i&&DropIndex>=0)continue;
+                var item=catalog.Items[i]; double s=Drag>=0?unit:sizes[i],cx=centers[i]+slide[i],rise=(s-unit)*.135+(kick==i?bounce:0);
                 var rect=new Rect(cx-s*.5,baseline-s-rise,s,s);
-                if(Drag==i)d.PushOpacity(.31);
                 DrawIcon(d,item,rect);
                 DrawBadge(d,item,rect);
-                if(Drag==i)d.Pop();
                 if(P.Indicators&&item.Windows.Count>0){
                     double dot=Compact?1.65:2.12;
                     double y=bottom-(Compact?4.5:6.6);
@@ -343,12 +361,14 @@ namespace TideDock {
                 }
             }
             if(Drag>=0&&Drag<Count){
-                if(DropIndex>=0&&DropIndex<=Count) {
-                    double x=DropIndex==Count||DropIndex==statusIndex&&DropIndex>0?
-                        centers[DropIndex-1]+sizes[DropIndex-1]*.5+gap*.5:centers[DropIndex]-sizes[DropIndex]*.5-gap*.5;
-                    Round(d,new Rect(x-1.5,bar.Top+9,3,bar.Height-18),1.5,"1478FF");
+                if(DropIndex>=0&&DropIndex<Count) {
+                    double x=centers[DropIndex];
+                    var slot=new Rect(x-unit*.5,baseline-unit,unit,unit);
+                    Round(d,slot,unit*.23,"271478FF","911478FF",1.3);
+                    Round(d,new Rect(x-unit*.25,baseline+4,unit*.5,3),1.5,"1478FF");
+                    var lift=new Rect(DragX-unit*.55,baseline-unit*1.1-14,unit*1.1,unit*1.1);
+                    DrawIcon(d,catalog.Items[Drag],lift);DrawBadge(d,catalog.Items[Drag],lift);
                 }
-                DrawIcon(d,catalog.Items[Drag],new Rect(DragX-unit*.55,baseline-unit*1.1-14,unit*1.1,unit*1.1));
             }else if((FileHint!=null||P.Labels)&&hot>=0&&hot<Count&&reveal>.73&&!Compact&&!NoLabel) {
                 var item=catalog.Items[hot];
                 string label=FileHint??item.Pin.Name;

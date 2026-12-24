@@ -219,11 +219,64 @@ namespace TideDock {
             Check(DockSpace.Intersects(area,new Native.Box {Left=-12,Top=-12,Right=2892,Bottom=1812}),"maximized background window covers the dock");
             Check(!DockSpace.Intersects(area,new Native.Box {Left=-32000,Top=-32000,Right=-31686,Bottom=-31950}),"minimized offscreen bounds do not cover the dock");
         }
+        void TestSectionDrag(){
+            int a=catalog.Items.FindIndex(e=>e.Key=="running-a");
+            int b=catalog.Items.FindIndex(e=>e.Key=="running-b");
+            int bin=catalog.Items.FindIndex(e=>e.Key=="#bin");
+            int downloads=catalog.Items.FindIndex(e=>e.Key=="#down");
+            int pin=catalog.Items.FindIndex(e=>e.Fixed);
+            Func<int,Point> at=i=>new Point(shelf.Center(i),25);
+            Action<int> begin=i=>{pressed=i;down=at(i);releasedSince=-1;};
+            var before=p.Pins.Select(t=>t.Key).ToArray();
+            try{
+                begin(a);
+                TrackReorder(new Point(down.X+3,down.Y));
+                Check(shelf.Drag<0&&!FinishReorder(down),"minor pointer movement remains a click");
+                begin(a);
+                var pt=at(b);
+                TrackReorder(pt);
+                for(int frame=0;frame<30;frame++)shelf.Step(Now,16,true,pt.X,-1,true);
+                Check(shelf.Drag==a&&shelf.DropIndex==b&&at(b)==pt,"drag holds its target through magnification");
+                Check(FinishReorder(pt)&&catalog.Items[b].Key=="running-a"&&saveAfter>0,
+                    "drag commits the running slot and schedules one local save");
+                saveAfter=0;
+                begin(b);
+                Check(FinishReorder(at(a))&&catalog.Items[a].Key=="running-a","quick reverse drag finishes without an intermediate frame");
+                saveAfter=0;
+                begin(a);TrackReorder(at(b));
+                Check(FinishReorder(new Point(pt.X,shelf.HitHeight+40))&&catalog.Items[a].Key=="running-a"&&saveAfter==0,
+                    "releasing above the dock cancels without activating or saving");
+                begin(a);
+                Check(FinishReorder(at(pin))&&catalog.Items[a].Key=="running-a"&&p.Pins.Select(t=>t.Key).SequenceEqual(before)&&saveAfter==0,
+                    "dragging to another group never pins a running app");
+                begin(downloads);
+                Check(FinishReorder(at(bin))&&catalog.Items[bin].Key=="#down"&&AtBin(at(downloads))&&!AtBin(at(bin)),
+                    "file recycle target follows the reordered icon only");
+                saveAfter=0;
+                begin(downloads);
+                TrackReorder(new Point(StatusArea.TrayCenter(shelf.StatusRect),25));
+                Check(shelf.DropIndex<0,"status controls reject shortcut drops");
+                EndDrag();
+                Check(pressed<0&&shelf.Drag<0&&shelf.DropIndex<0,"cancelled drag clears slot feedback");
+                begin(bin);
+                Check(FinishReorder(at(downloads))&&AtBin(at(bin))&&!AtBin(at(downloads)),"restore the original shortcut order");
+                saveAfter=0;
+                begin(pin);TrackReorder(at(pin+2));
+                Check(FinishReorder(at(pin+2))&&p.Pins[2].Key==before[0],"pinned icons retain drag sorting");
+                begin(pin+2);FinishReorder(at(pin));
+                Check(p.Pins.Select(t=>t.Key).SequenceEqual(before),"restored pin order matches original");
+            }finally{
+                // This fixture never writes to the user's settings, including on assertion failure.
+                saveAfter=0;
+                EndDrag();
+            }
+        }
         void RunTests(){
             TestDockSpace();
             TestLoginStartup();
             TestValueReset();
             TestWindowOrder();
+            TestSectionOrder();
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             catalog.Rebuild(SampleWindows());
             LayoutScreen();
@@ -335,6 +388,7 @@ namespace TideDock {
             CancelPanelRequest();checkAt=9999999;startOpen=shelf.Compact=false;shelf.HoldStatus(false);shelf.Reset(Width);
             step(Width/2,300,60);desktop=true;step(Width/2,280,70);
             Check(AtBin(new Point(shelf.Center(bin),25))&&!AtBin(new Point(StatusArea.TrayCenter(shelf.StatusRect),25))&&!AtBin(new Point(shelf.Center(bin-1),25)),"drag/drop routing");
+            TestSectionDrag();
             int item=2; p.Previews=true;
             catalog.Items[item].Windows=new List<TaskItem>{new TaskItem{Title="Test",Handle=IntPtr.Zero}};
             var cx=shelf.Center(item);
@@ -348,7 +402,7 @@ namespace TideDock {
             Message(hwnd,0x20A,new IntPtr(-120*65536),IntPtr.Zero,ref handled);
             Check(!handled&&selected==-1,"wheel disabled");
             p.ShowStart=false;catalog.Rebuild();shelf.Reset(Width);
-            Check(FirstPin==0&&InsertSlot(0)==0,"reorder when Start is hidden");
+            Check(catalog.SameSection(1,0)&&catalog.Items[0].Fixed,"reorder when Start is hidden");
             Check(!LocalPaths.IsLocal(@"\\offline.invalid\a\test")&&!LocalPaths.IsLocal("https://example.org")&&LocalPaths.Available(Environment.SystemDirectory),"offline paths");
             TestWindowPeek();
             TestClose();

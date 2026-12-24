@@ -33,6 +33,9 @@ namespace TideDock {
         public bool StartupPromptSeen=false;
         public bool Manage=true, Dark=false, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true, FreeSpace=true;
         public List<Pin> Pins=new List<Pin>();
+        // Only a manual reorder records app keys. No window titles, paths or history.
+        public List<string> RunningOrder=new List<string>();
+        public bool BinFirst=false;
         static void AddIfFound(List<Pin> list,string name,params string[] paths) {
             foreach(var p in paths) {
                 string path=Environment.ExpandEnvironmentVariables(p);
@@ -105,14 +108,18 @@ namespace TideDock {
                 if (seen.Add(pin.Key))next.Add(new Entry(pin,0,true));
             }
             if(Pref.ShowTasks) {
-                foreach(var key in Items.Where(x=>x.Section==1).Select(x=>x.Key).Concat(current.Select(x=>x.Key))){
+                var order=Pref.RunningOrder.Concat(Items.Where(x=>x.Section==1).Select(x=>x.Key));
+                foreach(var key in order.Concat(current.Select(x=>x.Key))){
                     if(string.IsNullOrEmpty(key)||!seen.Add(key))continue;
                     var w=current.FirstOrDefault(x=>x.Key==key); if(w==null)continue;
                     next.Add(new Entry(new Pin(string.IsNullOrEmpty(w.Name)?key:w.Name,w.Path??"",key),1,false));
                 }
             }
             if(Pref.ShowDownloads)next.Add(new Entry(new Pin("下载","shell:Downloads","#down"),2,false));
-            if(Pref.ShowBin)next.Add(new Entry(new Pin("回收站","shell:RecycleBinFolder","#bin"),2,false));
+            if(Pref.ShowBin){
+                int place=next.Count-(Pref.BinFirst&&Pref.ShowDownloads?1:0);
+                next.Insert(place,new Entry(new Pin("回收站","shell:RecycleBinFolder","#bin"),2,false));
+            }
             if(Pref.ShowDesktop)next.Add(new Entry(new Pin("显示桌面","","#desktop"),2,false));
             // Always keep a way back to settings if everything was removed.
             if(next.Count==0)next.Add(new Entry(new Pin("程序坞设置",System.Reflection.Assembly.GetExecutingAssembly().Location,"#settings"),0,false));
@@ -132,6 +139,36 @@ namespace TideDock {
                 e.Icon=bmp;
             }
             Items=next;
+        }
+        public bool SameSection(int from,int to){
+            if(from<0||from>=Items.Count||to<0||to>=Items.Count)return false;
+            var a=Items[from];var b=Items[to];
+            return (a.Fixed&&b.Fixed)||(a.Section==1&&b.Section==1)||(a.Stack&&b.Stack);
+        }
+        // Both indices denote final visible positions, not gaps. Hidden or closed
+        // apps keep their relative place and are never turned into fixed entries.
+        public bool MoveWithinSection(int from,int to){
+            if(from==to||!SameSection(from,to))return false;
+            var source=Items[from];var target=Items[to];
+            if(source.Fixed){
+                int pos=Pref.Pins.IndexOf(target.Pin);
+                if(pos<0||!Pref.Pins.Remove(source.Pin))return false;
+                Pref.Pins.Insert(pos,source.Pin);
+            }else if(source.Section==1){
+                var order=Pref.RunningOrder.Concat(Items.Where(e=>e.Section==1).Select(e=>e.Key))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                int origin=order.FindIndex(k=>String.Equals(k,source.Key,StringComparison.OrdinalIgnoreCase));
+                int pos=order.FindIndex(k=>String.Equals(k,target.Key,StringComparison.OrdinalIgnoreCase));
+                if(origin<0||pos<0)return false;
+                order.RemoveAt(origin);
+                order.Insert(pos,source.Key);
+                Pref.RunningOrder=order;
+            }else{
+                Pref.BinFirst=(from<to?target:source).Key=="#bin";
+            }
+            Items.RemoveAt(from);
+            Items.Insert(to,source);
+            return true;
         }
         public void SetPin(Pin pin,int place){
             Pref.Pins.RemoveAll(x=>x.Key==pin.Key);

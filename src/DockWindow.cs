@@ -47,6 +47,7 @@ namespace TideDock {
             PreviewKeyDown+=OnKey;
             Deactivated+=delegate{if(visibleByKey&&!busy)Dismiss(false);};
             MouseLeftButtonDown+=Press;MouseLeftButtonUp+=Release;
+            shelf.LostMouseCapture+=delegate{if(pressed>=0)EndDrag();};
             MouseRightButtonUp+=delegate{if(shelf.StatusAt(CursorPoint())>=0)ShowTray();else Menu();};
             MouseDown+=delegate(object sender,MouseButtonEventArgs ev){
                 if(ev.ChangedButton==MouseButton.Middle&&shelf.Selected>=0&&!shelf.InStatusColumn(CursorPoint().X))Open(shelf.Selected,true);
@@ -86,6 +87,7 @@ namespace TideDock {
             UpdateFrame();
         }
         void LayoutScreen() {
+            if(pressed>=0)EndDrag();
             ClosePicker();
             var src=HwndSource.FromHwnd(hwnd);
             dpi=src.CompositionTarget.TransformToDevice.M11;
@@ -242,12 +244,13 @@ namespace TideDock {
             }else edgeSince=-1;
             bool over=shelf.Peek<0&&shelf.Progress>.12&&pt.X>=shelf.LeftEdge-7&&pt.X<=shelf.LeftEdge+shelf.Total+7&&pt.Y>=-2&&pt.Y<shelf.HitHeight;
             TrackPicker(pt,now,over);
-            if(pressed>=0&&Math.Abs(pt.X-down.X)>6&&catalog.Items[pressed].Fixed){
-                if(shelf.Drag<0)ClosePicker();
-                shelf.Drag=pressed;shelf.DragX=pt.X;
-                shelf.DropIndex=InsertSlot(pt.X);
+            if(pressed>=0){
+                TrackReorder(pt);
+                // Give WPF the pending mouse-up even after a long drag.
+                if((Native.GetAsyncKeyState(1)&0x8000)!=0)releasedSince=-1;
+                else if(releasedSince<0)releasedSince=now;
+                else if(now-releasedSince>180)EndDrag();
             }
-            if(pressed>=0&&(Native.GetAsyncKeyState(1)&0x8000)==0&&now-pressedAt>1000)EndDrag();
             if(visibleByKey&&over&&(pt-anchor).Length>6){visibleByKey=false;selected=-1;}
             if(!visibleByKey&&selected>=0&&((pt-anchor).Length>5||!over))selected=-1;
             if((over||edgeSince>=0&&now-edgeSince>=32)&&!blocked)leaveAt=now;
@@ -271,12 +274,13 @@ namespace TideDock {
             int selection=selected;
             if(picker!=null){hover=true;selection=previewIndex;}
             if(want&&!hover&&!over&&now<until&&panel==null){selection=catalog.Items.Count/2;hover=true;}
-            shelf.HoldStatus(startOpen||over&&shelf.InStatusColumn(pt.X)&&selection<0);
+            if(shelf.Drag<0)shelf.HoldStatus(startOpen||over&&shelf.InStatusColumn(pt.X)&&selection<0);
             bool moving=shelf.Step(now,dt,want,pt.X,selection,hover);
             if(!want&&shelf.Progress==0){Frames(false);shelf.Peek=-1;Hide();return;}
             Frames(moving||pressed>=0||(over&&hover&&now-lastActivity<250));
         }
         void Reveal(){
+            if(pressed>=0)EndDrag();
             ClosePicker();
             if(visibleByKey){Dismiss(true);return;}
             previous=Tasks.Foreground();
@@ -321,7 +325,7 @@ namespace TideDock {
                 handled=true;
                 if(w.ToInt32()==1)Reveal();else if(w.ToInt32()==2)Quit();
             }
-            if((m==0x20A||m==0x20E)&&IsVisible&&!busy&&p.Wheel&&shelf.Peek<0){
+            if((m==0x20A||m==0x20E)&&IsVisible&&!busy&&pressed<0&&p.Wheel&&shelf.Peek<0){
                 ClosePicker();
                 int delta=(short)((w.ToInt64()>>16)&0xffff);
                 if(p.ReverseWheel)delta=-delta;
