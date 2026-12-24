@@ -1,0 +1,23 @@
+# Local Windows files and build products
+*.lnk
+*.exe
+*.zip
+*.pdb
+*.user
+*.suo
+*.log
+*.tmp
+*.bak
+[Bb]in/
+[Oo]bj/
+dist/
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+preferences.xml*
+taskbar.state*
+/Dock*.png
+/TideDock.gif
+.env
+.env.*

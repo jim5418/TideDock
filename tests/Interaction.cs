@@ -1,0 +1,224 @@
+﻿using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Interop;
+using System.Windows.Input;
+using System.Windows.Controls;
+using System.Threading;
+using System.Diagnostics;
+
+namespace TideDock {
+    internal sealed partial class DockWindow {
+        // Keep the production input wiring but replace both references to the
+        // preferences before the first catalog build. Never call Begin or Save.
+        DockWindow(Preferences sample) : this(){
+            p=sample;
+            catalog.Pref=sample;
+        }
+        const int PinCount=12;
+        static readonly string FixtureIcon=System.IO.Path.Combine(Environment.SystemDirectory,"cmd.exe");
+        static Preferences SamplePreferences(){
+            var pref=new Preferences {
+                Manage=false,Hide=true,DesktopRow=true,Quiet=false,Previews=false,PreviewDelay=325,
+                Magnify=true,Wheel=true,ReverseWheel=false,Size=48,Zoom=1.78,Delay=260,
+                ShowTasks=true,ShowStart=true,ShowDesktop=true,ShowDownloads=true,ShowBin=true,
+                ShowTray=true,ShowNetwork=true,ShowVolume=true,ShowBattery=true,ShowTime=true,ShowDate=true
+            };
+            // All entries use a stock Windows icon. No application is launched.
+            for(int i=0;i<PinCount;i++)pref.Pins.Add(new Pin("App "+i,FixtureIcon,"sample-"+i));
+            return pref;
+        }
+        static List<TaskItem> SampleWindows(){
+            return new List<TaskItem>{
+                new TaskItem{Key="sample-0",Name="App 0",Path=FixtureIcon,Title="First"},
+                new TaskItem{Key="sample-0",Name="App 0",Path=FixtureIcon,Title="Second"},
+                new TaskItem{Key="running-a",Name="Running A",Path=FixtureIcon,Title="A"},
+                new TaskItem{Key="running-b",Name="Running B",Path=FixtureIcon,Title="B"}
+            };
+        }
+        static void Check(bool valid,string name){
+            if(!valid)throw new Exception(name);
+            Console.WriteLine("PASS "+name);
+        }
+        [STAThread]
+        static int Main(){
+            var app=new Application(){ShutdownMode=ShutdownMode.OnExplicitShutdown};
+            var w=new DockWindow(SamplePreferences());
+            try{w.RunTests();return 0;}
+            catch(Exception e){Console.WriteLine(e);return 1;}
+            finally{w.Cleanup();app.Shutdown();}
+        }
+        static int CountCloseButtons(DependencyObject parent){
+            int count=System.Windows.Automation.AutomationProperties.GetName(parent)=="关闭此窗口"?1:0;
+            for(int i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++)count+=CountCloseButtons(VisualTreeHelper.GetChild(parent,i));
+            return count;
+        }
+        void TestClose(){
+            // Pump just the test windows' close requests. Do not let delayed
+            // refresh callbacks scan windows belonging to other applications.
+            Frames(false);busy=true;
+            var one=new Window{Title="A",Width=200,Height=100,Left=-6000,Top=-6200,ShowActivated=false,ShowInTaskbar=false};
+            var two=new Window{Title="B",Width=200,Height=100,Left=-6000,Top=-6200,ShowActivated=false,ShowInTaskbar=false};
+            one.Show();two.Show();
+            uint pid=(uint)Process.GetCurrentProcess().Id;
+            var a=new TaskItem{Handle=new WindowInteropHelper(one).Handle,ProcessId=pid,Title="A"};
+            var b=new TaskItem{Handle=new WindowInteropHelper(two).Handle,ProcessId=pid,Title="B"};
+            var windows=new List<TaskItem>{a,b};
+            ShowPicker(1,windows);picker.UpdateLayout();
+            Check(CountCloseButtons((DependencyObject)picker.Content)==2,"one close button per preview");
+            b.ProcessId=pid+1;Check(!RequestWindowClose(b),"stale window owner rejected");b.ProcessId=pid;
+            bool cancel=true,requested=false;
+            two.Closing+=delegate(object s,System.ComponentModel.CancelEventArgs e){requested=true;e.Cancel=cancel;};
+            Action pump=delegate{
+                var frame=new System.Windows.Threading.DispatcherFrame();
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{frame.Continue=false;});
+                System.Windows.Threading.Dispatcher.PushFrame(frame);
+            };
+            picker.RequestClose(b.Handle);pump();
+            Check(requested&&one.IsVisible&&two.IsVisible,"window may cancel close for unsaved work");
+            cancel=false;nextClose=0;
+            Check(RequestWindowClose(b),"normal close request delivered");pump();
+            Check(!two.IsVisible&&one.IsVisible,"only selected window closed");
+            ClosePicker();ShowPicker(1,new List<TaskItem>{a});picker.UpdateLayout();
+            Check(CountCloseButtons((DependencyObject)picker.Content)==1,"single preview close button");
+            picker.RequestClose(a.Handle);pump();
+            Check(!one.IsVisible&&picker==null,"single preview close delivered");
+        }
+        void RunTests(){
+            hwnd=new WindowInteropHelper(this).EnsureHandle();
+            catalog.Rebuild(SampleWindows());
+            LayoutScreen();
+            Console.WriteLine("DPI = "+dpi+"  apps = "+catalog.Items.Count+"  width = "+Width);
+            Check(catalog.Items.Count==PinCount+6&&catalog.Items[1].Windows.Count==2&&
+                catalog.Items.Count(e=>e.Section==1)==2,"group synthetic windows and list unpinned apps");
+            Check(catalog.Items.All(x=>x.Icon!=null||x.Key=="#start"||x.Key=="#desktop"),"resolved app icons");
+            Check(catalog.Items.Last().Key=="#desktop","desktop button at end");
+            using(var alerts=new Attention(IntPtr.Zero)){
+                var example=new TaskItem{Key="weixin",Handle=(IntPtr)222,Title="微信 (3)"};
+                int received=0;alerts.Arrived+=delegate{received++;};
+                var windows=new List<TaskItem>{example};
+                alerts.Update(windows,IntPtr.Zero);
+                Check(alerts.Badge("weixin")==3&&received==1,"message count");
+                alerts.Update(windows,example.Handle);
+                Check(alerts.Badge("weixin")==0,"badge acknowledged");
+            }
+            checkAt=9999999;
+            // In WPF units the status column can cross the screen midpoint on
+            // a narrow display. Sweep the resting app row, not the status icons.
+            int bin=catalog.Items.FindIndex(e=>e.Key=="#bin");
+            double focusX=shelf.Center(bin/2), pitch=shelf.Center(2)-shelf.Center(1);
+            double sweepStart=shelf.Center(1), sweepEnd=shelf.Center(bin-1);
+            double nearX=focusX+pitch*.75;
+            double now=5000;
+            Action<double,double,int> step=delegate(double xx,double yy,int frames) {
+                for(int a=0;a<frames;a++){
+                    now+=16.67;UpdateFrame(new Point(xx,yy),now);
+                }
+            };
+            step(Width/2,200,10);Check(!IsVisible,"idle");
+            step(Width-3,0,50);Check(!IsVisible,"no unintended corner trigger");
+            step(Width/2,.5,28);Check(IsVisible&&shelf.Progress>.98,"edge to full reveal");
+            step(focusX,25,32);
+            UpdateLayout();
+            Check(shelf.ActualHeight>0&&shelf.InputHitTest(new Point(focusX,Height-20))!=null,"hit test on icon");
+            Check(shelf.InputHitTest(new Point(Width/2,Height-1))!=null,"hit test at bottom edge");
+            Check(shelf.InputHitTest(new Point(2,10))==null,"transparent outer area");
+            int i=shelf.Selected;Check(i>0&&i<catalog.Items.Count-1,"magnified selection");
+            double last=shelf.Center(i);
+            for(int q=0;q<300;q++){
+                step(sweepStart+(sweepEnd-sweepStart)*q/299.0,30,1);
+                for(int a=1;a<catalog.Items.Count;a++)
+                    if(shelf.Center(a)-shelf.Center(a-1)<pitch-.01)throw new Exception("icon overlap");
+            }
+            Check(shelf.Selected>i&&Math.Abs(last-shelf.Center(i))>Math.Min(12,pitch*.5),"smooth sweep and repacking");
+            bool handled=false;
+            selected=shelf.Selected;
+            Message(hwnd,0x20A,new IntPtr(-120*65536),IntPtr.Zero,ref handled);
+            int wheelIndex=selected;
+            Message(hwnd,0x20A,new IntPtr(-120*65536),IntPtr.Zero,ref handled);
+            Check(handled&&wheelIndex>=0&&selected==(wheelIndex+1)%catalog.Items.Count,"mouse wheel advances");
+            selected=-1;
+            step(Width/2,350,50);
+            Check(!IsVisible&&shelf.Progress==0,"auto hide");
+            step(Width/2,.5,28);
+            Check(IsVisible&&shelf.Progress>.98,"second reveal");
+            step(Width/2,.5,170);Check(IsVisible,"stationary on edge");
+            step(focusX,31,260);Check(IsVisible&&shelf.Selected>=0,"stationary while hovering");
+            step(nearX,.5,30);Check(IsVisible,"edge motion re-arms");
+            step(Width/2,180,60);Check(!IsVisible,"return to application");
+            desktop=true;
+            step(Width/2,350,185);Check(IsVisible&&shelf.Selected==-1,"desktop remains compact");
+            double idleWidth=shelf.Total;
+            step(focusX,35,30);Check(shelf.Total>idleWidth+10&&shelf.Selected>=0,"desktop hover enlarges");
+            step(focusX,35,165);Check(IsVisible&&shelf.Selected>=0,"no desktop hover timeout");
+            step(Width/2,250,75);Check(IsVisible&&shelf.Selected<0&&shelf.Total<idleWidth+1,"desktop resting row");
+            desktop=false;
+            step(Width/2,250,45);Check(!IsVisible,"hide on return to app");
+            startOpen=shelf.Compact=true;shelf.Reset(Width);
+            step(Width/2,250,170);Check(IsVisible&&shelf.Progress==1&&shelf.HitHeight<=50,"compact row under Start");
+            startOpen=shelf.Compact=false;shelf.Reset(Width);step(Width/2,250,50);
+            step(Width/2,0,25);Check(IsVisible,"app edge enabled");
+            fullscreen=true;
+            step(Width/2,0,45);Check(!IsVisible,"optional fullscreen suppression");
+            fullscreen=false;
+            step(nearX,0,32);Check(IsVisible,"fullscreen edge allowed by default");
+            visibleByKey=true;selected=0;anchor=CursorPoint();
+            int start=selected;
+            var source=HwndSource.FromHwnd(hwnd);
+            Action<Key> send=delegate(Key k){OnKey(this,new KeyEventArgs(Keyboard.PrimaryDevice,source,123,k){RoutedEvent=Keyboard.PreviewKeyDownEvent});};
+            send(Key.Right);
+            Check(visibleByKey&&selected==(start+1)%catalog.Items.Count,"keyboard next");
+            send(Key.Left);Check(selected==start,"keyboard previous");
+            previous=IntPtr.Zero;
+            send(Key.Escape);Check(!visibleByKey&&selected==-1,"escape");
+            step(Width/2,270,55);
+            step(Width/2,.5,30);
+            for(int k=0;k<catalog.Items.Count;k++){
+                for(int t=0;t<40;t++)shelf.Step(now,16.67,true,0,-1,false);
+                double x=shelf.Center(k);
+                step(x,25,55);
+                Check(shelf.Selected==k,"stationary target "+k);
+            }
+            var pos=shelf.StatusRect;double arrow=StatusArea.TrayCenter(pos);
+            step(arrow,25,60);
+            Check(Math.Abs(arrow-StatusArea.TrayCenter(shelf.StatusRect))<.02,"stable status controls");
+            int token=HoldForPanel();
+            checkAt=9999999;startOpen=shelf.Compact=true;shelf.Reset(Width);
+            step(arrow,25,45);
+            Check(shelf.StatusAt(new Point(arrow,24))==0&&shelf.StatusAt(new Point(pos.Right-20,24))==2&&
+                Math.Abs(arrow-StatusArea.TrayCenter(shelf.StatusRect))<.02,"tray and clock stay aligned");
+            HoldForPanel();
+            Check(panelRequest!=token&&SystemPanelVisible(IntPtr.Zero,Now+120),"panel switch invalidates late request");
+            CancelPanelRequest();checkAt=9999999;startOpen=shelf.Compact=false;shelf.HoldStatus(false);shelf.Reset(Width);
+            step(Width/2,300,60);desktop=true;step(Width/2,280,70);
+            Check(AtBin(new Point(shelf.Center(bin),25))&&!AtBin(new Point(StatusArea.TrayCenter(shelf.StatusRect),25))&&!AtBin(new Point(shelf.Center(bin-1),25)),"drag/drop routing");
+            int item=2; p.Previews=true;
+            catalog.Items[item].Windows=new List<TaskItem>{new TaskItem{Title="Test",Handle=IntPtr.Zero}};
+            var cx=shelf.Center(item);
+            step(cx,30,80);
+            Check(picker!=null&&previewIndex==item,"single window hover preview");
+            step(cx,30,300);
+            Check(IsVisible&&picker!=null,"stationary preview held");
+            step(shelf.Center(item+1),30,1);
+            Check(picker==null,"release preview on lateral movement without delay");
+            p.Previews=false;p.Wheel=false;selected=-1;handled=false;
+            Message(hwnd,0x20A,new IntPtr(-120*65536),IntPtr.Zero,ref handled);
+            Check(!handled&&selected==-1,"wheel disabled");
+            p.ShowStart=false;catalog.Rebuild();shelf.Reset(Width);
+            Check(FirstPin==0&&InsertSlot(0)==0,"reorder when Start is hidden");
+            Check(!LocalPaths.IsLocal(@"\\offline.invalid\a\test")&&!LocalPaths.IsLocal("https://example.org")&&LocalPaths.Available(Environment.SystemDirectory),"offline paths");
+            TestClose();
+            var config=Panel.Create(p,delegate{},delegate{},true);
+            config.Measure(new Size(842,672));config.Arrange(new Rect(0,0,842,672));config.UpdateLayout();
+            var txt=(TextBlock)config.FindName("Keys");
+            Check(txt.Text.Contains("空格")&&txt.ActualWidth<=426,"settings content");
+            var xml=new System.Xml.Serialization.XmlSerializer(typeof(Preferences));
+            using(var stream=new System.IO.MemoryStream()){
+                xml.Serialize(stream,p);stream.Position=0;
+                Check(((Preferences)xml.Deserialize(stream)).Pins.Count==p.Pins.Count,"preferences round trip");
+            }
+        }
+    }
+}

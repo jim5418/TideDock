@@ -1,0 +1,346 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Forms=System.Windows.Forms;
+using Drawing=System.Drawing;
+
+namespace TideDock {
+    internal sealed partial class DockWindow:Window {
+        readonly Stopwatch clock=Stopwatch.StartNew();
+        readonly Preferences p=Preferences.Read();
+        readonly Catalog catalog;
+        readonly Shelf shelf;
+        Attention notices;
+        string peekKey;
+        double peekUntil;
+        bool redrawNotices;
+        readonly DispatcherTimer timer=new DispatcherTimer(DispatcherPriority.Input);
+        Forms.NotifyIcon tray;
+        Drawing.Icon trayIcon;
+        Window panel;
+        IntPtr hwnd,previous;
+        double dpi,baseY,until,block,lastTime,edgeSince=-1,leaveAt=-1000,lastScan,checkAt;
+        double Now {get{return clock.Elapsed.TotalMilliseconds;}}
+        int selected=-1,pressed=-1,wheel;
+        Point anchor,down,motionPoint;
+        double lastActivity, saveAfter;
+        bool visibleByKey,hotkey,exiting,cleaned,rendering,busy,taken,fullscreen,waitAway,desktop,startOpen;
+        double lastWheel;
+        public DockWindow(){
+            WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;ShowInTaskbar=false;
+            AllowsTransparency=true;Background=Brushes.Transparent;ShowActivated=false;
+            Topmost=true;Title="TideDock · 程序坞";Width=SystemParameters.PrimaryScreenWidth;Height=242;
+            Left=0;Top=SystemParameters.PrimaryScreenHeight-Height;
+            catalog=new Catalog(p);shelf=new Shelf(catalog);
+            Content=shelf;AllowDrop=true;
+            PreviewKeyDown+=OnKey;
+            Deactivated+=delegate{if(visibleByKey&&!busy)Dismiss(false);};
+            MouseLeftButtonDown+=Press;MouseLeftButtonUp+=Release;
+            MouseRightButtonUp+=delegate{if(shelf.StatusAt(CursorPoint())>=0)ShowTray();else Menu();};
+            MouseDown+=delegate(object sender,MouseButtonEventArgs ev){
+                if(ev.ChangedButton==MouseButton.Middle&&shelf.Selected>=0&&!shelf.InStatusColumn(CursorPoint().X))Open(shelf.Selected,true);
+            };
+            DragEnter+=OnDrag;DragOver+=OnDrag;DragLeave+=delegate{EndFileDrag();};Drop+=OnDrop;
+            Closing+=delegate { Cleanup();if(!exiting)Application.Current.Shutdown(); };
+        }
+        public void Begin(string[] args) {
+            hwnd=new WindowInteropHelper(this).EnsureHandle();
+            Native.SetWindowLong(hwnd,-20,(Native.GetWindowLong(hwnd,-20)|0x80)&~0x40000);
+            HwndSource.FromHwnd(hwnd).AddHook(Message);
+            Native.WTSRegisterSessionNotification(hwnd,0);
+            hotkey=Native.RegisterHotKey(hwnd,1,0x4003,0x20);
+            Native.RegisterHotKey(hwnd,2,0x4003,0x7B);
+            trayIcon=Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
+            tray=new Forms.NotifyIcon{Icon=trayIcon,Text="TideDock  ·  潮汐程序坞",Visible=true};
+            var menu=new Forms.ContextMenuStrip(){ShowImageMargin=false,Font=new Drawing.Font("Microsoft YaHei UI",10)};
+            menu.Items.Add("程序坞设置…",null,delegate{Settings();});
+            menu.Items.Add("显示程序坞",null,delegate{Reveal();});
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add("退出并恢复 Windows 任务栏",null,delegate{Quit();});
+            tray.ContextMenuStrip=menu;
+            tray.MouseClick+=delegate(object o,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)Settings();};
+            notices=new Attention(hwnd);
+            shelf.Badge=BadgeFor;
+            notices.Arrived+=Arrived;
+            Refresh();
+            if(!p.Manage)Taskbar.Restore();
+            Configure();
+            lastScan=Now;
+            lastActivity=Now;motionPoint=CursorPoint();
+            timer.Interval=TimeSpan.FromMilliseconds(30);
+            timer.Tick+=Tick;timer.Start();
+            if(args.Contains("--settings"))Dispatcher.BeginInvoke((Action)Settings);
+            if(args.Contains("--show"))Dispatcher.BeginInvoke((Action)Reveal);
+            UpdateFrame();
+        }
+        void LayoutScreen() {
+            ClosePicker();
+            var src=HwndSource.FromHwnd(hwnd);
+            dpi=src.CompositionTarget.TransformToDevice.M11;
+            Width=Native.GetSystemMetrics(0)/dpi;
+            double h=Native.GetSystemMetrics(1)/dpi;
+            baseY=taken?h:Math.Min(h,SystemParameters.WorkArea.Bottom);
+            Left=0; Top=baseY-Height;
+            shelf.Reset(Width);
+        }
+        void Configure(){
+            if(p.Manage!=taken){
+                if(p.Manage){
+                    taken=Taskbar.Start();
+                    if(!taken) {
+                        p.Manage=false;
+                        tray.ShowBalloonTip(4000,"TideDock","Windows 任务栏保持原设置。程序坞已切换为并存模式。",Forms.ToolTipIcon.Info);
+                    }
+                }else{Taskbar.Stop();taken=false;}
+            }
+            LayoutScreen();
+        }
+        void Settings(){
+            if(exiting)return;
+            ClosePicker();
+            if(panel==null){
+                panel=Panel.Create(p,delegate{
+                    EndDrag();ClosePicker();selected=-1;wheel=0;
+                    shelf.Peek=-1;peekKey=null;peekUntil=0;
+                    if(!p.Badges&&!p.PeekAlerts){appCounts.Clear();acknowledged.Clear();}
+                    catalog.Rebuild();
+                    Configure();saveAfter=Now+230;
+                    until=Now+1200;checkAt=0;block=0;waitAway=false;
+                },Quit,hotkey);
+                panel.Closed+=delegate{panel=null;until=0;FlushChanges();};
+                panel.Show();
+            }
+            if(panel.WindowState==WindowState.Minimized)panel.WindowState=WindowState.Normal;
+            panel.Activate();
+            until=Now+1500;
+        }
+        void FlushChanges(){
+            if(saveAfter<=0)return;
+            saveAfter=0;
+            try{p.Save();}
+            catch(Exception ex){
+                Program.Error(ex);
+                MessageBox.Show("无法保存偏好。当前会话的修改仍然有效。","TideDock",MessageBoxButton.OK,MessageBoxImage.Warning);
+            }
+        }
+        void Arrived(string key){
+            redrawNotices=true;
+            if(p.PeekAlerts&&!desktop&&!startOpen&&!visibleByKey&&p.Hide&&(!IsVisible||shelf.Peek>=0)
+                &&!Native.FullScreen(Tasks.Foreground())){
+                peekKey=key;peekUntil=Now+1750;
+            }
+        }
+        void Refresh(){
+            var old=catalog.Items;
+            var windows=Tasks.Scan();
+            catalog.Rebuild(windows);lastScan=Now;
+            if(notices!=null&&(p.Badges||p.PeekAlerts)){
+                IntPtr fg=Tasks.Foreground();
+                notices.Update(windows,fg);
+                var active=windows.FirstOrDefault(w=>w.Handle==fg);
+                if(active!=null&&appCounts.ContainsKey(active.Key))acknowledged[active.Key]=appCounts[active.Key];
+            }
+            if(IsVisible)shelf.InvalidateVisual();
+            if(!old.Select(x=>x.Key).SequenceEqual(catalog.Items.Select(x=>x.Key))){
+                ClosePicker();selected=-1; shelf.Reset(Width);
+            } else if(picker!=null&&previewIndex>=0&&previewIndex<catalog.Items.Count){
+                var windowsForPreview=catalog.Items[previewIndex].Windows;
+                if(windowsForPreview.Count==0)ClosePicker();
+                else if(!previewHandles.SequenceEqual(windowsForPreview.Select(w=>w.Handle)))ShowPicker(previewIndex,windowsForPreview);
+            }
+        }
+        void Tick(object sender,EventArgs args){
+            if(exiting||creatingPicker||animating)return;
+            if(Program.ExitEvent.WaitOne(0)){Quit();return;}
+            if(saveAfter>0&&Now>=saveAfter)FlushChanges();
+            if(taken&&!Taskbar.KeepHidden()){taken=p.Manage=false;LayoutScreen();}
+            if(busy)return;
+            if(Program.SettingsEvent.WaitOne(0))Settings();
+            if(Program.RevealEvent.WaitOne(0))Reveal();
+            ReadCounts();
+            if(IsVisible&&!shelf.StatusRect.IsEmpty&&Now>=nextStatus){nextStatus=Now+2600;shelf.InvalidateVisual();}
+            if(redrawNotices&&IsVisible){shelf.InvalidateVisual();redrawNotices=false;}
+            if(pressed<0&&!fileDrag&&(!rendering||Now-lastActivity>300)&&Now-lastScan>(IsVisible?1800:4300)&&!visibleByKey&&selected<0)Refresh();
+            if(!rendering||Now-lastTime>=58)UpdateFrame();
+            int pace=rendering||(edgeSince>=0&&!IsVisible)||picker!=null&&Now-lastActivity<400?30:(Now-lastActivity>1800?90:48);
+            if(timer.Interval.TotalMilliseconds!=pace)timer.Interval=TimeSpan.FromMilliseconds(pace);
+        }
+        void Animate(object sender,EventArgs args){
+            if(busy||exiting||creatingPicker||animating)return;
+            animating=true;
+            try{UpdateFrame();}finally{animating=false;}
+        }
+        void Frames(bool yes) {
+            if(yes==rendering)return;
+            rendering=yes;
+            if(yes)CompositionTarget.Rendering+=Animate;
+            else CompositionTarget.Rendering-=Animate;
+        }
+        Point CursorPoint(){
+            Native.XY pt;Native.GetCursorPos(out pt);return new Point(pt.X/dpi,baseY-pt.Y/dpi);
+        }
+        bool OnDesktop(IntPtr fg){
+            if(fg==hwnd||fg==IntPtr.Zero)return desktop;
+            string cls=Native.Class(fg);
+            return cls=="Progman"||cls=="WorkerW"||cls=="SHELLDLL_DefView"||cls=="SysListView32";
+        }
+        void UpdateFrame(){UpdateFrame(CursorPoint(),Now);}
+        void UpdateFrame(Point pt,double now){
+            double dt=Math.Max(.01,Math.Min(45,now-lastTime));lastTime=now;
+            if(now>=checkAt) {
+                checkAt=now+90;
+                IntPtr fg=Tasks.Foreground();
+                statusOpen=SystemPanelVisible(fg,now);
+                bool menuActive=statusOpen||(fg==hwnd?startOpen:Native.IsStart(fg));
+                if(menuActive!=startOpen&&pressed<0){
+                    ClosePicker();
+                    startOpen=menuActive;shelf.Compact=startOpen;shelf.Reset(Width);
+                    if(startOpen){
+                        block=0;waitAway=false;until=0;
+                        Native.SetWindowPos(hwnd,new IntPtr(-1),0,0,0,0,0x13);
+                    }else{leaveAt=-1000;}
+                }
+                if(statusOpen)AlignOverflow();
+                bool next=OnDesktop(fg);
+                if(desktop!=next&&pressed<0){
+                    desktop=next;
+                    if(!visibleByKey&&pressed<0){
+                        until=0;leaveAt=-1000;edgeSince=-1;selected=-1;
+                        if(!desktop&&!startOpen&&shelf.Progress<.12)block=now+170;
+                        else{block=0;waitAway=false;}
+                    }
+                }
+                fullscreen=p.Quiet&&!desktop&&Native.FullScreen(fg);
+            }
+            bool parked=(desktop?p.DesktopRow:!p.Hide)||startOpen;
+            double range=Math.Min(Width*.5-16,Math.Max(Width*.25,shelf.BaseWidth*.5+55));
+            double x=Math.Abs(pt.X-Width/2);
+            bool edge=x<range&&pt.Y>=0&&pt.Y<=2;
+            bool moved=(pt-motionPoint).Length>=2;
+            if(!edge||moved)waitAway=false;
+            if(moved||pressed>=0){lastActivity=now;motionPoint=pt;}
+            bool win=(Native.GetAsyncKeyState(0x5B)&0x8000)!=0||(Native.GetAsyncKeyState(0x5C)&0x8000)!=0;
+            bool blocked=!startOpen&&(now<block||win||waitAway||(fullscreen&&now>until));
+            if(edge&&!blocked){
+                if(edgeSince<0)edgeSince=now;
+            }else edgeSince=-1;
+            bool over=shelf.Peek<0&&shelf.Progress>.12&&pt.X>=shelf.LeftEdge-7&&pt.X<=shelf.LeftEdge+shelf.Total+7&&pt.Y>=-2&&pt.Y<shelf.HitHeight;
+            TrackPicker(pt,now,over);
+            if(pressed>=0&&Math.Abs(pt.X-down.X)>6&&catalog.Items[pressed].Fixed){
+                if(shelf.Drag<0)ClosePicker();
+                shelf.Drag=pressed;shelf.DragX=pt.X;
+                shelf.DropIndex=InsertSlot(pt.X);
+            }
+            if(pressed>=0&&(Native.GetAsyncKeyState(1)&0x8000)==0&&now-pressedAt>1000)EndDrag();
+            if(visibleByKey&&over&&(pt-anchor).Length>6){visibleByKey=false;selected=-1;}
+            if(!visibleByKey&&selected>=0&&((pt-anchor).Length>5||!over))selected=-1;
+            if((over||edgeSince>=0&&now-edgeSince>=32)&&!blocked)leaveAt=now;
+            bool want=fileDrag||picker!=null||visibleByKey||pressed>=0||(!blocked&&(parked||now<until||now-leaveAt<=p.Delay));
+            if(pressed>=0&&shelf.Peek>=0)want=false;
+            if(want){peekUntil=0;peekKey=null;}
+            int peek=-1;
+            if(!want&&p.PeekAlerts&&peekKey!=null&&now<peekUntil&&notices!=null&&BadgeFor(peekKey)!=0)
+                peek=catalog.Items.FindIndex(i=>i.Key==peekKey);
+            if(peek>=0)want=true;
+            if(want&&shelf.Peek!=peek){shelf.Peek=peek;shelf.InvalidateVisual();}
+
+            if(want&&WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
+            if(want&&!IsVisible){
+                if(now-lastScan>4000&&peek<0&&notices!=null&&selected<0)Refresh();
+                Show();UpdateLayout();
+                Native.SetWindowPos(hwnd,new IntPtr(-1),0,0,0,0,0x13);
+            }
+            if(!want&&!IsVisible){Frames(false);return;}
+            bool hover=over&&!shelf.InStatusColumn(pt.X)||selected>=0||pressed>=0;
+            int selection=selected;
+            if(picker!=null){hover=true;selection=previewIndex;}
+            if(want&&!hover&&!over&&now<until&&panel==null){selection=catalog.Items.Count/2;hover=true;}
+            shelf.HoldStatus(startOpen||over&&shelf.InStatusColumn(pt.X)&&selection<0);
+            bool moving=shelf.Step(now,dt,want,pt.X,selection,hover);
+            if(!want&&shelf.Progress==0){Frames(false);shelf.Peek=-1;Hide();return;}
+            Frames(moving||pressed>=0||(over&&hover&&now-lastActivity<250));
+        }
+        void Reveal(){
+            ClosePicker();
+            if(visibleByKey){Dismiss(true);return;}
+            previous=Tasks.Foreground();
+            visibleByKey=true;waitAway=false;until=block=0;lastActivity=Now;
+            Refresh();selected=Math.Max(0,catalog.Items.FindIndex(e=>e.Windows.Any(w=>w.Handle==previous)));
+            anchor=CursorPoint();UpdateFrame();
+            Native.SetForegroundWindow(hwnd);Activate();shelf.Focus();Keyboard.Focus(shelf);
+        }
+        void Dismiss(bool restore){
+            ClosePicker();
+            CancelPanelRequest();
+            bool wasKey=visibleByKey;
+            visibleByKey=false;selected=-1;until=0;leaveAt=-1000;block=Now+280;
+            waitAway=true;edgeSince=-1;motionPoint=CursorPoint();
+            if(wasKey&&restore&&previous!=hwnd&&Native.IsWindow(previous))Native.SetForegroundWindow(previous);
+        }
+        void MoveSelection(int delta){
+            if(selected<0)selected=shelf.Closest(CursorPoint().X);
+            selected=(selected+delta+catalog.Items.Count)%catalog.Items.Count;
+            anchor=CursorPoint();Frames(true);
+        }
+        void OnKey(object sender,KeyEventArgs e){
+            if(!visibleByKey)return;
+            switch(e.Key){
+                case Key.Home: selected=0; break;
+                case Key.End: selected=catalog.Items.Count-1; break;
+                case Key.Left:case Key.Up: MoveSelection(-1);break;
+                case Key.Right:case Key.Down: MoveSelection(1);break;
+                case Key.Enter:case Key.Space: Open(selected,(Keyboard.Modifiers&ModifierKeys.Shift)!=0);break;
+                case Key.Escape: Dismiss(true);break;
+                case Key.Apps: Menu();break;
+                default:return;
+            } e.Handled=true;
+        }
+        IntPtr Message(IntPtr h,int m,IntPtr w,IntPtr l,ref bool handled) {
+            if(notices!=null&&(p.Badges||p.PeekAlerts))notices.Message(m,w,l);
+            if(m==0x200&&IsVisible&&!busy&&!exiting){
+                lastActivity=Now;Frames(true);
+            }
+            if(m==0x21&&!visibleByKey){handled=true;return (IntPtr)3;}
+            if(m==0x312){
+                handled=true;
+                if(w.ToInt32()==1)Reveal();else if(w.ToInt32()==2)Quit();
+            }
+            if((m==0x20A||m==0x20E)&&IsVisible&&!busy&&p.Wheel&&shelf.Peek<0){
+                ClosePicker();
+                int delta=(short)((w.ToInt64()>>16)&0xffff);
+                if(p.ReverseWheel)delta=-delta;
+                if(Now-lastWheel>250)wheel=0;
+                lastActivity=lastWheel=Now;wheel+=m==0x20A?-delta:delta;
+                while(Math.Abs(wheel)>=100){int step=Math.Sign(wheel);MoveSelection(step);wheel-=step*120;}
+                handled=true;
+            }
+            if(m==0x2B1 && (w.ToInt32()==7||w.ToInt32()==8)){
+                Dismiss(false);lastActivity=Now;checkAt=0;
+            }
+            if(m==0x7E||m==0x1A&&w.ToInt64()==47){
+                Dispatcher.BeginInvoke((Action)delegate{if(!exiting)LayoutScreen();});
+            }
+            return IntPtr.Zero;
+        }
+        public void Cleanup(){
+            if(cleaned)return;cleaned=true;
+            CancelPanelRequest();timer.Stop();Frames(false);ClosePicker();Taskbar.Stop();
+            FlushChanges();
+            if(notices!=null)notices.Dispose();
+            Native.WTSUnRegisterSessionNotification(hwnd);Native.UnregisterHotKey(hwnd,1); Native.UnregisterHotKey(hwnd,2);
+            if(tray!=null){tray.Visible=false;tray.Dispose();}
+            if(trayIcon!=null)trayIcon.Dispose();
+        }
+        public void Quit(){
+            if(exiting)return;exiting=true;Cleanup();Application.Current.Shutdown();
+        }
+    }
+}
