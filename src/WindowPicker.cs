@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -26,6 +26,7 @@ namespace TideDock
         readonly double tileHeight;
         readonly Action searchTabs;
         readonly ImageSource appIcon;
+        readonly bool titlesBelow;
         readonly TextBlock counter;
         int page, wheel;
         IntPtr destination;
@@ -33,13 +34,14 @@ namespace TideDock
         const double MaxWidthDip = 200, MaxHeightDip = 110;
 
         public WindowPicker(List<TaskItem> items, string name, double anchorX, double bottomY,
-                            bool dark, Action<IntPtr> choose, Action findTabs, IntPtr dock, ImageSource icon)
+                            bool dark, Action<IntPtr> choose, Action findTabs, IntPtr dock, ImageSource icon, bool titlesBelow=false)
         {
             this.items = new List<TaskItem>(items);
             this.choose = choose;
             titles = WindowTitles(items, name);
             searchTabs = findTabs;
             appIcon = icon;
+            this.titlesBelow=titlesBelow;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.Manual;
@@ -297,7 +299,7 @@ namespace TideDock
                 if (appIcon != null)
                     rowHeader.Children.Add(new Image { Source=appIcon, Width=16, Height=16, Margin=new Thickness(0,0,7,0) });
                 rowHeader.Children.Add(caption);
-                DockPanel.SetDock(rowHeader, Dock.Top);
+                DockPanel.SetDock(rowHeader, titlesBelow ? Dock.Bottom : Dock.Top);
                 stack.Children.Add(rowHeader);
                 // The title is always visible once. Failed DWM registrations
                 // leave a simple action instead of another label or card.
@@ -311,7 +313,7 @@ namespace TideDock
                 System.Windows.Automation.AutomationProperties.SetName(tile, item.Title ?? title);
                 tile.Width = widths[first + i];
                 tile.Height = tileHeight;
-                tile.Padding = new Thickness(Pad,0,Pad,Pad);
+                tile.Padding = titlesBelow ? new Thickness(Pad,Pad,Pad,0) : new Thickness(Pad,0,Pad,Pad);
                 int row = i / columns, start = row * columns;
                 int count = Math.Min(columns, length - start);
                 double rowWidth = widths.Skip(first + start).Take(count).Sum();

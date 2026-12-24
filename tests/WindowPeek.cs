@@ -13,6 +13,21 @@ namespace TideDock
     {
         internal IntPtr TestHost { get { return previewHost; } }
         internal TaskItem TestTarget { get { return candidate; } }
+        internal bool TitleAndCloseClearImage(bool below)
+        {
+            foreach (var area in targets)
+            {
+                var stack=(DockPanel)area.Parent;
+                var row=(DockPanel)stack.Children[0];
+                var close=(Border)row.Children[0];
+                var rowBox=row.TransformToAncestor(stack).TransformBounds(new Rect(row.RenderSize));
+                var imageBox=area.TransformToAncestor(stack).TransformBounds(new Rect(area.RenderSize));
+                var closeBox=close.TransformToAncestor(stack).TransformBounds(new Rect(close.RenderSize));
+                if (imageBox.Height<1 || closeBox.Height<1 || !rowBox.Contains(closeBox)) return false;
+                if (below ? rowBox.Top < imageBox.Bottom-.01 : rowBox.Bottom > imageBox.Top+.01) return false;
+            }
+            return targets.Count>0;
+        }
         internal Point TilePoint(int index)
         {
             var tile = (FrameworkElement)tiles.Children[index];
@@ -48,6 +63,7 @@ namespace TideDock
                 ShowPicker(1,scan);
                 picker.UpdateLayout();
                 Check(Math.Abs(picker.Width - 351) < 2 && Math.Abs(picker.Height - 158) < 1, "native variable-width two-window sizing");
+                Check(picker.TitleAndCloseClearImage(false),"default title and close button above image");
                 var left = picker.TilePoint(0); var right = picker.TilePoint(1);
                 IntPtr fg = Tasks.Foreground();
                 picker.TrackPeek(hwnd,left.X,left.Y,0);
@@ -82,8 +98,18 @@ namespace TideDock
                 host = picker.TestHost;
                 ClosePicker();
                 Check(host!=IntPtr.Zero && !Native.IsWindow(host), "closing a picker releases its preview");
+                p.TitlesBelow=true;
+                ShowPicker(1,scan);
+                picker.UpdateLayout();
+                Check(picker.TitleAndCloseClearImage(true)&&CountCloseButtons(picker)==2,
+                    "bottom titles keep each close button clear of thumbnail");
+                Check(Math.Abs(picker.Width-351)<2 && Math.Abs(picker.Height-158)<1,
+                    "bottom titles keep native preview sizes");
+                picker.TrackPeek(hwnd,right.X,right.Y,23000);
+                picker.TrackPeek(hwnd,right.X,right.Y,23300);
+                Check(picker.TestHost!=IntPtr.Zero && picker.TestTarget==b,"bottom title preserves hover preview order");
             }
-            finally { ClosePicker(); one.Close(); two.Close(); busy=false; }
+            finally { p.TitlesBelow=false; ClosePicker(); one.Close(); two.Close(); busy=false; }
         }
     }
 }

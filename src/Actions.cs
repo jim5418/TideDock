@@ -156,7 +156,10 @@ namespace TideDock {
             var active=scanned.Where(t=>t.Key==icon.Key).ToList();
             if(!force&&active.Count>1){
                 if(visibleByKey||!p.Previews)WindowList(idx,windowOrder.Ordered(active));
-                else ShowPicker(idx,active);
+                else {
+                    ShowPicker(idx,active);
+                    shelf.Bounce(idx,Now);Frames(true);
+                }
                 return;
             }
             ClosePicker();

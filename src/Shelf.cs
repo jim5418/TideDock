@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace TideDock {
     // The icon positions and their hit areas come from the same continuous layout.
-    internal sealed class Shelf : FrameworkElement {
+    internal sealed partial class Shelf : FrameworkElement {
         readonly Catalog catalog;
         Preferences P {get{return catalog.Pref;}}
         int Count { get {return catalog.Items.Count;} }
@@ -74,7 +74,7 @@ namespace TideDock {
             restWidth=n*(unit+gap)-gap+2*inset+dividers*group+statusWidth;
             for(int i=0;i<n;i++)sizes[i]=unit;
             PrepareFaces();cachedLabel=null;
-            Place(screen); hot=-1; kick=-1;
+            Place(screen); hot=-1; kick=-1; bounce=0; ripple=-1; lightLevel=0;
             InvalidateVisual();
         }
         double MaxSize(){double m=unit;foreach(double s in sizes)m=Math.Max(m,s);return m;}
@@ -142,7 +142,7 @@ namespace TideDock {
             while(i<Count-1&&x>(centers[i]+centers[i+1])*.5)i++;
             return i;
         }
-        public void Bounce(int index,double now){kickAt=now;kick=index;}
+        public void Bounce(int index,double now){kickAt=now;kick=P.ClickEffect==StyleOptions.Still?-1:index;}
         static double Follow(double a,double b,double dt,double tau){
             if(Math.Abs(b-a)<.005)return b;
             return a+(b-a)*(1-Math.Exp(-dt/tau));
@@ -186,7 +186,9 @@ namespace TideDock {
             int h=show&&hover?(selection<0?Closest(pointer):selection):-1;
             if(hot!=h){dirty=true;hot=h;}
             double t=(now-kickAt)/420;
-            double lift=t<0||t>1?0:Math.Sin(t*Math.PI)*Math.Exp(-2*t)*19;
+            if(StepEffects(now,dt,h))dirty=true;
+            double lift=kick<0||P.ClickEffect!=StyleOptions.Spring||t<0||t>1?0:Math.Sin(t*Math.PI)*Math.Exp(-2*t)*19;
+            if(kick>=0&&t>=0&&t<1)dirty=true;
             if(bounce!=lift){bounce=lift;dirty=true;}
             if(dirty||Drag>=0)InvalidateVisual();
             return dirty;
@@ -328,20 +330,16 @@ namespace TideDock {
             if(fade)d.PushOpacity(Math.Min(1,reveal*1.7));
             // A transparent hit strip fills the short trip between the edge and the icons.
             d.DrawRectangle(B("01000000"),null,new Rect(left,bar.Top,width,h+9));
-            Shade(d,bar,radius,false);
-            UpdateBrushes();
-            d.DrawRoundedRectangle(plate,null,bar,radius,radius);
-            Round(d,bar,radius,null,P.Dark?"63FFFFFF/22C3D4E8/45FFFFFF":"CEFFFFFF/70F5F8FF/88FFFFFF",.75);
-            Round(d,Grow(bar,-1,0),radius-1,null,P.Dark?"16FFFFFF/09FFFFFF/1510192E":"34FFFFFF/05FFFFFF/1853627F",.85);
+            DrawSurface(d,bar,radius);
             if(statusWidth>0){
-                if(statusIndex>0)Round(d,new Rect(StatusRect.X-5,bar.Top+11,1,h-22),.5,P.Dark?"43ECF5FF":"32303C53");
+                if(statusIndex>0&&P.DockStyle!=StyleOptions.Floating)Round(d,new Rect(StatusRect.X-5,bar.Top+11,1,h-22),.5,P.Dark?"43ECF5FF":"32303C53");
                 if(P.BarOpacity<48){
                     d.DrawRoundedRectangle(statusTint,null,Grow(StatusRect,2,0),11,11);
                 }
                 StatusArea.Draw(d,StatusRect,P);
             }
             for(int i=0;i<Count;i++){
-                if(breaks[i]){
+                if(breaks[i]&&P.DockStyle!=StyleOptions.Islands&&P.DockStyle!=StyleOptions.Floating){
                     double x=(centers[i]-sizes[i]*.5)-(group+gap)*.5;
                     Round(d,new Rect(x-.6,bar.Top+14,.75,Math.Max(1,h-28)),.6,P.Dark?"43ECF5FF":"32303C53");
                     Round(d,new Rect(x+.6,bar.Top+12,.75,Math.Max(1,h-24)),.35,"50FFFFFF");
@@ -349,15 +347,11 @@ namespace TideDock {
                 if(Drag==i&&DropIndex>=0)continue;
                 var item=catalog.Items[i]; double s=Drag>=0?unit:sizes[i],cx=centers[i]+slide[i],rise=(s-unit)*.135+(kick==i?bounce:0);
                 var rect=new Rect(cx-s*.5,baseline-s-rise,s,s);
+                if(kick==i)DrawRipple(d,rect);
                 DrawIcon(d,item,rect);
                 DrawBadge(d,item,rect);
                 if(P.Indicators&&item.Windows.Count>0){
-                    double dot=Compact?1.65:2.12;
-                    double y=bottom-(Compact?4.5:6.6);
-                    if(item.Windows.Count>1){
-                        d.DrawEllipse(B(P.Dark?"F6F7FC":"DA1D273C"),null,new Point(cx-dot*1.55,y),dot,dot);
-                        d.DrawEllipse(B(P.Dark?"F6F7FC":"DA1D273C"),null,new Point(cx+dot*1.55,y),dot,dot);
-                    }else d.DrawEllipse(B(P.Dark?"F6F7FC":"DA1D273C"),null,new Point(cx,y),dot,dot);
+                    DrawIndicator(d,cx,bottom-(Compact?4.5:6.6),item.Windows.Count>1);
                 }
             }
             if(Drag>=0&&Drag<Count){

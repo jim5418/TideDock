@@ -8,8 +8,7 @@ $files = @('TideDock.exe','Restore-Taskbar.cmd','使用说明.md','User-Guide.md
 try {
     & (Join-Path $PSScriptRoot 'build.ps1') -Output $exe | Out-Null
     $ver = (Get-Item -LiteralPath $exe).VersionInfo
-    $label = '{0}.{1}' -f $ver.FileMajorPart, $ver.FileMinorPart
-    if ($ver.FileBuildPart -gt 0) { $label += '.' + $ver.FileBuildPart }
+    $label = '{0}.{1}.{2}' -f $ver.FileMajorPart, $ver.FileMinorPart, $ver.FileBuildPart
     $zip = Join-Path $dist ("TideDock-$label-Windows-x64.zip")
     foreach ($file in ($files | Select-Object -Skip 1)) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $work

@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.4.3/TideDock-1.4.3-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.4.3">v1.4.3 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.5.0/TideDock-1.5.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.5.0">v1.5.0 · Release notes</a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.4.3)下载 **`TideDock-1.4.3-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.5.0)下载 **`TideDock-1.5.0-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启 / Allow」即可开启。选择「暂不开启 / Skip」、关闭弹窗或按 Esc 都不会开启。
 
@@ -35,7 +35,7 @@
 | 想做什么 | 操作 |
 | --- | --- |
 | 显示与隐藏 | 在「交互」中关闭「底部有空位时保持显示」，即可在使用应用时始终自动隐藏。此选项需要同时开启「在桌面上保留一排小图标」和「使用应用时自动隐藏程序坞」。 |
-| 切换窗口 | 横向移动鼠标放大图标，悬停应用图标时显示缩略图。再悬停缩略图可在主屏预览大窗口。移开鼠标恢复原画面，单击缩略图才切换窗口。右上角的 **×** 请求关闭该窗口。 |
+| 切换窗口 | 横向移动鼠标放大图标，悬停应用图标时显示缩略图。再悬停缩略图可在主屏预览大窗口。移开鼠标恢复原画面，单击缩略图才切换窗口。单击标题行右侧的 **×** 可请求关闭该窗口。 |
 | 预览大小 | 缩略图画面参照 Windows 原生预览，最大为 200 × 110 逻辑像素。大窗口预览尽量保留原尺寸和位置，过大时按比例缩小到主屏范围内。 |
 | 多窗口顺序 | 同一应用的新窗口依次排在右侧，切换焦点不会打乱顺序。启动程序坞前已打开的窗口，按当时的叠放层级估算初始顺序。 |
 | 查找标签页 | 单击 Chrome 缩略图标题行的放大镜，或右键单击 Chrome 图标并选择「搜索标签页」。 |
@@ -56,7 +56,7 @@
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.4.3-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.3).
+1. Download **`TideDock-1.5.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.5.0).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 
@@ -65,7 +65,7 @@ Double-click the executable again and open **系统** (System) to change startup
 | Task | Action |
 | --- | --- |
 | Dock visibility | To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep the dock on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide in apps). |
-| Switch windows | Move across icons to magnify them. Hover over an icon to see thumbnails, then over a thumbnail for a larger preview. Move away to restore the previous view. Click the thumbnail to switch, or **×** at its top right to request a close. |
+| Switch windows | Move across icons to magnify them. Hover over an icon to see thumbnails, then over a thumbnail for a larger preview. Move away to restore the previous view. Click the thumbnail to switch, or click **×** on the right of the title row to request a close. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
 | Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
@@ -87,6 +87,30 @@ Double-click the executable again and open **系统** (System) to change startup
 <p align="center">
   <img src="docs/Settings.png" width="680" alt="TideDock 外观设置 · Appearance settings with a live preview, opacity, icon size and magnification controls">
 </p>
+
+### 风格与动效 · Style and motion
+
+![四种风格下的悬停和点击效果 · Hover and click effects in all four styles](docs/Styles.gif)
+
+默认沿用「经典玻璃」和点击时的「轻弹」。在「风格与动效」页顶部横向移过示例图标，查看高亮与放大效果。单击图标可试用动效，不会打开应用。
+
+- 底板可选「经典玻璃」「分段胶囊」「极光渐变」「悬浮图标」。选择「悬浮图标」时，只有状态区保留小底板。
+- 点缀色有五种，可单独开关「悬停柔光」。「点击动效」可选轻弹、涟漪或无。
+- 在「显示项目」开启运行指示后，「运行标识」可选圆点或短线。「缩略图标题」可放在上方或下方。
+
+「收藏当前」将此页的组合保存到本机唯一的收藏位，再次收藏会覆盖旧组合。用「应用收藏」重新套用。底部的「恢复默认风格」只重置此页，保留收藏、「外观」设置和其他偏好。
+
+<p align="center">
+  <img src="docs/Styles.png" width="680" alt="TideDock 风格与动效 · Interactive dock preview, backgrounds, accent colors and click effects">
+</p>
+
+TideDock keeps the classic glass background and gentle bounce on click by default. Open **风格与动效** (Style and motion) and move across the sample icons at the top to preview highlights and magnification. Click an icon to try the effect without launching an app.
+
+- Choose Classic glass, Segmented capsules, Aurora gradient, or Floating icons. With floating icons, only the status area keeps a small background.
+- Pick one of five accent colors, toggle the hover glow, and choose Bounce, Ripple, or None for clicks.
+- Enable running indicators under **显示项目** (Visible items) to use dots or short lines. Place thumbnail titles above or below the preview.
+
+**收藏当前** saves the settings on this page as one local favorite, replacing any previous favorite. **应用收藏** reapplies it. **恢复默认风格** at the bottom resets only this page, keeping your favorite, Appearance settings, and other preferences intact.
 
 <details>
 <summary>交互设置与单项恢复 · Interaction settings and per-slider defaults</summary>

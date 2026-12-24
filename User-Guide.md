@@ -1,4 +1,4 @@
-# TideDock 1.4.3 User Guide
+# TideDock 1.5.0 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The main 
 
 ## First launch
 
-1. Download [`TideDock-1.4.3-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.4.3/TideDock-1.4.3-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.3).
+1. Download [`TideDock-1.5.0-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.5.0/TideDock-1.5.0-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.5.0).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -22,10 +22,10 @@ Double-click `TideDock.exe` again to open settings.
 | Goal | How to do it |
 | --- | --- |
 | Open or switch apps | Point at an icon or use the mouse wheel over the dock to select one, then click. If an app has a single window already in front, click again to minimize it. |
-| Preview or switch windows | One dot under an icon means one window. Two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
+| Preview or switch windows | By default, one dot under an icon means one window and two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
-| Close one window | Click **×** (关闭此窗口) at the top right of its preview. This requests a normal close. Respond to any save prompt in the app. To dismiss the preview alone, move the pointer away. |
+| Close one window | Click **×** (关闭此窗口) on the right of the thumbnail title row. This requests a normal close. Respond to any save prompt in the app. To dismiss the preview alone, move the pointer away. |
 | Choose from a list | Right-click the icon and select a window title. If you turn off **悬停应用图标时显示缩略图** under **交互**, clicking an app with multiple windows also opens this list. |
 | Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
 | Request a new window | Middle-click or Shift-click the app icon. The app decides whether to open another window. |
@@ -64,8 +64,9 @@ While TideDock is running, double-click `TideDock.exe` again or right-click a do
 | Page | Controls |
 | --- | --- |
 | 外观 · Appearance | Dark background, opacity, icon size, hover magnification, zoom level, and app names. Try the preview at the top. **恢复默认外观** resets only this page. |
+| 风格与动效 · Style and motion | Try backgrounds, colors, and effects. Choose running indicators and title placement, or save a favorite. |
 | 交互 · Interaction | Desktop visibility, auto-hide in apps, hide delay, full-screen edge activation, wheel selection and direction, window previews, and preview delay. Turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
-| 显示项目 · Visible items | Running apps, indicator dots, Start, Show desktop, Downloads, Recycle Bin, and individual system indicators. |
+| 显示项目 · Visible items | Running apps, running indicators, Start, Show desktop, Downloads, Recycle Bin, and individual system indicators. |
 | 系统 · System | Windows taskbar, sign-in startup, badges, and brief alert icons. Keyboard shortcuts are listed here too. |
 
 Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged.
@@ -76,6 +77,20 @@ Hover over **恢复默认** (Reset) beside a slider to see its default. The butt
 **Startup at sign-in.** Under **系统** (System), toggle **登录 Windows 时启动 TideDock** at any time. This applies only to your Windows account and requires no administrator rights. A registered copy skips the prompt and starts silently at sign-in. Before moving the folder, turn startup off. Launch TideDock from the new location and turn it back on.
 
 If you manually disabled startup in Windows, TideDock respects that choice. If the dock does not start at sign-in, check TideDock in [Windows Settings → Apps → Startup](https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows).
+
+### 风格与动效 · Style and motion
+
+TideDock keeps the classic glass background and gentle bounce on click by default. Move across the sample icons at the top of the page to preview highlights and magnification. Click an icon to try the effect without launching an app.
+
+| Setting | Options |
+| --- | --- |
+| 底板 · Background | Choose 经典玻璃 (Classic glass), 分段胶囊 (Segmented capsules), 极光渐变 (Aurora gradient), or 悬浮图标 (Floating icons). With floating icons, only the status area keeps a small background. |
+| 点缀色 · Accent color | Pick one of five colors. Toggle **悬停柔光** (Hover glow) independently. |
+| 点击动效 · Click effect | Choose 轻弹 (Bounce), 涟漪 (Ripple), or 无 (None). |
+| 运行标识 · Running indicators | Choose 圆点 (Dots) or 短线 (Short lines). These appear only when running indicators are enabled under **显示项目** (Visible items). |
+| 缩略图标题 · Thumbnail titles | Place the title row 上方 (Above) or 下方 (Below) the preview. |
+
+Click **收藏当前** (Save current style) to save just this page’s settings on your PC. There is one favorite slot, so saving again replaces the previous style. After trying another look, click **应用收藏** (Apply favorite) to switch back. **恢复默认风格** (Reset style) at the bottom resets only this page. Your favorite, Appearance settings, and other preferences stay intact.
 
 ## Exit and restore the taskbar
 

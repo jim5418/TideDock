@@ -38,6 +38,43 @@ namespace TideDock {
                 new TaskItem{Key="running-b",Name="Running B",Path=FixtureIcon,Title="B"}
             };
         }
+        static void TestEffectsAtRest(){
+            double width=0;
+            for(int style=StyleOptions.Classic;style<=StyleOptions.Floating;style++){
+                var pref=SamplePreferences();
+                pref.DockStyle=style;
+                pref.HoverGlow=true;
+                pref.LineIndicators=true;
+                var scene=new Catalog(pref);
+                scene.Rebuild(SampleWindows());
+                var shelf=new Shelf(scene);
+                var view=new Size(1320,230);
+                shelf.Measure(view);
+                shelf.Arrange(new Rect(view));
+                shelf.Reset(view.Width);
+                double now=0;
+                bool active=true;
+                for(int frame=0;frame<100;frame++)active=shelf.Step(now+=16,16,true,500,-1,true);
+                if(style==0)width=shelf.Total;
+                Check(!active&&shelf.Selected>=0&&width==shelf.Total,"style "+style+" keeps hover targets and sleeps at rest");
+                shelf.UpdateLayout();
+                var canvas=new System.Windows.Media.Imaging.RenderTargetBitmap(1320,230,96,96,PixelFormats.Pbgra32);
+                canvas.Render(shelf);
+                var status=shelf.StatusRect;
+                Check(!status.IsEmpty&&shelf.StatusAt(new Point(status.X+8,230-status.Y-status.Height/2))>=0,
+                    "style "+style+" retains status target after rendering");
+                for(int effect=0;effect<=StyleOptions.Still;effect++){
+                    pref.ClickEffect=effect;
+                    shelf.Bounce(shelf.Selected,now);
+                    active=shelf.Step(now+=16,16,true,500,-1,true);
+                    Check(active==(effect!=StyleOptions.Still),"style "+style+" click effect "+effect+" schedules only needed frames");
+                    for(int frame=0;frame<40;frame++)active=shelf.Step(now+=16,16,true,500,-1,true);
+                    Check(!active,"style "+style+" click effect "+effect+" goes idle");
+                }
+                for(int frame=0;frame<100;frame++)active=shelf.Step(now+=16,16,false,500,-1,false);
+                Check(!active&&shelf.Progress==0&&shelf.Selected<0,"style "+style+" finishes fading and hiding");
+            }
+        }
         static void Check(bool valid,string name){
             if(!valid)throw new Exception(name);
             Console.WriteLine("PASS "+name);
@@ -277,6 +314,8 @@ namespace TideDock {
             TestValueReset();
             TestWindowOrder();
             TestSectionOrder();
+            TestStyles();
+            TestEffectsAtRest();
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             catalog.Rebuild(SampleWindows());
             LayoutScreen();

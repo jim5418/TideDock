@@ -9,7 +9,7 @@
 - 运行 `.\build.ps1` 在仓库根目录生成 `TideDock.exe`。如果正在使用同名文件，可选用 `.\build.ps1 -Output TideDock.local.exe`。
 - 运行 `.\tests\run.ps1` 在交互式 Windows 桌面测试悬停、键盘、窗口预览、关闭请求、面板切换与偏好保存格式。测试会短暂显示测试窗口，使用模拟应用和窗口，不接管系统任务栏。
 - 运行 `.\package.ps1` 重新构建程序，并在 `dist` 中生成带版本号的免安装 ZIP 和 SHA-256 校验文件。打包只收录程序、恢复脚本和两份使用指南。
-- 可选的 `.\tests\render.ps1` 需要本机 PATH 中有 FFmpeg。它使用示例窗口绘制文档中的动画。图标取决于本机安装的应用，演示不读取真实窗口列表。
+- 可选的 `.\tests\render.ps1` 和 `.\tests\render-styles.ps1` 需要本机 PATH 中有 FFmpeg。前者生成程序坞演示，后者生成四种风格的对比动图。图标取决于本机安装的应用，演示不读取真实窗口列表。
 
 ## English
 
@@ -18,7 +18,7 @@ Use a 64-bit PowerShell session on Windows 11 x64. The project uses C#, WPF and 
 - Run `.\build.ps1` to produce `TideDock.exe` in the project root. If the executable is already running, use `.\build.ps1 -Output TideDock.local.exe`.
 - Run `.\tests\run.ps1` on an interactive Windows desktop. It briefly displays test windows and checks hover, keyboard navigation, previews, close requests, panel switching and preference serialization. The tests use sample apps and windows and leave the taskbar in place.
 - Run `.\package.ps1` to build a fresh portable ZIP and SHA-256 checksum in `dist`. The archive includes only the application, the recovery script and the two user guides.
-- Optionally run `.\tests\render.ps1` with FFmpeg on PATH to render the documentation animation. It uses sample windows and locally available app icons without enumerating your open windows.
+- With FFmpeg on PATH, run `.\tests\render.ps1` for the main demonstration or `.\tests\render-styles.ps1` for the four-style comparison. Both use sample layouts and local icons without enumerating your open windows.
 
 ## PowerShell
 
@@ -40,4 +40,5 @@ Set-Location -LiteralPath .\TideDock
 | [src/DockSpace.cs](../src/DockSpace.cs) · [src/WindowOrder.cs](../src/WindowOrder.cs) · [src/WindowPeek.cs](../src/WindowPeek.cs) | 底部空位、窗口顺序和悬停大预览 · Available space, window order and large previews |
 | [src/Taskbar.cs](../src/Taskbar.cs) · [Restore-Taskbar.cmd](../Restore-Taskbar.cmd) | 原任务栏接管与恢复 · Windows taskbar visibility and recovery |
 | [src/Panel.xaml](../src/Panel.xaml) · [src/Panel.cs](../src/Panel.cs) · [src/Model.cs](../src/Model.cs) | 设置界面、固定项、偏好 · Settings, pinned items and preferences |
+| [src/ShelfStyles.cs](../src/ShelfStyles.cs) · [src/StylePanel.cs](../src/StylePanel.cs) · [src/StylePreview.cs](../src/StylePreview.cs) | 底板、动效、收藏与交互预览 · Dock styles, effects, favorites and interactive previews |
 | [tests](../tests) | 交互测试与演示渲染 · Interaction tests and demo rendering |

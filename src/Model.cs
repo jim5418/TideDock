@@ -20,7 +20,28 @@ namespace TideDock {
             return new Pin(LocalPaths.Available(path)&&Directory.Exists(path)?new DirectoryInfo(path).Name:System.IO.Path.GetFileNameWithoutExtension(path),path,key);
         }
     }
-    public class Preferences {
+    // Only visual choices on the Styles page belong to a saved combination.
+    public class StyleOptions {
+        public const int Classic=0, Islands=1, Aurora=2, Floating=3;
+        public const int Spring=0, Ripple=1, Still=2;
+        public int DockStyle=Classic, Accent=0, ClickEffect=Spring;
+        public bool HoverGlow=false, LineIndicators=false, TitlesBelow=false;
+        public void CopyStyle(StyleOptions source){
+            DockStyle=source.DockStyle>=0&&source.DockStyle<=Floating?source.DockStyle:Classic;
+            Accent=source.Accent>=0&&source.Accent<5?source.Accent:0;
+            ClickEffect=source.ClickEffect>=0&&source.ClickEffect<=Still?source.ClickEffect:Spring;
+            HoverGlow=source.HoverGlow;
+            LineIndicators=source.LineIndicators;
+            TitlesBelow=source.TitlesBelow;
+        }
+        public bool SameStyle(StyleOptions other){
+            return other!=null&&DockStyle==other.DockStyle&&Accent==other.Accent&&
+                ClickEffect==other.ClickEffect&&HoverGlow==other.HoverGlow&&
+                LineIndicators==other.LineIndicators&&TitlesBelow==other.TitlesBelow;
+        }
+    }
+    public class Preferences : StyleOptions {
+        public StyleOptions FavoriteStyle;
         static readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TideDock");
         static string file { get {return Path.Combine(folder,"preferences.xml");} }
         public double Size=40,Zoom=1.85,Delay=150;
@@ -63,6 +84,8 @@ namespace TideDock {
             try{
                 if(LocalPaths.Available(file))using(var f=File.OpenRead(file)){
                     var p=(Preferences)new XmlSerializer(typeof(Preferences)).Deserialize(f);
+                    p.CopyStyle(p);
+                    if(p.FavoriteStyle!=null)p.FavoriteStyle.CopyStyle(p.FavoriteStyle);
                     p.Pins.RemoveAll(x=>x==null||string.IsNullOrEmpty(x.Key)||string.IsNullOrEmpty(x.Path)||string.IsNullOrEmpty(x.Name));
                     if(!(p.Size>=32&&p.Size<=64))p.Size=40;
                     if(!(p.Zoom>=1&&p.Zoom<=2.3))p.Zoom=1.85;
