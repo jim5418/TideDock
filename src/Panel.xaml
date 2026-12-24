@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TideDock · 程序坞设置" Width="842" Height="672" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
@@ -437,7 +437,7 @@
                 <StackPanel>
                   <CheckBox x:Name="Manage" Content="暂时隐藏 Windows 任务栏" Tag="关闭此项可让两栏共存。退出 TideDock 时会恢复原任务栏。"/>
                   <Border Style="{StaticResource Rule}"/>
-                  <CheckBox x:Name="Startup" Content="登录 Windows 时启动 TideDock"/>
+                  <CheckBox x:Name="Startup" Content="登录 Windows 时启动 TideDock" Tag="仅对当前账户生效。若未启动，请检查 Windows 设置 → 应用 → 启动。"/>
                 </StackPanel>
               </Border>
               <TextBlock Style="{StaticResource Caption}" Text="消息提醒"/>

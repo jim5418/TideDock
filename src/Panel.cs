@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -140,17 +140,22 @@ namespace TideDock
             };
 
             var startup = (CheckBox)w.FindName("Startup");
-            try { startup.IsChecked = Preferences.Startup; }
+            try { startup.IsChecked = LoginStartup.Current.Registered; }
             catch (Exception) {
                 startup.IsEnabled = false;
                 startup.Content = "当前无法读取登录启动设置";
             }
             startup.Click += delegate {
                 bool next = startup.IsChecked == true;
-                try { Preferences.Startup = next; }
-                catch (Exception) {
-                    startup.IsChecked = !next;
-                    MessageBox.Show(w, "无法更改登录启动设置，请检查当前用户的权限。", "TideDock",
+                try {
+                    LoginStartup.Current.SetEnabled(next);
+                    pref.StartupPromptSeen = true;
+                }
+                catch (Exception ex) {
+                    try { startup.IsChecked = LoginStartup.Current.Registered; }
+                    catch { startup.IsChecked = !next; startup.IsEnabled=false; }
+                    string hint=ex is System.IO.PathTooLongException ? ex.Message : "无法更改登录启动设置，请检查当前用户的权限。";
+                    MessageBox.Show(w, hint, "TideDock",
                                     MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }

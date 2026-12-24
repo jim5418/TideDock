@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Media.Imaging;
 using System.Xml.Serialization;
-using Microsoft.Win32;
+
 
 namespace TideDock {
     public class Pin {
@@ -29,6 +29,7 @@ namespace TideDock {
         public bool Indicators=true, Badges=true, PeekAlerts=true;
         public bool ShowStart=true, ShowDesktop=true, ShowDownloads=true, ShowBin=true;
         public bool ShowTray=true, ShowNetwork=true, ShowVolume=true, ShowBattery=true, ShowTime=true, ShowDate=true;
+        public bool StartupPromptSeen=false;
         public bool Manage=true, Dark=false, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true;
         public List<Pin> Pins=new List<Pin>();
         static void AddIfFound(List<Pin> list,string name,params string[] paths) {
@@ -76,14 +77,7 @@ namespace TideDock {
             using(var f=File.Create(file+".new"))new XmlSerializer(typeof(Preferences)).Serialize(f,this);
             if(File.Exists(file)) File.Replace(file+".new",file,null); else File.Move(file+".new",file);
         }
-        const string run=@"Software\Microsoft\Windows\CurrentVersion\Run";
-        public static bool Startup {
-            get { using(var k=Registry.CurrentUser.OpenSubKey(run))return k!=null&&k.GetValue("TideDock")!=null; }
-            set { using(var k=Registry.CurrentUser.CreateSubKey(run)){
-                if(value) k.SetValue("TideDock","\""+System.Reflection.Assembly.GetExecutingAssembly().Location+"\" --quiet");
-                else k.DeleteValue("TideDock",false);
-            }}
-        }
+
     }
     internal class Entry {
         public Pin Pin;

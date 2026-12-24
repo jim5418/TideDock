@@ -52,6 +52,7 @@ namespace TideDock {
             Closing+=delegate { Cleanup();if(!exiting)Application.Current.Shutdown(); };
         }
         public void Begin(string[] args) {
+            LoginStartup.OnLaunch(p,args);
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             Native.SetWindowLong(hwnd,-20,(Native.GetWindowLong(hwnd,-20)|0x80)&~0x40000);
             HwndSource.FromHwnd(hwnd).AddHook(Message);

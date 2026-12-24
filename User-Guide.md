@@ -1,15 +1,15 @@
-﻿# TideDock 1.4 User Guide
+# TideDock 1.4.1 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
-TideDock is a portable dock for the primary display on Windows 11 x64. The interface is in Simplified Chinese. This guide includes the Chinese labels you will see on screen. The dock works offline without an account or installer.
+TideDock is a portable dock for the primary display on Windows 11 x64. The main interface is in Simplified Chinese. The startup prompt is in Chinese and English. The dock works offline without an account or installer.
 
 ## First launch
 
-1. Download `TideDock-1.4-Windows-x64.zip` from the [release page](https://github.com/jim5418/TideDock/releases/latest).
+1. Download [`TideDock-1.4.1-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.4.1/TideDock-1.4.1-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.1).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
-3. Double-click the extracted `TideDock.exe`. On first launch, TideDock temporarily hides the Windows taskbar by default. Move the pointer to the **center of the bottom edge of your primary display** to slide the dock into view.
-4. Move across the icons to try magnification. When you use an app, the dock hides after the pointer leaves it. On the desktop, a row of small icons stays visible by default.
+3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
+4. By default, TideDock temporarily hides the Windows taskbar. Move the pointer to the **center of the bottom edge of your primary display** to reveal the dock. Move across icons to try magnification. The dock hides when you move away while using an app. A small row stays visible on the desktop by default.
 
 To hide the dock on the desktop too, double-click `TideDock.exe` again. Under **交互** (Interaction), turn off **在桌面上保留一排小图标**. To keep the Windows taskbar visible alongside the dock, open **系统** (System) and turn off **暂时隐藏 Windows 任务栏**.
 
@@ -54,7 +54,9 @@ While TideDock is running, double-click `TideDock.exe` again or right-click a do
 | 显示项目 · Visible items | Running apps, indicator dots, Start, Show desktop, Downloads, Recycle Bin, and individual system indicators. |
 | 系统 · System | Windows taskbar, sign-in startup, badges, and brief alert icons. Keyboard shortcuts are listed here too. |
 
-**Starting at sign-in is optional and off by default.** Under **系统**, turn on **登录 Windows 时启动 TideDock** to enable it. Windows saves the current executable path. Before moving the folder, turn this option off. Launch TideDock from the new location and turn it back on.
+**Startup at sign-in.** Under **系统** (System), toggle **登录 Windows 时启动 TideDock** at any time. This applies only to your Windows account and requires no administrator rights. A registered copy skips the prompt and starts silently at sign-in. Before moving the folder, turn startup off. Launch TideDock from the new location and turn it back on.
+
+If you manually disabled startup in Windows, TideDock respects that choice. If the dock does not start at sign-in, check TideDock in [Windows Settings → Apps → Startup](https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows).
 
 ## Exit and restore the taskbar
 

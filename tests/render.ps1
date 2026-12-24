@@ -8,7 +8,7 @@ try {
     $csc = Join-Path $fx 'csc.exe'
     $out = Join-Path $dir 'render.exe'
     $files = (Get-ChildItem -LiteralPath .\src -Filter '*.cs').FullName
-    & $csc /nologo /codepage:65001 /platform:x64 /langversion:5 /r:System.Xaml.dll "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\UIAutomationClient.dll" "/r:$fx\WPF\UIAutomationTypes.dll" /win32manifest:src\TideDock.manifest /resource:src\Panel.xaml,Panel.xaml /main:TideDock.Demo "/out:$out" @files .\tests\Demo.cs
+    & $csc /nologo /codepage:65001 /platform:x64 /langversion:5 /r:System.Xaml.dll "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\UIAutomationClient.dll" "/r:$fx\WPF\UIAutomationTypes.dll" /win32manifest:src\TideDock.manifest /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml /main:TideDock.Demo "/out:$out" @files .\tests\Demo.cs
     if ($LASTEXITCODE) { throw 'Demo compilation failed.' }
     & $out $dir
     if ($LASTEXITCODE) { throw 'Demo rendering failed.' }

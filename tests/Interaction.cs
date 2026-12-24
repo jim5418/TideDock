@@ -86,7 +86,64 @@ namespace TideDock {
             picker.RequestClose(a.Handle);pump();
             Check(!one.IsVisible&&picker==null,"single preview close delivered");
         }
+        static bool PromptResult(string buttonName){
+            var dialog=LoginStartup.CreatePrompt();
+            dialog.WindowStartupLocation=WindowStartupLocation.Manual;
+            dialog.Left=dialog.Top=-10000;
+            dialog.ShowInTaskbar=dialog.ShowActivated=false;
+            dialog.Opacity=0;
+            dialog.Loaded+=delegate{
+                dialog.Dispatcher.BeginInvoke((Action)delegate{
+                    if(buttonName==null){dialog.Close();return;}
+                    var button=(Button)dialog.FindName(buttonName);
+                    typeof(Button).GetMethod("OnClick",System.Reflection.BindingFlags.Instance|
+                        System.Reflection.BindingFlags.NonPublic).Invoke(button,null);
+                    if(dialog.IsVisible)dialog.Close();
+                });
+            };
+            return dialog.ShowDialog()==true;
+        }
+        static void TestLoginStartup(){
+            // Model the user's Run entry in memory. Tests never change real startup behavior.
+            string command=null;
+            int asked=0,writes=0,saves=0;
+            var login=new LoginStartup(@"C:\Apps\潮汐 Dock\TideDock.exe",()=>command,
+                delegate(string value){command=value;writes++;});
+            Func<bool> skip=delegate{asked++;return false;};
+            Func<bool> allow=delegate{asked++;return true;};
+            Action save=delegate{saves++;};
+            var pref=new Preferences();
+            string[] manual=new string[0];
+            login.Offer(pref,new[]{"--quiet"},allow,save);
+            Check(asked==0&&saves==0&&writes==0&&!pref.StartupPromptSeen,"quiet launch never requests or writes sign-in startup");
+            login.Offer(pref,manual,skip,save);
+            login.Offer(pref,manual,allow,save);
+            Check(!login.Registered&&writes==0&&asked==1&&saves==1&&pref.StartupPromptSeen,"skip suppresses future prompts without registering");
+            var xml=new System.Xml.Serialization.XmlSerializer(typeof(Preferences));
+            using(var buffer=new System.IO.MemoryStream()){
+                xml.Serialize(buffer,pref);buffer.Position=0;
+                Check(((Preferences)xml.Deserialize(buffer)).StartupPromptSeen,"startup decision persists");
+            }
+            var approved=new Preferences();
+            login.Offer(approved,manual,allow,save);
+            Check(login.Registered&&command=="\"C:\\Apps\\潮汐 Dock\\TideDock.exe\" --quiet"&&writes==1,"allow sets quoted silent command for this copy");
+            login.Offer(new Preferences(),manual,skip,save);
+            Check(writes==1&&asked==2&&login.Registered,"preserve prior startup registration");
+            login.SetEnabled(false);
+            login.Offer(approved,manual,allow,save);
+            Check(command==null&&writes==2&&asked==2,"disabled startup stays disabled");
+            command="\"C:\\old\\TideDock.exe\" --quiet";
+            login.Offer(new Preferences(),manual,skip,save);
+            Check(!login.Registered&&writes==2&&command.Contains("old"),"other copy is not overwritten on skip");
+            var denied=new LoginStartup("TideDock.exe",()=>null,delegate{});
+            bool failed=false;
+            try{denied.SetEnabled(true);}catch(System.IO.IOException){failed=true;}
+            Check(failed&&!denied.Registered,"detect unconfirmed startup writes");
+            Check(PromptResult("Allow"),"explicit Allow button grants startup");
+            Check(!PromptResult("Skip")&&!PromptResult(null),"skip and window close grant nothing");
+        }
         void RunTests(){
+            TestLoginStartup();
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             catalog.Rebuild(SampleWindows());
             LayoutScreen();
