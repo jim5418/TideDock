@@ -26,11 +26,12 @@ namespace TideDock {
         public double Size=40,Zoom=1.85,Delay=150;
         public double BarOpacity=42,PreviewDelay=325;
         public bool Wheel=true, ReverseWheel=false, Magnify=true, Previews=true, Labels=true;
+        public bool WindowPeek=true;
         public bool Indicators=true, Badges=true, PeekAlerts=true;
         public bool ShowStart=true, ShowDesktop=true, ShowDownloads=true, ShowBin=true;
         public bool ShowTray=true, ShowNetwork=true, ShowVolume=true, ShowBattery=true, ShowTime=true, ShowDate=true;
         public bool StartupPromptSeen=false;
-        public bool Manage=true, Dark=false, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true;
+        public bool Manage=true, Dark=false, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true, FreeSpace=true;
         public List<Pin> Pins=new List<Pin>();
         static void AddIfFound(List<Pin> list,string name,params string[] paths) {
             foreach(var p in paths) {

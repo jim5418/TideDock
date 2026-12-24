@@ -1,0 +1,89 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Interop;
+using System.Windows.Controls;
+
+namespace TideDock
+{
+    internal sealed partial class WindowPicker
+    {
+        internal IntPtr TestHost { get { return previewHost; } }
+        internal TaskItem TestTarget { get { return candidate; } }
+        internal Point TilePoint(int index)
+        {
+            var tile = (FrameworkElement)tiles.Children[index];
+            return tile.TranslatePoint(new Point(tile.ActualWidth / 2, tile.ActualHeight / 2), this);
+        }
+    }
+
+    internal sealed partial class DockWindow
+    {
+        void TestWindowPeek()
+        {
+            var fitted = WindowPicker.FitSource(2880, 1704, 400, 220, true);
+            Check(fitted.Right - fitted.Left == 372 && fitted.Bottom - fitted.Top == 220, "minimized Chrome surface retains aspect ratio");
+            var full = WindowPicker.FitSource(1260, 732, 2880, 1800, false);
+            Check(full.Right - full.Left == 1260 && full.Bottom - full.Top == 732, "peek keeps normal window pixel dimensions");
+            var portrait = WindowPicker.FitSource(1200, 2400, 2880, 1800, false);
+            Check(portrait.Right - portrait.Left == 900 && portrait.Bottom - portrait.Top == 1800, "oversized vertical window fits without stretch");
+
+            Frames(false);
+            busy = true;
+            var one = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Background = Brushes.SteelBlue,
+                Width=460, Height=410, Left=-6200, Top=-6400, ShowActivated=false, ShowInTaskbar=false };
+            var two = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Background = Brushes.SeaGreen,
+                Width=640, Height=360, Left=-6200, Top=-6400, ShowActivated=false, ShowInTaskbar=false };
+            try
+            {
+                one.Show(); two.Show();
+                uint pid=(uint)Process.GetCurrentProcess().Id;
+                var a = new TaskItem {Handle=new WindowInteropHelper(one).Handle,ProcessId=pid,Title="First"};
+                var b = new TaskItem {Handle=new WindowInteropHelper(two).Handle,ProcessId=pid,Title="Second"};
+                var scan = new List<TaskItem>{b,a};
+                windowOrder.Observe(scan);
+                ShowPicker(1,scan);
+                picker.UpdateLayout();
+                Check(Math.Abs(picker.Width - 351) < 2 && Math.Abs(picker.Height - 158) < 1, "native variable-width two-window sizing");
+                var left = picker.TilePoint(0); var right = picker.TilePoint(1);
+                IntPtr fg = Tasks.Foreground();
+                picker.TrackPeek(hwnd,left.X,left.Y,0);
+                Check(picker.TestHost == IntPtr.Zero && picker.TestTarget == a, "first tile on left waits for hover");
+                picker.TrackPeek(hwnd,left.X,left.Y,210);
+                var host = picker.TestHost;
+                Check(host != IntPtr.Zero && Native.IsWindow(host) && Tasks.Foreground() == fg, "hover shows preview without changing foreground");
+                Check((Native.GetWindowLong(host,-20) & 0x08080020) == 0x08080020, "preview is non-activating and click-through");
+                picker.TrackPeek(hwnd,left.X,left.Y,20000);
+                Check(picker.TestHost == host, "steady hover keeps one preview host");
+                picker.TrackPeek(hwnd,right.X,right.Y,20100);
+                Check(!Native.IsWindow(host) && picker.TestTarget == b, "crossing to the newer tile removes the old preview");
+                picker.TrackPeek(hwnd,right.X,right.Y,20400);
+                host = picker.TestHost;
+                Check(host != IntPtr.Zero && Tasks.Foreground()==fg, "second thumbnail has a separate non-activating preview");
+                picker.TrackPeek(hwnd,-2,-2,20500);
+                Check(!Native.IsWindow(host) && picker.TestHost==IntPtr.Zero && Tasks.Foreground()==fg, "leaving a tile restores previous view");
+                b.ProcessId=pid+1;
+                picker.TrackPeek(hwnd,right.X,right.Y,21000);
+                picker.TrackPeek(hwnd,right.X,right.Y,21400);
+                Check(picker.TestHost==IntPtr.Zero, "peek rejects a stale owner");
+                b.ProcessId=pid;
+                picker.TrackPeek(hwnd,right.X,right.Y,21500);
+                picker.TrackPeek(hwnd,right.X,right.Y,21900);
+                host = picker.TestHost;
+                b.ProcessId=pid+1;
+                picker.TrackPeek(hwnd,right.X,right.Y,22200);
+                Check(!Native.IsWindow(host)&&picker.TestHost==IntPtr.Zero,"active preview stops when its source is no longer valid");
+                b.ProcessId=pid;
+                picker.TrackPeek(hwnd,right.X,right.Y,22300);
+                picker.TrackPeek(hwnd,right.X,right.Y,22600);
+                host = picker.TestHost;
+                ClosePicker();
+                Check(host!=IntPtr.Zero && !Native.IsWindow(host), "closing a picker releases its preview");
+            }
+            finally { ClosePicker(); one.Close(); two.Close(); busy=false; }
+        }
+    }
+}

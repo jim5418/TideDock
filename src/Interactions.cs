@@ -119,18 +119,20 @@ namespace TideDock{
                 });
                 return;
             }
+            IntPtr activeWindow=windows[0].Handle;
+            windows=windowOrder.Ordered(windows);
             if(picker!=null&&previewIndex==index&&previewHandles.SequenceEqual(windows.Select(t=>t.Handle))){previewTime=Now;return;}
             ClosePicker();
             string key=catalog.Items[index].Key;
             Action search=null;
-            if(key=="chrome")search=delegate{ChooseWindow(key,windows[0].Handle,true);};
+            if(key=="chrome")search=delegate{ChooseWindow(key,activeWindow,true);};
             double y=baseY-(shelf.Compact?54:Math.Min(205,p.Size*(p.Magnify?p.Zoom:1)+33));
             int generation=previewEpoch;
             WindowPicker w=null;
             creatingPicker=true;
             try{
                 w=new WindowPicker(windows,catalog.Items[index].Pin.Name,shelf.Center(index),y,p.Dark,
-                    delegate(IntPtr target){ChooseWindow(key,target,false);},search);
+                    delegate(IntPtr target){ChooseWindow(key,target,false);},search,hwnd,catalog.Items[index].Icon);
                 w.RequestClose=delegate(IntPtr target){CloseFromPreview(w,windows,target);};
                 // Show may pump nested WPF messages. Only publish a fully created HWND.
                 w.Show();
@@ -153,6 +155,8 @@ namespace TideDock{
             if(picker!=null){
                 if(previewIndex<0||previewIndex>=catalog.Items.Count){ClosePicker();return;}
                 bool inside=picker.ContainsPoint(pt.X,baseY-pt.Y);
+                if(inside && p.WindowPeek)picker.TrackPeek(hwnd,pt.X-picker.Left,baseY-pt.Y-picker.Top,now);
+                else picker.StopPeek();
                 bool bridge=pt.Y>shelf.HitHeight-6&&pt.Y<=baseY-picker.Top-picker.Height+6&&
                     Math.Abs(pt.X-shelf.Center(previewIndex))<Math.Max(58,p.Size*p.Zoom*.95);
                 if(inside||bridge||idx==previewIndex){

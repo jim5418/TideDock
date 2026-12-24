@@ -70,9 +70,12 @@ namespace TideDock
             var demo = new SampleDock(pref, w.Icon);
             scene.Children.Add(demo);
             Action dependencies = delegate {
-                Enable(w, "ZoomRow", pref.Magnify);
-                Enable(w, "DelayRow", pref.Hide);
-                Enable(w, "PreviewDelayRow", pref.Previews);
+                // Keep each reset button independent of the feature it adjusts.
+                Enable(w, "Zoom", pref.Magnify);
+                Enable(w, "Delay", pref.Hide);
+                Enable(w, "PreviewDelay", pref.Previews);
+                ((CheckBox)w.FindName("WindowPeek")).IsEnabled = pref.Previews;
+                ((CheckBox)w.FindName("FreeSpace")).IsEnabled = pref.Hide && pref.DesktopRow;
                 ((CheckBox)w.FindName("ReverseWheel")).IsEnabled = pref.Wheel;
                 ((CheckBox)w.FindName("Manage")).IsChecked = pref.Manage;
                 demo.InvalidateVisual();
@@ -91,20 +94,23 @@ namespace TideDock
                     save();
                 };
             };
-            SliderFor(w, "IconSize", pref.Size, "0' px'", v => { pref.Size = v; save(); });
-            SliderFor(w, "BarOpacity", pref.BarOpacity, "0'%'", v => { pref.BarOpacity = v; save(); });
-            SliderFor(w, "Zoom", pref.Zoom, "0.00' ×'", v => { pref.Zoom = v; save(); });
-            SliderFor(w, "Delay", pref.Delay, "0' ms'", v => { pref.Delay = v; save(); });
-            SliderFor(w, "PreviewDelay", pref.PreviewDelay, "0' ms'", v => { pref.PreviewDelay = v; save(); });
+            var defaults = new Preferences();
+            SliderFor(w, "IconSize", pref.Size, defaults.Size, "0' px'", v => { pref.Size = v; save(); });
+            SliderFor(w, "BarOpacity", pref.BarOpacity, defaults.BarOpacity, "0'%'", v => { pref.BarOpacity = v; save(); });
+            SliderFor(w, "Zoom", pref.Zoom, defaults.Zoom, "0.00' ×'", v => { pref.Zoom = v; save(); });
+            SliderFor(w, "Delay", pref.Delay, defaults.Delay, "0' ms'", v => { pref.Delay = v; save(); });
+            SliderFor(w, "PreviewDelay", pref.PreviewDelay, defaults.PreviewDelay, "0' ms'", v => { pref.PreviewDelay = v; save(); });
             toggle("Dark", pref.Dark, v => pref.Dark = v);
             toggle("Magnify", pref.Magnify, v => pref.Magnify = v);
             toggle("Labels", pref.Labels, v => pref.Labels = v);
             toggle("Hide", pref.Hide, v => pref.Hide = v);
             toggle("DesktopRow", pref.DesktopRow, v => pref.DesktopRow = v);
+            toggle("FreeSpace", pref.FreeSpace, v => pref.FreeSpace = v);
             toggle("Quiet", pref.Quiet, v => pref.Quiet = v);
             toggle("Wheel", pref.Wheel, v => pref.Wheel = v);
             toggle("ReverseWheel", pref.ReverseWheel, v => pref.ReverseWheel = v);
             toggle("Previews", pref.Previews, v => pref.Previews = v);
+            toggle("WindowPeek", pref.WindowPeek, v => pref.WindowPeek = v);
             toggle("ShowTasks", pref.ShowTasks, v => pref.ShowTasks = v);
             toggle("Indicators", pref.Indicators, v => pref.Indicators = v);
             toggle("ShowStart", pref.ShowStart, v => pref.ShowStart = v);
@@ -124,7 +130,6 @@ namespace TideDock
 
             // Only this page gets reset. Never replace the user's Preferences instance.
             reset.Click += delegate {
-                var defaults = new Preferences();
                 sync = true;
                 try
                 {
@@ -171,17 +176,28 @@ namespace TideDock
             element.Opacity = enabled ? 1 : .48;
         }
 
-        static void SliderFor(Window window, string id, double initial, string format, Action<double> change)
+        static void SliderFor(Window window, string id, double initial, double standard, string format, Action<double> change)
         {
             var control = (Slider)window.FindName(id);
             var value = (TextBlock)window.FindName(id + "Value");
+            var reset = (Button)window.FindName("Reset" + id);
+            string label = System.Windows.Automation.AutomationProperties.GetName(control);
+            string target = standard.ToString(format, CultureInfo.InvariantCulture);
+            reset.ToolTip = "将" + label + "恢复为 " + target;
+            System.Windows.Automation.AutomationProperties.SetName(reset, (string)reset.ToolTip);
+            Action<double> display = number => {
+                value.Text = number.ToString(format, CultureInfo.InvariantCulture);
+                reset.IsEnabled = Math.Abs(number - standard) > 0.000001;
+            };
             control.Value = initial;
-            value.Text = control.Value.ToString(format, CultureInfo.InvariantCulture);
+            display(control.Value);
             control.ValueChanged += delegate {
                 double next = Math.Round(control.Value, 2);
-                value.Text = next.ToString(format, CultureInfo.InvariantCulture);
+                display(next);
                 change(next);
             };
+            // Reuse the slider's change and persistence path for both mouse and keyboard.
+            reset.Click += delegate { control.Value = standard; };
         }
 
         // Local illustration only. Hovering here never launches or activates an app.

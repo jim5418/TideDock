@@ -17,6 +17,9 @@ namespace TideDock {
         readonly Stopwatch clock=Stopwatch.StartNew();
         readonly Preferences p=Preferences.Read();
         readonly Catalog catalog;
+        readonly WindowOrder windowOrder = new WindowOrder();
+        List<TaskItem> layoutWindows = new List<TaskItem>();
+        bool clearBelow;
         readonly Shelf shelf;
         Attention notices;
         string peekKey;
@@ -142,6 +145,8 @@ namespace TideDock {
         void Refresh(){
             var old=catalog.Items;
             var windows=Tasks.Scan();
+            layoutWindows=windows;
+            windowOrder.Observe(windows);
             catalog.Rebuild(windows);lastScan=Now;
             if(notices!=null&&(p.Badges||p.PeekAlerts)){
                 IntPtr fg=Tasks.Foreground();
@@ -155,7 +160,7 @@ namespace TideDock {
             } else if(picker!=null&&previewIndex>=0&&previewIndex<catalog.Items.Count){
                 var windowsForPreview=catalog.Items[previewIndex].Windows;
                 if(windowsForPreview.Count==0)ClosePicker();
-                else if(!previewHandles.SequenceEqual(windowsForPreview.Select(w=>w.Handle)))ShowPicker(previewIndex,windowsForPreview);
+                else if(!previewHandles.SequenceEqual(windowOrder.Ordered(windowsForPreview).Select(w=>w.Handle)))ShowPicker(previewIndex,windowsForPreview);
             }
         }
         void Tick(object sender,EventArgs args){
@@ -220,8 +225,10 @@ namespace TideDock {
                     }
                 }
                 fullscreen=p.Quiet&&!desktop&&Native.FullScreen(fg);
+                clearBelow=!desktop&&!startOpen&&p.DesktopRow&&p.Hide&&p.FreeSpace&&
+                    DockSpace.Clear(fg,hwnd,layoutWindows,Width,baseY,dpi,shelf.BaseWidth,shelf.BaseHeight);
             }
-            bool parked=(desktop?p.DesktopRow:!p.Hide)||startOpen;
+            bool parked=(desktop?p.DesktopRow:!p.Hide||clearBelow)||startOpen;
             double range=Math.Min(Width*.5-16,Math.Max(Width*.25,shelf.BaseWidth*.5+55));
             double x=Math.Abs(pt.X-Width/2);
             bool edge=x<range&&pt.Y>=0&&pt.Y<=2;

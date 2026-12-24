@@ -134,7 +134,7 @@ namespace TideDock
             SetForegroundWindow(hwnd);
         }
 
-        static bool Cloaked(IntPtr hwnd)
+        internal static bool Cloaked(IntPtr hwnd)
         {
             int flags;
             return DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out flags, sizeof(int)) == 0 && flags != 0;
@@ -207,9 +207,9 @@ namespace TideDock
         [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder buffer, int length);
         [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder buffer, int length);
         [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
-        [DllImport("user32")] static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32")] internal static extern bool IsWindowVisible(IntPtr hwnd);
         [DllImport("user32")] static extern bool IsWindowEnabled(IntPtr hwnd);
-        [DllImport("user32")] static extern bool IsIconic(IntPtr hwnd);
+        [DllImport("user32")] internal static extern bool IsIconic(IntPtr hwnd);
         [DllImport("user32")] static extern IntPtr GetLastActivePopup(IntPtr hwnd);
         [DllImport("user32")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr hwnd);

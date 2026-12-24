@@ -39,6 +39,7 @@ namespace TideDock {
         public double Progress {get{return reveal;}}
         public double Total {get{return width;}}
         public double BaseWidth {get{return restWidth;}}
+        public double BaseHeight {get{return unit + compactOffset * 2 + 31;}}
         public double HitHeight {get{return Compact?50:MaxSize()+32;}}
         public int Selected {get{return hot;}}
         public double Center(int index){return centers[index];}

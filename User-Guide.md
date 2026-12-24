@@ -1,4 +1,4 @@
-# TideDock 1.4.1 User Guide
+# TideDock 1.4.2 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,22 +6,28 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The main 
 
 ## First launch
 
-1. Download [`TideDock-1.4.1-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.4.1/TideDock-1.4.1-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.1).
+1. Download [`TideDock-1.4.2-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.4.2/TideDock-1.4.2-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.2).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
-4. By default, TideDock temporarily hides the Windows taskbar. Move the pointer to the **center of the bottom edge of your primary display** to reveal the dock. Move across icons to try magnification. The dock hides when you move away while using an app. A small row stays visible on the desktop by default.
+4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
 
-To hide the dock on the desktop too, double-click `TideDock.exe` again. Under **交互** (Interaction), turn off **在桌面上保留一排小图标**. To keep the Windows taskbar visible alongside the dock, open **系统** (System) and turn off **暂时隐藏 Windows 任务栏**.
+Double-click `TideDock.exe` again to open settings.
+
+- To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep the dock on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide in apps).
+- To hide the dock on the desktop too, turn off **在桌面上保留一排小图标** under **交互**.
+- To keep the Windows taskbar visible, turn off **暂时隐藏 Windows 任务栏** under **系统** (System).
 
 ## Apps and windows
 
 | Goal | How to do it |
 | --- | --- |
 | Open or switch apps | Point at an icon or use the mouse wheel over the dock to select one, then click. If an app has a single window already in front, click again to minimize it. |
-| Preview or switch windows | One dot under an icon means one window. Two dots mean multiple windows. Hover to preview, then click a thumbnail to switch. Use the wheel or arrows to browse additional pages. |
+| Preview or switch windows | One dot under an icon means one window. Two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
+| Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
+| Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
 | Close one window | Click **×** (关闭此窗口) at the top right of its preview. This requests a normal close. Respond to any save prompt in the app. To dismiss the preview alone, move the pointer away. |
-| Choose from a list | Right-click the icon and select a window title. If you turn off **悬停时预览窗口** under **交互**, clicking an app with multiple windows also opens this list. |
-| Find a tab | In Google Chrome, choose **搜索标签页** to open Chrome’s own tab search. |
+| Choose from a list | Right-click the icon and select a window title. If you turn off **悬停应用图标时显示缩略图** under **交互**, clicking an app with multiple windows also opens this list. |
+| Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
 | Request a new window | Middle-click or Shift-click the app icon. The app decides whether to open another window. |
 | Use the keyboard | Press **Ctrl + Alt + Space** to bring up the dock. Use the arrow keys to select, Enter to open, and Esc to dismiss. If the shortcut is unavailable, use the bottom edge. |
 
@@ -50,9 +56,14 @@ While TideDock is running, double-click `TideDock.exe` again or right-click a do
 | Page | Controls |
 | --- | --- |
 | 外观 · Appearance | Dark background, opacity, icon size, hover magnification, zoom level, and app names. Try the preview at the top. **恢复默认外观** resets only this page. |
-| 交互 · Interaction | Desktop visibility, auto-hide in apps, hide delay, full-screen edge activation, wheel selection and direction, window previews, and preview delay. |
+| 交互 · Interaction | Desktop visibility, auto-hide in apps, hide delay, full-screen edge activation, wheel selection and direction, window previews, and preview delay. Turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
 | 显示项目 · Visible items | Running apps, indicator dots, Start, Show desktop, Downloads, Recycle Bin, and individual system indicators. |
 | 系统 · System | Windows taskbar, sign-in startup, badges, and brief alert icons. Keyboard shortcuts are listed here too. |
+
+Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged.
+
+- **外观 (Appearance)** defaults to 42% background opacity, 40 px icons, and 1.85× magnification.
+- **交互 (Interaction)** defaults to a 150 ms hide delay and a 325 ms preview delay.
 
 **Startup at sign-in.** Under **系统** (System), toggle **登录 Windows 时启动 TideDock** at any time. This applies only to your Windows account and requires no administrator rights. A registered copy skips the prompt and starts silently at sign-in. Before moving the folder, turn startup off. Launch TideDock from the new location and turn it back on.
 
@@ -76,5 +87,5 @@ Enter `%LOCALAPPDATA%\TideDock` in the File Explorer address bar. The folder con
 
 TideDock reads window titles, system status, and app-provided alert information locally. Windows supplies live thumbnails. TideDock does not upload this data or check for updates online. Apps, websites, and shortcuts you open may access the network according to their own settings.
 
-- Exclusive full-screen, protected, or elevated windows may prevent previewing, switching, or closing. Use the app’s controls in that case.
+- Protected or minimized windows may show only the last frame or no preview. Exclusive full-screen or elevated windows may restrict previewing, switching, or closing. Use the app’s controls in that case.
 - The network icon reflects local connectivity only. Badges depend on information supplied by each app. **清除程序坞提醒** dismisses the dock alert and leaves the message’s read status unchanged.

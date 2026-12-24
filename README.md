@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.4.1/TideDock-1.4.1-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.4.1">v1.4.1 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.4.2/TideDock-1.4.2-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.4.2">v1.4.2 · Release notes</a>
 </p>
 
 <p align="center">
@@ -24,9 +24,9 @@
 
 ## 快速开始
 
-桌面保留一排小图标，使用应用时自动收起。把鼠标移到主屏幕底边中央，程序坞就会滑出。横向移动可放大图标，停留可查看窗口缩略图。
+桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.4.1)下载 **`TideDock-1.4.1-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.4.2)下载 **`TideDock-1.4.2-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启 / Allow」即可开启。选择「暂不开启 / Skip」、关闭弹窗或按 Esc 都不会开启。
 
@@ -34,10 +34,15 @@
 
 | 想做什么 | 操作 |
 | --- | --- |
-| 切换窗口 | 悬停应用图标，单击目标缩略图。预览右上角的 **×** 请求关闭对应窗口。 |
+| 显示与隐藏 | 在「交互」中关闭「底部有空位时保持显示」，即可在使用应用时始终自动隐藏。此选项需要同时开启「在桌面上保留一排小图标」和「使用应用时自动隐藏程序坞」。 |
+| 切换窗口 | 横向移动鼠标放大图标，悬停应用图标时显示缩略图。再悬停缩略图可在主屏预览大窗口。移开鼠标恢复原画面，单击缩略图才切换窗口。右上角的 **×** 请求关闭该窗口。 |
+| 预览大小 | 缩略图画面参照 Windows 原生预览，最大为 200 × 110 逻辑像素。大窗口预览尽量保留原尺寸和位置，过大时按比例缩小到主屏范围内。 |
+| 多窗口顺序 | 同一应用的新窗口依次排在右侧，切换焦点不会打乱顺序。启动程序坞前已打开的窗口，按当时的叠放层级估算初始顺序。 |
+| 查找标签页 | 单击 Chrome 缩略图标题行的放大镜，或右键单击 Chrome 图标并选择「搜索标签页」。 |
 | 整理程序坞 | 拖入本机应用或快捷方式来固定，拖动图标排序，右键取消固定。 |
 | 使用系统功能 | 上箭头打开托盘，音量或电量打开快捷设置，时间打开日历。最右侧的显示器按钮切换桌面。 |
-| 自定义 | 右键应用图标打开「程序坞设置…」，分别调整透明度、滚轮、预览、消息角标和时钟。 |
+| 自定义 | 右键应用图标打开「程序坞设置…」，调整透明度、滚轮、消息角标和时钟。在「交互」中可单独关闭「悬停缩略图时预览大窗口」，保留缩略图。 |
+| 还原单项 | 每个滑杆旁都有「恢复默认」按钮。悬停可查看默认值，当前值已是默认值时按钮变灰。单击只还原该数值，其他开关和固定应用保持不变。 |
 | 键盘操作 | **Ctrl + Alt + 空格** 唤出，方向键选择，Enter 打开，Esc 收起。 |
 
 **退出与恢复**　按 **Ctrl + Alt + F12** 退出并恢复原任务栏。也可双击解压目录里的 `Restore-Taskbar.cmd`。退出后确认任务栏恢复，再移动或删除程序目录。
@@ -46,9 +51,9 @@
 
 ## Quick start
 
-TideDock keeps a small row of icons on the desktop and hides while you work in an app. Move the pointer to the bottom center of the primary display to reveal the dock. Move across icons to magnify them, then pause to see live window previews.
+By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.4.1-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.1).
+1. Download **`TideDock-1.4.2-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.4.2).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 
@@ -56,10 +61,15 @@ Double-click the executable again and open **系统** (System) to change startup
 
 | Task | Action |
 | --- | --- |
-| Switch windows | Hover over an app, then click a thumbnail. The **×** in the top-right corner asks that window to close. |
+| Dock visibility | To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep the dock on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide in apps). |
+| Switch windows | Move across icons to magnify them. Hover over an icon to see thumbnails, then over a thumbnail for a larger preview. Move away to restore the previous view. Click the thumbnail to switch, or **×** at its top right to request a close. |
+| Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
+| Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
+| Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
 | Organize apps | Drag a local app or shortcut onto the dock to pin it. Drag to reorder or right-click to unpin. |
 | Use system controls | Click the up arrow for the tray, volume or battery for Quick Settings, and the time for the calendar. The monitor icon at the far right toggles the desktop. |
-| Customize | Right-click an app and choose **程序坞设置…** to adjust opacity, wheel navigation, previews, badges, or the clock. |
+| Customize | Right-click an app and choose **程序坞设置…** to adjust opacity, wheel navigation, badges, or the clock. Under **交互** (Interaction), turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
+| Reset a slider | Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged. |
 | Navigate by keyboard | Press **Ctrl + Alt + Space**, select with the arrow keys, then press Enter to open or Esc to dismiss. |
 
 **Exit and restore the taskbar** with **Ctrl + Alt + F12** or double-click `Restore-Taskbar.cmd` in the extracted folder. Verify that the taskbar is back before moving or deleting the folder.
@@ -71,6 +81,14 @@ Double-click the executable again and open **系统** (System) to change startup
 <p align="center">
   <img src="docs/Settings.png" width="680" alt="TideDock 外观设置 · Appearance settings with a live preview, opacity, icon size and magnification controls">
 </p>
+
+<details>
+<summary>交互设置与单项恢复 · Interaction settings and per-slider defaults</summary>
+
+<p align="center">
+  <img src="docs/Interaction.png" width="680" alt="收起延迟与预览等待时间 · Reset hide and preview delays independently">
+</p>
+</details>
 
 <details>
 <summary>首次启动授权框 · First-launch prompt</summary>
@@ -85,5 +103,5 @@ Double-click the executable again and open **系统** (System) to change startup
 - **环境 / Platform**　Windows 11 x64，主显示器，.NET Framework 4.8 或更高版本。Windows 11 x64, primary display, .NET Framework 4.8 or later.
 - **语言 / Language**　主界面为简体中文，自启确认框为中英双语。The main interface is in Simplified Chinese. The startup prompt is in Chinese and English.
 - **离线 / Offline**　窗口预览和设置均留在本机，无需账号。Previews and preferences stay on your PC. Apps you launch may use the network.
-- **范围 / Limits**　角标取决于应用提供的提醒。独占全屏和受保护窗口可能限制预览。Badges depend on app signals. Exclusive full-screen or protected windows may restrict previews.
+- **范围 / Limits**　角标取决于应用提供的提醒。独占全屏可能限制预览。受保护或最小化的窗口可能只显示最后一帧，或无法预览。Badges depend on app signals. Exclusive full-screen mode can restrict previews. Protected or minimized windows may show only the last frame or no preview.
 - **发行 / Release**　当前可执行文件未进行代码签名。The executable is unsigned. Each release includes a SHA-256 checksum for the portable archive.

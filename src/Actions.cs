@@ -132,9 +132,11 @@ namespace TideDock {
             if(idx<0||idx>=catalog.Items.Count)return;
             var icon=catalog.Items[idx];
             if(icon.Key=="#settings"){Dismiss(false);Settings();return;}
-            var active=Tasks.Scan().Where(t=>t.Key==icon.Key).ToList();
+            var scanned=Tasks.Scan();
+            windowOrder.Observe(scanned);
+            var active=scanned.Where(t=>t.Key==icon.Key).ToList();
             if(!force&&active.Count>1){
-                if(visibleByKey||!p.Previews)WindowList(idx,active);
+                if(visibleByKey||!p.Previews)WindowList(idx,windowOrder.Ordered(active));
                 else ShowPicker(idx,active);
                 return;
             }
@@ -209,7 +211,7 @@ namespace TideDock {
             };
             Action gap=delegate{Native.AppendMenu(menu,0x800,UIntPtr.Zero,null);};
             if(item.Windows.Count>0) {
-                foreach(var w in item.Windows){
+                foreach(var w in windowOrder.Ordered(item.Windows)){
                     var a=w;
                     string title=a.Title.Length>42?a.Title.Substring(0,41)+"…":a.Title;
                     add(title,delegate{ChooseWindow(item.Key,a.Handle,false);});

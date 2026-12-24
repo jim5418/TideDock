@@ -37,6 +37,7 @@ Set-Location -LiteralPath .\TideDock
 | [src/Main.cs](../src/Main.cs) · [src/DockWindow.cs](../src/DockWindow.cs) | 程序入口、显示与输入事件 · Entry point, visibility and input events |
 | [src/Shelf.cs](../src/Shelf.cs) · [src/StatusArea.cs](../src/StatusArea.cs) | 程序坞布局、动画、状态区 · Layout, animation and system indicators |
 | [src/WindowPicker.cs](../src/WindowPicker.cs) · [src/Interactions.cs](../src/Interactions.cs) | 窗口预览、关闭、系统面板 · Live previews, close requests and shell panels |
+| [src/DockSpace.cs](../src/DockSpace.cs) · [src/WindowOrder.cs](../src/WindowOrder.cs) · [src/WindowPeek.cs](../src/WindowPeek.cs) | 底部空位、窗口顺序和悬停大预览 · Available space, window order and large previews |
 | [src/Taskbar.cs](../src/Taskbar.cs) · [Restore-Taskbar.cmd](../Restore-Taskbar.cmd) | 原任务栏接管与恢复 · Windows taskbar visibility and recovery |
 | [src/Panel.xaml](../src/Panel.xaml) · [src/Panel.cs](../src/Panel.cs) · [src/Model.cs](../src/Model.cs) | 设置界面、固定项、偏好 · Settings, pinned items and preferences |
 | [tests](../tests) | 交互测试与演示渲染 · Interaction tests and demo rendering |

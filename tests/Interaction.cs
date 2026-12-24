@@ -142,8 +142,88 @@ namespace TideDock {
             Check(PromptResult("Allow"),"explicit Allow button grants startup");
             Check(!PromptResult("Skip")&&!PromptResult(null),"skip and window close grant nothing");
         }
+        static string Snapshot(Preferences pref){
+            var xml=new System.Xml.Serialization.XmlSerializer(typeof(Preferences));
+            using(var writer=new System.IO.StringWriter()){
+                xml.Serialize(writer,pref);
+                return writer.ToString();
+            }
+        }
+        static void TestValueReset(){
+            var options=SamplePreferences();
+            options.BarOpacity=62; options.Size=53; options.Zoom=2.1;
+            options.Delay=470; options.PreviewDelay=750;
+            options.Magnify=options.Hide=options.Previews=false;
+            options.Dark=true; options.Labels=false; options.StartupPromptSeen=true;
+            int saves=0;
+            var w=Panel.Create(options,delegate{saves++;},delegate{},true);
+            try{
+                var defaults=new Preferences();
+                foreach(string id in new[]{"BarOpacity","IconSize","Zoom","Delay","PreviewDelay"}){
+                    bool timing=id=="Delay"||id=="PreviewDelay";
+                    ((RadioButton)w.FindName(timing?"NavInput":"NavLook")).IsChecked=true;
+                    var slider=(Slider)w.FindName(id);
+                    var reset=(Button)w.FindName("Reset"+id);
+                    var number=(TextBlock)w.FindName(id+"Value");
+                    var field=typeof(Preferences).GetField(id=="IconSize"?"Size":id);
+                    double target=(double)field.GetValue(defaults);
+                    double old=(double)field.GetValue(options);
+                    int before=saves;
+                    string original=Snapshot(options);
+                    field.SetValue(options,target);
+                    string expected=Snapshot(options);
+                    field.SetValue(options,old);
+                    Check(reset.IsEnabled&&(!timing&&id!="Zoom"||!slider.IsEnabled),id+" independently resettable");
+                    reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Check(Snapshot(options)==expected&&saves==before+1&&slider.Value==target,
+                        id+" resets only its value and requests one save");
+                    Check(!reset.IsEnabled&&((string)reset.ToolTip).Contains(number.Text),
+                        id+" indicates default and displays expected unit");
+                    slider.Value=old;
+                    Check(reset.IsEnabled&&Snapshot(options)==original,id+" re-enables after an edit");
+                }
+                ((RadioButton)w.FindName("NavLook")).IsChecked=true;
+                ((Button)w.FindName("ResetLook")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(options.Delay==470&&options.PreviewDelay==750&&!options.Previews&&!options.Hide&&
+                    !options.Dark&&options.Magnify&&options.Labels&&
+                    new[]{"IconSize","BarOpacity","Zoom"}.All(k=>!((Button)w.FindName("Reset"+k)).IsEnabled),
+                    "reset appearance synchronizes individual buttons without touching interaction preferences");
+                var space=(CheckBox)w.FindName("FreeSpace");
+                Check(space.IsChecked==true&&!space.IsEnabled,"clear desktop space option depends on auto-hide");
+                var peek=(CheckBox)w.FindName("WindowPeek");
+                var previews=(CheckBox)w.FindName("Previews");
+                Check(peek.IsChecked==true&&!peek.IsEnabled,"window peek defaults on and depends on thumbnail visibility");
+                Action<CheckBox> toggle=box=>{box.IsChecked=box.IsChecked!=true;box.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));};
+                var hide=(CheckBox)w.FindName("Hide");
+                var row=(CheckBox)w.FindName("DesktopRow");
+                toggle(hide);Check(space.IsEnabled,"auto-hide allows showing the dock in free space");
+                toggle(row);Check(!space.IsEnabled&&options.FreeSpace,"desktop off disables free space without losing its value");
+                toggle(row);toggle(space);Check(!options.FreeSpace&&options.Hide&&options.DesktopRow,"free space toggle works independently");
+                toggle(previews); toggle(peek);
+                Check(peek.IsEnabled&&options.Previews&&!options.WindowPeek,"window peek can be disabled independently");
+                toggle(previews); toggle(previews);
+                Check(!options.WindowPeek&&peek.IsChecked==false,"toggling thumbnails preserves peek selection");
+            }finally{w.Close();}
+        }
+        static void TestDockSpace(){
+            var area=DockSpace.Footprint(1440,900,2,1120,71);
+            Check(area.Left==320&&area.Right==2560&&area.Top==1658&&area.Bottom==1800,"dock footprint respects primary display scaling");
+            var explorer=new Native.Box{Left=270,Top=305,Right=2636,Bottom=1493};
+            Check(!DockSpace.Intersects(area,explorer),"desktop fits below a floating folder window");
+            explorer.Bottom=area.Top;
+            Check(!DockSpace.Intersects(area,explorer),"flush edge still fits the dock");
+            explorer.Bottom++;
+            Check(DockSpace.Intersects(area,explorer),"moving a window over the dock hides the row");
+            explorer.Left=2565;explorer.Bottom=1800;
+            Check(!DockSpace.Intersects(area,explorer),"bottom corner outside the resting dock stays clear");
+            Check(DockSpace.Intersects(area,new Native.Box {Left=-12,Top=-12,Right=2892,Bottom=1812}),"maximized background window covers the dock");
+            Check(!DockSpace.Intersects(area,new Native.Box {Left=-32000,Top=-32000,Right=-31686,Bottom=-31950}),"minimized offscreen bounds do not cover the dock");
+        }
         void RunTests(){
+            TestDockSpace();
             TestLoginStartup();
+            TestValueReset();
+            TestWindowOrder();
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             catalog.Rebuild(SampleWindows());
             LayoutScreen();
@@ -205,6 +285,10 @@ namespace TideDock {
             step(focusX,31,260);Check(IsVisible&&shelf.Selected>=0,"stationary while hovering");
             step(nearX,.5,30);Check(IsVisible,"edge motion re-arms");
             step(Width/2,180,60);Check(!IsVisible,"return to application");
+            clearBelow=true;
+            step(Width/2,350,185);Check(IsVisible&&shelf.Selected==-1,"resting row below a floating app");
+            clearBelow=false;
+            step(Width/2,350,55);Check(!IsVisible,"resting row hides under a covering app");
             desktop=true;
             step(Width/2,350,185);Check(IsVisible&&shelf.Selected==-1,"desktop remains compact");
             double idleWidth=shelf.Total;
@@ -266,6 +350,7 @@ namespace TideDock {
             p.ShowStart=false;catalog.Rebuild();shelf.Reset(Width);
             Check(FirstPin==0&&InsertSlot(0)==0,"reorder when Start is hidden");
             Check(!LocalPaths.IsLocal(@"\\offline.invalid\a\test")&&!LocalPaths.IsLocal("https://example.org")&&LocalPaths.Available(Environment.SystemDirectory),"offline paths");
+            TestWindowPeek();
             TestClose();
             var config=Panel.Create(p,delegate{},delegate{},true);
             config.Measure(new Size(842,672));config.Arrange(new Rect(0,0,842,672));config.UpdateLayout();
