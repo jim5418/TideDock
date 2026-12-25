@@ -10,29 +10,43 @@ using Forms = System.Windows.Forms;
 namespace TideDock {
     internal static class StatusArea {
         const int NetworkBit = 1, VolumeBit = 2, BatteryBit = 4;
+        const double MenuTrayWidth = 30;
 
         // The same boundaries drive sizing, drawing and hit-testing during animation.
         struct Layout {
             public readonly double TrayEnd, NetworkEnd, VolumeEnd, QuickEnd, Width;
             public readonly int Signals, Key;
-            public Layout(Preferences p) {
-                TrayEnd = p.ShowTray ? 26 : 0;
-                NetworkEnd = TrayEnd + (p.ShowNetwork ? 25 : 0);
-                VolumeEnd = NetworkEnd + (p.ShowVolume ? 25 : 0);
-                QuickEnd = VolumeEnd + (p.ShowBattery ? 58 : 0);
-                Width = QuickEnd + (p.ShowDate ? (p.ShowTime ? 70 : 76) : p.ShowTime ? 54 : 0);
+            public readonly bool Menu;
+            public Layout(Preferences p, bool menu = false) {
+                Menu = menu;
+                double signalWidth = menu ? 30 : 25;
+                TrayEnd = p.ShowTray ? (menu ? MenuTrayWidth : 26) : 0;
+                NetworkEnd = TrayEnd + (p.ShowNetwork ? signalWidth : 0);
+                VolumeEnd = NetworkEnd + (p.ShowVolume ? signalWidth : 0);
+                QuickEnd = VolumeEnd + (p.ShowBattery ? (menu ? 68 : 58) : 0);
+                double clockWidth = menu
+                    ? (p.ShowDate ? (p.ShowTime ? 150 : 102) : p.ShowTime ? 54 : 0)
+                    : (p.ShowDate ? (p.ShowTime ? 70 : 76) : p.ShowTime ? 54 : 0);
+                Width = QuickEnd + clockWidth;
                 Signals = (p.ShowNetwork ? NetworkBit : 0) | (p.ShowVolume ? VolumeBit : 0) |
                     (p.ShowBattery ? BatteryBit : 0);
                 Key = Signals | (p.ShowTray ? 8 : 0) | (p.ShowTime ? 16 : 0) |
-                    (p.ShowDate ? 32 : 0) | (p.Dark ? 64 : 0);
+                    (p.ShowDate ? 32 : 0) | (p.Dark ? 64 : 0) | (menu ? 256 : 0);
             }
         }
 
         internal static double TrayCenter(Rect rect) { return rect.X+13; }
-        internal static double WidthFor(Preferences pref) { return new Layout(pref).Width; }
+        internal static double WidthFor(Preferences pref) { return pref.MenuBar ? 0 : new Layout(pref).Width; }
+        public static double MenuWidth(Preferences p) { return new Layout(p,true).Width; }
+        public static double MenuTrayCenter(Rect area) { return area.X + MenuTrayWidth / 2; }
+        public static int MenuHit(Rect area, Point pt, Preferences p) {
+            return Hit(area,pt,new Layout(p,true));
+        }
         internal static int Hit(Rect rect, Point pt, Preferences pref) {
+            return Hit(rect,pt,new Layout(pref));
+        }
+        static int Hit(Rect rect, Point pt, Layout layout) {
             if (rect.Width <= 0 || rect.Height <= 0 || !rect.Contains(pt)) return -1;
-            var layout = new Layout(pref);
             if (layout.Width <= 0) return -1;
             double x = (pt.X - rect.X) * layout.Width / rect.Width;
             if (layout.Width > layout.QuickEnd && x >= layout.QuickEnd) return 2;
@@ -141,11 +155,23 @@ namespace TideDock {
         }
         static readonly Typeface Semi = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         static readonly Typeface Plain = new Typeface("Segoe UI");
+        static readonly Typeface MenuText = new Typeface("Microsoft YaHei UI");
         static readonly double Dpi = VisualTreeHelper.GetDpi(new DrawingVisual()).PixelsPerDip;
         static void Label(DrawingContext d, string value, double x, double y, double size, Brush brush, bool strong) {
             var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                 strong ? Semi : Plain, size, brush, Dpi);
             d.DrawText(text, new Point(x - text.Width / 2, y - text.Height / 2));
+        }
+        static void MenuClock(DrawingContext d, DateTime now, Preferences p, Layout layout, Brush ink) {
+            string value = "";
+            if (p.ShowDate) {
+                value = now.ToString("M月d日",CultureInfo.InvariantCulture) + " 周" + "日一二三四五六"[(int)now.DayOfWeek];
+                if (p.ShowTime) value += "  ";
+            }
+            if (p.ShowTime) value += now.ToString("HH:mm",CultureInfo.InvariantCulture);
+            var text = new FormattedText(value,CultureInfo.GetCultureInfo("zh-CN"),FlowDirection.LeftToRight,
+                MenuText,13,ink,Dpi);
+            d.DrawText(text,new Point((layout.QuickEnd + layout.Width - text.Width) / 2,-text.Height / 2));
         }
         static DrawingGroup Build(Readings s, DateTime now, Preferences p, Layout layout, bool compact) {
             var drawing = new DrawingGroup();
@@ -154,11 +180,12 @@ namespace TideDock {
             var line = Stroke(ink, 1.55);
             using (var d = drawing.Open()) {
                 if (p.ShowTray)
-                    d.DrawGeometry(null, Stroke(ink, 1.8), Geometry.Parse("M8,2 L13,-3 18,2"));
+                    d.DrawGeometry(null, Stroke(ink, 1.8), Geometry.Parse(layout.Menu
+                        ? "M10,-2 L15,3 20,-2" : "M8,2 L13,-3 18,2"));
 
                 // Local connectivity only. No remote requests or signal-strength estimates.
                 if (p.ShowNetwork) {
-                    d.PushTransform(new TranslateTransform(layout.TrayEnd + 12.5,0));
+                    d.PushTransform(new TranslateTransform((layout.TrayEnd + layout.NetworkEnd) / 2,0));
                     if (s.Network == 0) {
                         d.DrawEllipse(null, Stroke(ink, 1.35), new Point(0,0), 7,7);
                         d.DrawGeometry(null, Stroke(ink, 1.3), Geometry.Parse("M-5,-5 L5,5"));
@@ -170,7 +197,7 @@ namespace TideDock {
                     d.Pop();
                 }
                 if (p.ShowVolume) {
-                    d.PushTransform(new TranslateTransform(layout.NetworkEnd,0));
+                    d.PushTransform(new TranslateTransform(layout.NetworkEnd + (layout.Menu ? 2.5 : 0),0));
                     d.DrawGeometry(ink, Stroke(ink,1.1), Geometry.Parse("M5,-2.5 L8,-2.5 12,-6.1 12,6.1 8,2.5 5,2.5 Z"));
                     if (s.Volume == 0)
                         d.DrawGeometry(null,line,Geometry.Parse("M15.5,-2.5 L20.5,2.5 M15.5,2.5 L20.5,-2.5"));
@@ -179,7 +206,7 @@ namespace TideDock {
                     d.Pop();
                 }
                 if (p.ShowBattery) {
-                    d.PushTransform(new TranslateTransform(layout.VolumeEnd,0));
+                    d.PushTransform(new TranslateTransform(layout.VolumeEnd + (layout.Menu ? 5 : 0),0));
                     var fill = s.Charging ? Ink(p.Dark ? "52E7AF" : "05714C") :
                         s.Percent >= 0 && s.Percent <= 15 ? Ink(p.Dark ? "FF958B" : "B22D2B") : ink;
                     d.DrawRoundedRectangle(null,Stroke(muted,1.25),new Rect(3.5,-5.1,17.8,10.2),2.5,2.5);
@@ -192,7 +219,9 @@ namespace TideDock {
                     d.Pop();
                 }
 
-                if (p.ShowTime || p.ShowDate) {
+                if (layout.Menu && (p.ShowTime || p.ShowDate)) {
+                    MenuClock(d, now, p, layout, ink);
+                } else if (p.ShowTime || p.ShowDate) {
                     if (layout.QuickEnd > 0) {
                         double h = compact ? 10 : 12, x = layout.QuickEnd + .5;
                         d.DrawLine(Stroke(Ink(p.Dark ? "45FFFFFF" : "40233757"),1),new Point(x,-h),new Point(x,h));
@@ -213,9 +242,14 @@ namespace TideDock {
         static Readings shown;
         static long clock;
         static int cacheKey;
+        public static void DrawMenu(DrawingContext d, Rect area, Preferences p, int hover) {
+            Draw(d,area,p,new Layout(p,true),hover);
+        }
         internal static void Draw(DrawingContext d, Rect rect, Preferences pref) {
+            Draw(d,rect,pref,new Layout(pref),-1);
+        }
+        static void Draw(DrawingContext d, Rect rect, Preferences pref, Layout layout, int hover) {
             if (rect.Width <= 0 || rect.Height <= 0) return;
-            var layout = new Layout(pref);
             if (layout.Width <= 0) return;
             Refresh(layout.Signals);
             var s = current;
@@ -229,6 +263,15 @@ namespace TideDock {
             }
             d.PushTransform(new TranslateTransform(rect.X, rect.Y + rect.Height*.5));
             if (rect.Width != layout.Width) d.PushTransform(new ScaleTransform(rect.Width/layout.Width,1));
+            // Keep the hover wash outside the cached drawing so moving the pointer
+            // doesn't reformat the clock or rebuild any device icons.
+            if (layout.Menu && hover >= 0 && hover <= 2 && rect.Height > 6) {
+                double start = hover == 0 ? 0 : hover == 1 ? layout.TrayEnd : layout.QuickEnd;
+                double end = hover == 0 ? layout.TrayEnd : hover == 1 ? layout.QuickEnd : layout.Width;
+                if (end - start > 2)
+                    d.DrawRoundedRectangle(Ink(pref.Dark ? "30FFFFFF" : "1A102039"), null,
+                        new Rect(start+1,3-rect.Height/2,end-start-2,rect.Height-6),6,6);
+            }
             d.DrawDrawing(graphic);
             if (rect.Width != layout.Width) d.Pop();
             d.Pop();

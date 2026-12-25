@@ -8,7 +8,7 @@ try {
     $csc = Join-Path $fx 'csc.exe'
     $out = Join-Path $dir 'render.exe'
     $files = (Get-ChildItem -LiteralPath .\src -Filter '*.cs').FullName
-    & $csc /nologo /codepage:65001 /platform:x64 /langversion:5 /r:System.Xaml.dll "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\UIAutomationClient.dll" "/r:$fx\WPF\UIAutomationTypes.dll" /win32icon:src\TideDock.ico /win32manifest:src\TideDock.manifest /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml /main:TideDock.StylesDemo "/out:$out" @files .\tests\StylesDemo.cs
+    & $csc /nologo /codepage:65001 /platform:x64 /langversion:5 /r:System.Xaml.dll "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\UIAutomationClient.dll" "/r:$fx\WPF\UIAutomationTypes.dll" /win32icon:src\TideDock.ico /win32manifest:src\TideDock.manifest /resource:src\MenuBar.xaml,MenuBar.xaml /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml /main:TideDock.StylesDemo "/out:$out" @files .\tests\StylesDemo.cs
     if ($LASTEXITCODE) { throw 'Demo compilation failed.' }
     & $out $dir
     if ($LASTEXITCODE) { throw 'Demo rendering failed.' }

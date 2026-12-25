@@ -51,7 +51,7 @@ namespace TideDock {
         public bool Indicators=true, Badges=true, PeekAlerts=true;
         public bool ShowStart=true, ShowDesktop=true, ShowDownloads=true, ShowBin=true;
         public bool ShowTray=true, ShowNetwork=true, ShowVolume=true, ShowBattery=true, ShowTime=true, ShowDate=true;
-        public bool StartupPromptSeen=false;
+        public bool StartupPromptSeen=false, MenuBar=false;
         public bool Manage=true, Dark=false, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true, FreeSpace=true;
         public List<Pin> Pins=new List<Pin>();
         // Only a manual reorder records app keys. No window titles, paths or history.

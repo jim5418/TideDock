@@ -95,6 +95,7 @@ namespace TideDock {
             double h=Native.GetSystemMetrics(1)/dpi;
             baseY=taken?h:Math.Min(h,SystemParameters.WorkArea.Bottom);
             Left=0; Top=baseY-Height;
+            ConfigureMenuBar();
             shelf.Reset(Width);
         }
         void Configure(){
@@ -207,7 +208,7 @@ namespace TideDock {
                 checkAt=now+90;
                 IntPtr fg=Tasks.Foreground();
                 statusOpen=SystemPanelVisible(fg,now);
-                bool menuActive=statusOpen||(fg==hwnd?startOpen:Native.IsStart(fg));
+                bool menuActive=(statusOpen&&menuBar==null)||(fg==hwnd?startOpen:Native.IsStart(fg));
                 if(menuActive!=startOpen&&pressed<0){
                     ClosePicker();
                     startOpen=menuActive;shelf.Compact=startOpen;shelf.Reset(Width);
@@ -218,6 +219,7 @@ namespace TideDock {
                 }
                 if(statusOpen)AlignOverflow();
                 bool next=OnDesktop(fg);
+                if(menuBar!=null)ObserveMenu(fg,next,pt,now);
                 if(desktop!=next&&pressed<0){
                     desktop=next;
                     if(!visibleByKey&&pressed<0){
@@ -344,7 +346,7 @@ namespace TideDock {
         }
         public void Cleanup(){
             if(cleaned)return;cleaned=true;
-            CancelPanelRequest();timer.Stop();Frames(false);ClosePicker();Taskbar.Stop();
+            CancelPanelRequest();timer.Stop();Frames(false);ClosePicker();RemoveMenuBar();Taskbar.Stop();
             FlushChanges();
             if(notices!=null)notices.Dispose();
             Native.WTSUnRegisterSessionNotification(hwnd);Native.UnregisterHotKey(hwnd,1); Native.UnregisterHotKey(hwnd,2);

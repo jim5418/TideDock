@@ -315,6 +315,8 @@ namespace TideDock {
             TestWindowOrder();
             TestSectionOrder();
             TestStyles();
+            TestMenuStatus();
+            TestMenuBar();
             TestEffectsAtRest();
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             catalog.Rebuild(SampleWindows());

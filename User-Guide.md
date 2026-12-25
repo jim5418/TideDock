@@ -1,4 +1,4 @@
-# TideDock 1.5.0 User Guide
+# TideDock 1.6.0 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The main 
 
 ## First launch
 
-1. Download [`TideDock-1.5.0-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.5.0/TideDock-1.5.0-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.5.0).
+1. Download [`TideDock-1.6.0-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.6.0/TideDock-1.6.0-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.6.0).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -16,6 +16,20 @@ Double-click `TideDock.exe` again to open settings.
 - To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep the dock on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide in apps).
 - To hide the dock on the desktop too, turn off **在桌面上保留一排小图标** under **交互**.
 - To keep the Windows taskbar visible, turn off **暂时隐藏 Windows 任务栏** under **系统** (System).
+
+## Switch between the dock and the top menu bar
+
+1. Right-click an app icon on the dock, choose **程序坞设置…** (Dock settings), and open **显示项目** (Visible items).
+2. Under **系统状态位置** (System status location), select **顶部菜单栏** (Top menu bar). The tray, network, volume, battery, date and time move to the top. App icons stay at the bottom and follow your existing dock visibility rules.
+3. Use the switches under **系统状态** (System status) to choose what appears. TideDock remembers the switches across layouts and shows the indicators in one location at a time. Choose **底部程序坞** (Bottom dock) to turn off the menu bar. This is the default on first launch and when upgrading from older releases.
+
+**Left side**　Open settings from the TideDock icon or select **将状态移回底部** (Move status back to the dock). Click the app name to pick one of its windows, newest last. Use **前往** (Go) to open common locations and **窗口** (Window) to switch windows. Some apps also have **文件** (File) and **编辑** (Edit) shortcuts. Use the app itself to access its full set of commands.
+
+**Right side**　The magnifying glass opens Windows Search. Tray and status icons open native Windows panels. **日期** (Date) includes the day of the week. **时间** (Time) is a separate switch.
+
+**Appearance and width**　The menu bar follows the dark background and opacity settings under **外观** (Appearance). When space is tight, some menus hide to make room for the status icons on the right.
+
+**Maximized and full-screen windows**　The menu bar reserves 30 logical pixels at the top of the primary display so regular maximized windows fit below it. The bar hides in full screen. To reveal it temporarily, pause the pointer at the top edge. This gesture is off if you disabled full-screen edge activation under **交互** (Interaction). Switching back to the bottom dock or exiting TideDock releases the reserved space.
 
 ## Apps and windows
 
@@ -43,13 +57,13 @@ Hold an icon and drag it horizontally. A blue marker shows where it will land. R
 
 - **Pinned items** can move within the pinned section.
 - **Running apps** can move within the middle section. Dragging a running app leaves it unpinned. Its icon disappears when you close it. Reopened apps follow your saved order, with new apps at the end.
-- **Shortcuts on the right** let you swap Downloads and Recycle Bin. The desktop button stays at the far right. Status items stay in place.
+- **Shortcuts on the right** let you swap Downloads and Recycle Bin. The desktop button stays at the far right of the dock. Status items move together through settings.
 
 ## System tray and Recycle Bin
 
-**System tray.** Click the up arrow on the right or right-click an app icon and choose **系统托盘**. If Windows does not provide a hidden-icons menu, open **系统**, turn off **暂时隐藏 Windows 任务栏**, and use the original taskbar to access the tray.
+**System tray**　Click the tray arrow on the right of the dock or menu bar, or right-click an app icon on the dock and choose **系统托盘**. If Windows does not provide a hidden-icons menu, open **系统**, turn off **暂时隐藏 Windows 任务栏**, and use the original taskbar to access the tray.
 
-**System panels.** Click the network, volume, or battery indicator to open Quick Settings. Click the time or date for notifications and the calendar. Click **显示桌面** (Show desktop) to switch between the desktop and your previous windows.
+**System panels**　Click the network, volume, or battery indicator to open Windows Quick Settings. Click the time or date for notifications and the calendar. Click **显示桌面** (Show desktop) on the dock to switch between the desktop and your previous windows.
 
 **Recycle files.** Click the **回收站** icon to open the Windows Recycle Bin. To move files there, follow these steps.
 
@@ -66,7 +80,7 @@ While TideDock is running, double-click `TideDock.exe` again or right-click a do
 | 外观 · Appearance | Dark background, opacity, icon size, hover magnification, zoom level, and app names. Try the preview at the top. **恢复默认外观** resets only this page. |
 | 风格与动效 · Style and motion | Try backgrounds, colors, and effects. Choose running indicators and title placement, or save a favorite. |
 | 交互 · Interaction | Desktop visibility, auto-hide in apps, hide delay, full-screen edge activation, wheel selection and direction, window previews, and preview delay. Turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
-| 显示项目 · Visible items | Running apps, running indicators, Start, Show desktop, Downloads, Recycle Bin, and individual system indicators. |
+| 显示项目 · Visible items | Choose the bottom dock or top menu bar for system status. Toggle individual indicators, running apps, running indicators, Start, Show desktop, Downloads and Recycle Bin. |
 | 系统 · System | Windows taskbar, sign-in startup, badges, and brief alert icons. Keyboard shortcuts are listed here too. |
 
 Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged.
@@ -84,7 +98,7 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 
 | Setting | Options |
 | --- | --- |
-| 底板 · Background | Choose 经典玻璃 (Classic glass), 分段胶囊 (Segmented capsules), 极光渐变 (Aurora gradient), or 悬浮图标 (Floating icons). With floating icons, only the status area keeps a small background. |
+| 底板 · Background | Choose 经典玻璃 (Classic glass), 分段胶囊 (Segmented capsules), 极光渐变 (Aurora gradient), or 悬浮图标 (Floating icons). With floating icons, status items get a small background if you keep them in the dock. |
 | 点缀色 · Accent color | Pick one of five colors. Toggle **悬停柔光** (Hover glow) independently. |
 | 点击动效 · Click effect | Choose 轻弹 (Bounce), 涟漪 (Ripple), or 无 (None). |
 | 运行标识 · Running indicators | Choose 圆点 (Dots) or 短线 (Short lines). These appear only when running indicators are enabled under **显示项目** (Visible items). |

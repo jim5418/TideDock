@@ -13,7 +13,7 @@ try {
         if ($LASTEXITCODE) { throw "Icon build failed." }
     } finally { Remove-Item -LiteralPath $builder -ErrorAction SilentlyContinue }
     $files = (Get-ChildItem -LiteralPath .\src -Filter '*.cs').FullName
-    & $csc @refs /target:winexe /win32icon:src\TideDock.ico /win32manifest:src\TideDock.manifest /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml "/out:$Output" @files
+    & $csc @refs /target:winexe /win32icon:src\TideDock.ico /win32manifest:src\TideDock.manifest /resource:src\MenuBar.xaml,MenuBar.xaml /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml "/out:$Output" @files
     if ($LASTEXITCODE) { throw "Build failed." }
     Get-Item -LiteralPath $Output | Select-Object FullName,Length,LastWriteTime
 } finally { Pop-Location }

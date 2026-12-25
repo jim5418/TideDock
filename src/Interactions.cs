@@ -194,7 +194,7 @@ namespace TideDock{
             CancelPanelRequest();
             ClosePicker();
             visibleByKey=false;selected=-1;block=until=0;waitAway=false;
-            shelf.HoldStatus(true);
+            if(!p.MenuBar)shelf.HoldStatus(true);
             pendingPanel=Now+1150;checkAt=0;
             return panelRequest;
         }
@@ -207,15 +207,17 @@ namespace TideDock{
                 Native.GetWindowThreadProcessId(FindWindow("Shell_TrayWnd",null),out shell)!=0&&pid==shell?h:IntPtr.Zero;
         }
         void AlignOverflow(){
-            if(overflow==IntPtr.Zero||!p.ShowTray||!taken||shelf.StatusRect.IsEmpty)return;
+            if(overflow==IntPtr.Zero||!p.ShowTray||!taken||(menuBar==null&&shelf.StatusRect.IsEmpty))return;
             Native.Box b;
             if(!Native.GetWindowRect(overflow,out b)||b.Right<=b.Left||b.Left<0||b.Left>=Width*dpi)return;
             int span=b.Right-b.Left, max=Native.GetSystemMetrics(0)-span;
-            int x=Math.Max(0,Math.Min(max,(int)Math.Round(StatusArea.TrayCenter(shelf.StatusRect)*dpi-span*.5)));
+            double center=menuBar!=null?menuBar.TrayX:StatusArea.TrayCenter(shelf.StatusRect);
+            int x=Math.Max(0,Math.Min(max,(int)Math.Round(center*dpi-span*.5)));
             // Explorer can anchor to either the old tray (48 DIP) or the auto-hide
             // strip (1 px). Reserve the same clearance over the compact shelf.
             int bottom=(int)Math.Round((baseY-48)*dpi);
-            int y=Math.Max(0,Math.Min(b.Top,bottom-(b.Bottom-b.Top)));
+            int y=menuBar!=null?(int)Math.Round((menuBar.Top+menuBar.Height+4)*dpi):
+                Math.Max(0,Math.Min(b.Top,bottom-(b.Bottom-b.Top)));
             if(x!=b.Left||y!=b.Top)
                 Native.SetWindowPos(overflow,IntPtr.Zero,x,y,0,0,0x4015); // async, no resize/activation/Z order
         }
@@ -249,6 +251,8 @@ namespace TideDock{
             if(which==0)ShowTray();
             if(which==1)ShellKeys(0x41);
             if(which==2)ShellKeys(0x4E);
+            if(which==MenuSignals.Search)ShellKeys(0x53);
+            if(which==4)ShellKeys(0x44);
         }
         [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string cls,string title);
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);

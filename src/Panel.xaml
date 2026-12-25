@@ -315,6 +315,94 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <ControlTemplate x:Key="StatusSymbols" TargetType="Control">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Path Stroke="#163662" StrokeThickness="1.45" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Data="M1,2.4 Q6,-1.7 11,2.4 M2.9,4.6 Q6,2 9.1,4.6 M5,6.8 Q6,6 7,6.8" VerticalAlignment="Center"/>
+        <Border BorderBrush="#163662" BorderThickness="1" CornerRadius="2" Width="13" Height="7" Padding="1" Margin="5,0,5,0">
+          <Border Background="#163662" CornerRadius="1" Width="7" HorizontalAlignment="Left"/>
+        </Border>
+        <TextBlock Text="9:41" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="9" Foreground="#163662"/>
+      </StackPanel>
+    </ControlTemplate>
+    <Style x:Key="StatusCard" TargetType="RadioButton">
+      <Setter Property="Height" Value="102"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#425474"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Frame" CornerRadius="11" BorderBrush="#DDE5F0" BorderThickness="1" Background="White">
+              <Grid>
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="32"/></Grid.RowDefinitions>
+                <Grid Margin="4,4,4,0" IsHitTestVisible="False">
+                  <Border CornerRadius="7">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.65">
+                        <GradientStop Color="#72B4F7" Offset="0"/>
+                        <GradientStop Color="#AEA8F5" Offset=".65"/>
+                        <GradientStop Color="#FFD8C3" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <Ellipse Width="17" Height="17" Fill="#FFF7E5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,30,0"/>
+                  <Path Stretch="Fill" Margin="0,27,0,0" Fill="#6578CA"
+                        Data="M0,10 Q52,-8 106,12 T204,5 V34 Q204,41 197,41 H7 Q0,41 0,34 Z"/>
+                  <Path Stretch="Fill" Margin="0,35,0,0" Fill="#354F9F"
+                        Data="M0,3 Q61,20 108,7 T204,11 V26 Q204,33 197,33 H7 Q0,33 0,26 Z"/>
+                  <Border x:Name="Strip" Visibility="Collapsed" CornerRadius="7,7,0,0" VerticalAlignment="Top" Height="16"
+                          Background="#E8FAFCFF" Padding="8,0">
+                    <DockPanel>
+                      <Ellipse Width="6" Height="6" Fill="#2374DD" Margin="0,0,5,0"/>
+                      <Path VerticalAlignment="Center" Stroke="#647A9D" StrokeThickness="2.6" StrokeStartLineCap="Round"
+                            StrokeEndLineCap="Round" Data="M1,2 H22 M31,2 H42 M51,2 H62"/>
+                      <Control Template="{StaticResource StatusSymbols}" HorizontalAlignment="Right" Focusable="False"/>
+                    </DockPanel>
+                  </Border>
+                  <Border Background="#D9F1F6FF" BorderBrush="#BAFFFFFF" BorderThickness="1" CornerRadius="7"
+                          Padding="5,4" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,5">
+                    <StackPanel Orientation="Horizontal">
+                      <Border Background="#207CF7" Width="13" Height="13" CornerRadius="3">
+                        <Path Fill="White" Data="M3,3 H6 V6 H3 Z M7,3 H10 V6 H7 Z M3,7 H6 V10 H3 Z M7,7 H10 V10 H7 Z"/>
+                      </Border>
+                      <Border Background="#FFBD43" Width="13" Height="13" CornerRadius="3" Margin="4,0,0,0"/>
+                      <Border Background="White" Width="13" Height="13" CornerRadius="3" Margin="4,0,0,0">
+                        <Ellipse Fill="#438DF2" Margin="2"/>
+                      </Border>
+                      <Border Background="#12BE92" Width="13" Height="13" CornerRadius="3" Margin="4,0,0,0"/>
+                      <Border x:Name="DockStatus" BorderBrush="#647B8FB8" BorderThickness="1,0,0,0" Margin="6,0,0,0" Padding="6,0,1,0">
+                        <Control Template="{StaticResource StatusSymbols}" Focusable="False"/>
+                      </Border>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <ContentPresenter Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border x:Name="Tick" Grid.Row="1" HorizontalAlignment="Right" CornerRadius="8" Width="16" Height="16"
+                        Margin="0,0,9,0" Background="{StaticResource Blue}" Visibility="Collapsed">
+                  <Path Data="M0,3.5 L3,6.5 L8.5,0.5" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round"
+                        StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Tag" Value="Top">
+                <Setter TargetName="Strip" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="DockStatus" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#8EBFFD"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#2476F4"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Frame" Property="Background" Value="#ECF4FF"/>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="#2476F4"/>
+                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                <Setter Property="Foreground" Value="#075CC6"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Choice" TargetType="RadioButton">
       <Setter Property="Height" Value="28"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -595,7 +683,7 @@
                     <Slider x:Name="Delay" Minimum="80" Maximum="900" TickFrequency="10" SmallChange="10" LargeChange="100" AutomationProperties.Name="收起延迟"/>
                   </DockPanel>
                   <Border Style="{StaticResource Rule}"/>
-                  <CheckBox x:Name="Quiet" Content="全屏时停用屏幕底边唤出" MinHeight="38"/>
+                  <CheckBox x:Name="Quiet" Content="全屏时停用屏幕边缘唤出" MinHeight="38"/>
                 </StackPanel>
               </Border>
               <TextBlock Style="{StaticResource Caption}" Text="鼠标滚轮" Margin="2,11,0,7"/>
@@ -624,35 +712,37 @@
             </StackPanel>
 
             <StackPanel x:Name="ItemsPage" Visibility="Collapsed">
-              <TextBlock Style="{StaticResource Caption}" Text="应用" Margin="2,0,0,7"/>
-              <Border Style="{StaticResource Group}">
-                <StackPanel>
-                  <CheckBox x:Name="ShowTasks" Content="显示正在运行的应用" Tag="尚未固定的应用也会显示在程序坞里。"/>
-                  <Border Style="{StaticResource Rule}"/>
-                  <CheckBox x:Name="Indicators" Content="显示运行标识"/>
-                </StackPanel>
-              </Border>
-              <TextBlock Style="{StaticResource Caption}" Text="快捷入口"/>
-              <Border Style="{StaticResource Group}">
-                <UniformGrid Columns="2">
-                  <CheckBox x:Name="ShowStart" Content="开始菜单" Margin="0,0,19,0"/>
-                  <CheckBox x:Name="ShowDesktop" Content="显示桌面" Margin="19,0,0,0"/>
-                  <CheckBox x:Name="ShowDownloads" Content="下载文件夹" Margin="0,0,19,0"/>
-                  <CheckBox x:Name="ShowBin" Content="回收站" Margin="19,0,0,0"/>
-                </UniformGrid>
-              </Border>
-              <TextBlock Style="{StaticResource Caption}" Text="系统状态"/>
+              <TextBlock Style="{StaticResource Caption}" Text="系统状态位置" Margin="2,0,0,7"/>
+              <UniformGrid Columns="2" Margin="-5,0" KeyboardNavigation.TabNavigation="Once">
+                <RadioButton x:Name="StatusBottom" GroupName="StatusLocation" Style="{StaticResource StatusCard}"
+                             Margin="5,0" Content="底部程序坞" AutomationProperties.Name="底部程序坞"/>
+                <RadioButton x:Name="StatusTop" GroupName="StatusLocation" Style="{StaticResource StatusCard}" Tag="Top"
+                             Margin="5,0" Content="顶部菜单栏" AutomationProperties.Name="顶部菜单栏" ToolTip="顶部菜单栏 · Menu Bar"/>
+              </UniformGrid>
+              <TextBlock Style="{StaticResource Note}" Margin="3,7,0,0" Text="系统状态只在所选位置显示，应用图标始终留在底部。"/>
+              <TextBlock Style="{StaticResource Caption}" Text="系统状态" Margin="2,11,0,7"/>
               <Border Style="{StaticResource Group}">
                 <UniformGrid Columns="2">
-                  <CheckBox x:Name="ShowTray" Content="系统托盘" Margin="0,0,19,0"/>
-                  <CheckBox x:Name="ShowNetwork" Content="网络" Margin="19,0,0,0"/>
-                  <CheckBox x:Name="ShowVolume" Content="音量" Margin="0,0,19,0"/>
-                  <CheckBox x:Name="ShowBattery" Content="电量" Margin="19,0,0,0"/>
-                  <CheckBox x:Name="ShowTime" Content="时间" Margin="0,0,19,0"/>
-                  <CheckBox x:Name="ShowDate" Content="日期" Margin="19,0,0,0"/>
+                  <CheckBox x:Name="ShowTray" Content="系统托盘" MinHeight="38" Margin="0,0,19,0"/>
+                  <CheckBox x:Name="ShowNetwork" Content="网络" MinHeight="38" Margin="19,0,0,0"/>
+                  <CheckBox x:Name="ShowVolume" Content="音量" MinHeight="38" Margin="0,0,19,0"/>
+                  <CheckBox x:Name="ShowBattery" Content="电量" MinHeight="38" Margin="19,0,0,0"/>
+                  <CheckBox x:Name="ShowTime" Content="时间" MinHeight="38" Margin="0,0,19,0"/>
+                  <CheckBox x:Name="ShowDate" Content="日期" MinHeight="38" Margin="19,0,0,0"/>
                 </UniformGrid>
               </Border>
-              <TextBlock Style="{StaticResource Note}" Margin="3,8,0,0" Text="右键单击图标可固定或移除应用。拖动已固定的图标可以调整顺序。"/>
+              <TextBlock Style="{StaticResource Caption}" Text="应用与快捷入口" Margin="2,11,0,7"/>
+              <Border Style="{StaticResource Group}">
+                <UniformGrid Columns="2">
+                  <CheckBox x:Name="ShowTasks" Content="运行中的应用" MinHeight="38" Margin="0,0,19,0"
+                            ToolTip="尚未固定的应用也会显示在程序坞里。"/>
+                  <CheckBox x:Name="Indicators" Content="运行标识" MinHeight="38" Margin="19,0,0,0"/>
+                  <CheckBox x:Name="ShowStart" Content="开始菜单" MinHeight="38" Margin="0,0,19,0"/>
+                  <CheckBox x:Name="ShowDesktop" Content="显示桌面" MinHeight="38" Margin="19,0,0,0"/>
+                  <CheckBox x:Name="ShowDownloads" Content="下载文件夹" MinHeight="38" Margin="0,0,19,0"/>
+                  <CheckBox x:Name="ShowBin" Content="回收站" MinHeight="38" Margin="19,0,0,0"/>
+                </UniformGrid>
+              </Border>
             </StackPanel>
 
             <StackPanel x:Name="SystemPage" Visibility="Collapsed">

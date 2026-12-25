@@ -85,6 +85,7 @@ namespace TideDock
                 ((CheckBox)w.FindName("FreeSpace")).IsEnabled = pref.Hide && pref.DesktopRow;
                 ((CheckBox)w.FindName("ReverseWheel")).IsEnabled = pref.Wheel;
                 ((CheckBox)w.FindName("Manage")).IsChecked = pref.Manage;
+                SyncStatusLocation(w, pref);
                 if (syncStyles != null) syncStyles();
                 demo.Refresh();
                 styleDemo.Refresh();
@@ -127,6 +128,16 @@ namespace TideDock
             toggle("ShowDesktop", pref.ShowDesktop, v => pref.ShowDesktop = v);
             toggle("ShowDownloads", pref.ShowDownloads, v => pref.ShowDownloads = v);
             toggle("ShowBin", pref.ShowBin, v => pref.ShowBin = v);
+            var statusTop = (RadioButton)w.FindName("StatusTop");
+            var statusBottom = (RadioButton)w.FindName("StatusBottom");
+            RoutedEventHandler moveStatus = delegate(object sender, RoutedEventArgs e) {
+                bool top = sender == statusTop;
+                if (top == pref.MenuBar) return;
+                pref.MenuBar = top;
+                save();
+            };
+            statusTop.Checked += moveStatus;
+            statusBottom.Checked += moveStatus;
             toggle("ShowTray", pref.ShowTray, v => pref.ShowTray = v);
             toggle("ShowNetwork", pref.ShowNetwork, v => pref.ShowNetwork = v);
             toggle("ShowVolume", pref.ShowVolume, v => pref.ShowVolume = v);
@@ -177,6 +188,13 @@ namespace TideDock
                 save();
             };
             return w;
+        }
+
+        // The shell may decline a top edge reservation. Reflect the effective
+        // placement without a second apply or changing the individual switches.
+        internal static void SyncStatusLocation(Window w, Preferences pref)
+        {
+            ((RadioButton)w.FindName(pref.MenuBar ? "StatusTop" : "StatusBottom")).IsChecked = true;
         }
 
         static void Enable(Window w, string id, bool enabled)

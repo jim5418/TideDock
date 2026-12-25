@@ -1,0 +1,248 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace TideDock {
+    internal sealed class MenuSignals : FrameworkElement {
+        readonly Preferences pref;
+        readonly Action<int> invoke;
+        int hover=-1;
+        public const int Search=3;
+        public MenuSignals(Preferences p,Action<int> onClick){
+            pref=p; invoke=onClick;
+            HorizontalAlignment=HorizontalAlignment.Right;
+            Margin=new Thickness(0,0,9,0);
+            MouseMove+=delegate(object sender,MouseEventArgs e){Highlight(Hit(e.GetPosition(this)));};
+            MouseLeave+=delegate{Highlight(-1);};
+            MouseLeftButtonDown+=delegate(object sender,MouseButtonEventArgs e){
+                int part=Hit(e.GetPosition(this));
+                if(part>=0){e.Handled=true; invoke(part);}
+            };
+        }
+        public Rect Area {get{return new Rect(30,0,Math.Max(0,ActualWidth-30),ActualHeight);}}
+        public int Hit(Point pt){
+            if(!new Rect(RenderSize).Contains(pt))return -1;
+            return pt.X<30 ? Search : StatusArea.MenuHit(Area,pt,pref);
+        }
+        void Highlight(int part){
+            if(hover==part)return;
+            hover=part;
+            ToolTip=part<0?null:new[]{"隐藏的图标","快捷设置","通知与日历","搜索 Windows"}[part];
+            InvalidateVisual();
+        }
+        protected override void OnRender(DrawingContext d){
+            d.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
+            if(hover==Search)d.DrawRoundedRectangle(MenuBarWindow.BrushOf(pref.Dark?"30FFFFFF":"1A102039"),
+                null,new Rect(1,3,28,24),6,6);
+            var line=new Pen(MenuBarWindow.BrushOf(pref.Dark?"FFFFFF":"101928"),1.65){EndLineCap=PenLineCap.Round};
+            d.DrawEllipse(null,line,new Point(13.6,13.6),5.6,5.6);
+            d.DrawLine(line,new Point(17.7,17.7),new Point(22,22));
+            StatusArea.DrawMenu(d,Area,pref,hover);
+        }
+    }
+
+    internal sealed partial class MenuBarWindow : Window {
+        internal const int ThicknessDip=30;
+        readonly Preferences pref;
+        internal readonly Grid bar;
+        internal readonly MenuSignals signals;
+        readonly Menu headings;
+        readonly TextBlock title;
+        readonly MenuItem system,app,file,edit,places,windows,help;
+        MenuBarReservation reservation;
+        IntPtr handle,prior;
+        uint priorPid;
+        readonly WindowOrder ordering;
+        TaskItem target;
+        List<TaskItem> lastSnapshot;
+        List<TaskItem> tasks=new List<TaskItem>();
+        bool disposing,positioning;
+        double topSince=-1,keepUntil,lastClock;
+        public Action Settings, QuitDock, RevealDock, MoveToDock, Failed;
+        public Action<string> Report;
+        public Action<int> Status;
+        internal MenuBarWindow(Preferences p,WindowOrder order=null){
+            pref=p;
+            ordering=order??new WindowOrder();
+            Title="TideDock · 菜单栏";
+            ShowInTaskbar=false; WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize;
+            ShowActivated=false; Topmost=true; AllowsTransparency=true; Background=Brushes.Transparent;
+            WindowStartupLocation=WindowStartupLocation.Manual;
+            Left=Top=0; Height=ThicknessDip;Width=SystemParameters.PrimaryScreenWidth;
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("MenuBar.xaml"))
+                Content=bar=(Grid)XamlReader.Load(stream);
+            signals=new MenuSignals(p,i=>Status(i));
+            bar.Children.Add(signals);
+            headings=(Menu)bar.FindName("Headings");
+            title=(TextBlock)bar.FindName("ApplicationName");
+            system=Heading("System");app=Heading("Active");file=Heading("File");edit=Heading("Edit");
+            places=Heading("Places");windows=Heading("Windows");help=Heading("Help");
+            SourceInitialized+=delegate{
+                handle=new WindowInteropHelper(this).Handle;
+                Native.SetWindowLong(handle,-20,(Native.GetWindowLong(handle,-20)|0x80)&~0x40000);
+                HwndSource.FromHwnd(handle).AddHook(OnMessage);
+            };
+            Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs args){
+                if(!disposing){args.Cancel=true;Dispatcher.BeginInvoke((Action)delegate{if(!disposing)MoveToDock();});}
+            };
+            PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
+                if(e.Key==Key.Escape)ReturnWhenClosed();
+            };
+            ApplyPreferences();
+            SetContext(null,"桌面",new List<TaskItem>());
+        }
+        MenuItem Heading(string id){
+            var item=(MenuItem)bar.FindName(id+"Menu");
+            item.SubmenuClosed+=delegate{ReturnWhenClosed();};
+            return item;
+        }
+        public bool MenuOpen {get{return headings.Items.OfType<MenuItem>().Any(m=>m.IsSubmenuOpen);}}
+        void ReturnWhenClosed(){
+            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,(Action)delegate{
+                if(!disposing&&!MenuOpen)RestoreFocus();
+            });
+        }
+        void RestoreFocus(){
+            uint id;
+            if(Tasks.Foreground()==handle&&priorPid!=0&&Native.GetWindowThreadProcessId(prior,out id)!=0&&
+                id==priorPid&&Tasks.IsWindowVisible(prior)&&!Tasks.IsIconic(prior)&&!Tasks.Cloaked(prior))
+                Native.SetForegroundWindow(prior);
+        }
+        // Keep the command recipient tied to the window that owned focus on
+        // mouse-down, even if the user switched apps between two timer ticks.
+        void SyncTarget(IntPtr fg,List<TaskItem> list,bool desktop,bool ownPanel){
+            if(fg==IntPtr.Zero||fg==handle)return;
+            uint pid;
+            if(Native.GetWindowThreadProcessId(fg,out pid)==0)return;
+            var active=list.FirstOrDefault(t=>t.Handle==fg&&t.ProcessId==pid);
+            if(active==null&&!ownPanel&&!desktop&&(fg!=prior||pid!=priorPid)){
+                var fresh=Tasks.Scan();
+                active=fresh.FirstOrDefault(t=>t.Handle==fg&&t.ProcessId==pid);
+                if(active!=null)list=fresh;
+            }
+            prior=fg; priorPid=pid;
+            SetContext(active,ownPanel?"TideDock":desktop?"桌面":active!=null?active.Name:"Windows",list);
+        }
+        IntPtr OnMessage(IntPtr hwnd,int msg,IntPtr w,IntPtr l,ref bool handled){
+            if(msg==0x21){ // WM_MOUSEACTIVATE: allow keyboard traversal of menus, not status clicks.
+                Native.XY pt;
+                if(Native.GetCursorPos(out pt)){
+                    var local=PointFromScreen(new Point(pt.X,pt.Y));
+                    if(local.X>headings.ActualWidth+6||local.X<6){
+                        handled=true;return (IntPtr)3;
+                    }
+                    IntPtr fg=Tasks.Foreground();
+                    uint pid;
+                    if(fg!=IntPtr.Zero&&fg!=handle&&Native.GetWindowThreadProcessId(fg,out pid)!=0&&
+                        (fg!=prior||pid!=priorPid)){
+                        string cls=Native.Class(fg);
+                        SyncTarget(fg,tasks,cls=="Progman"||cls=="WorkerW",false);
+                    }
+                }
+            }
+            return IntPtr.Zero;
+        }
+        internal static SolidColorBrush BrushOf(string hex){
+            var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+hex));b.Freeze();return b;
+        }
+        public void ApplyPreferences(){
+            bool dark=pref.Dark;
+            bar.Resources["Ink"]=BrushOf(dark?"FFFFFF":"101928");
+            bar.Resources["Hover"]=BrushOf(dark?"30FFFFFF":"1A102039");
+            bar.Resources["Line"]=BrushOf(dark?"29FFFFFF":"2321354C");
+            bar.Resources["Sheet"]=BrushOf(dark?"FA252B39":"FBF8FAFF");
+            byte alpha=(byte)Math.Round(173+.78*pref.BarOpacity);
+            bar.Resources["Surface"]=BrushOf(alpha.ToString("X2")+(dark?"1C2331":"F6F9FF"));
+            Fit(Width);
+        }
+        void Fit(double width){
+            double menuWidth=StatusArea.MenuWidth(pref);
+            signals.Width=30+Math.Min(menuWidth,Math.Max(0,width-110));
+            signals.InvalidateVisual();
+            double space=Math.Max(0,width-signals.Width-22);
+            headings.MaxWidth=space;
+            title.MaxWidth=Math.Min(178,Math.Max(36,space-306));
+            // Remove optional headings before the two groups could overlap.
+            bool shortcuts=target!=null&&SupportsFiles(target.Key);
+            file.Visibility=edit.Visibility=shortcuts&&space>=366?Visibility.Visible:Visibility.Collapsed;
+            help.Visibility=space>=(shortcuts&&space>=366?366:265)?Visibility.Visible:Visibility.Collapsed;
+            places.Visibility=space>=210?Visibility.Visible:Visibility.Collapsed;
+            windows.Visibility=space>=158?Visibility.Visible:Visibility.Collapsed;
+            app.Visibility=space>=99?Visibility.Visible:Visibility.Collapsed;
+        }
+        public bool Attach(double dpi){
+            if(reservation==null){
+                Show();
+                reservation=new MenuBarReservation(this,delegate{
+                    if(disposing)return;
+                    if(reservation.Bounds.IsEmpty)Failed();
+                    else Position();
+                });
+            }
+            if(!reservation.Reserve(Native.GetSystemMetrics(0),(int)Math.Round(ThicknessDip*dpi)))return false;
+            Position();
+            return true;
+        }
+        void Position(){
+            if(positioning||disposing)return;
+            positioning=true;
+            try{
+                var bounds=reservation.Bounds;
+                var toDip=HwndSource.FromHwnd(handle).CompositionTarget.TransformFromDevice;
+                Left=bounds.X*toDip.M11; Top=bounds.Y*toDip.M22;
+                Width=bounds.Width*toDip.M11; Height=bounds.Height*toDip.M22;
+                Fit(Width);
+            }finally{positioning=false;}
+        }
+        public double TrayX {
+            get{
+                var origin=signals.TranslatePoint(new Point(),bar);
+                var area=signals.Area;
+                double center=StatusArea.MenuTrayCenter(area)-area.Left;
+                return Left+origin.X+area.Left+center*area.Width/Math.Max(1,StatusArea.MenuWidth(pref));
+            }
+        }
+        public void Detach(){
+            if(disposing)return;
+            disposing=true;
+            if(reservation!=null)reservation.Dispose();
+            Close();
+        }
+        internal bool ShouldShow(bool fullScreen,bool holding,Point cursor,double now){
+            if(!fullScreen||holding){topSince=-1;keepUntil=0;return true;}
+            if(pref.Quiet){topSince=-1;keepUntil=0;return false;}
+            bool here=cursor.X>=Left&&cursor.X<Left+Width&&cursor.Y>=Top;
+            if(here&&cursor.Y<Top+2){
+                if(topSince<0)topSince=now;
+                if(now-topSince>=110)keepUntil=now+350;
+            }else topSince=-1;
+            if(keepUntil>now&&here&&cursor.Y<Top+Height+3)keepUntil=now+320;
+            return keepUntil>now;
+        }
+        public void Observe(IntPtr fg,List<TaskItem> list,bool desktop,bool ownPanel,bool hold,bool fullScreen,Point cursor,double now){
+            if(disposing)return;
+            bool own=fg==handle||MenuOpen;
+            bool want=ShouldShow(fullScreen,hold||own,cursor,now);
+            if(!want){if(IsVisible)Hide();return;}
+            if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
+            if(!IsVisible){
+                Show();
+                Native.SetWindowPos(handle,new IntPtr(-1),0,0,0,0,0x13);
+            }
+            if(!own&&!hold&&fg!=IntPtr.Zero&&(fg!=prior||list!=lastSnapshot||
+                (target!=null&&Native.IsZoomed(fg)!=lastMaximized))){
+                lastSnapshot=list;
+                SyncTarget(fg,list,desktop,ownPanel);
+            }
+            if(now>=lastClock){signals.InvalidateVisual();lastClock=now+2200;}
+        }
+    }
+}

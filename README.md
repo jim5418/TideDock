@@ -6,12 +6,12 @@
 
 <p align="center">
   Windows 11 x64 · 免安装 · 离线运行<br>
-  A portable Windows dock with hover magnification and live window previews.
+  A portable Windows dock with hover magnification, live window previews and an optional top menu bar.
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.5.0/TideDock-1.5.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.5.0">v1.5.0 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.6.0/TideDock-1.6.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.6.0">v1.6.0 · Release notes</a>
 </p>
 
 <p align="center">
@@ -22,11 +22,29 @@
 
 ![TideDock hovering over sample apps and sliding out of view](docs/TideDock.gif)
 
+## 顶部菜单栏 · Menu bar
+
+在 **程序坞设置 → 显示项目 → 系统状态位置** 选择 **顶部菜单栏**，把托盘、网络、音量、电量、日期和时间移到屏幕顶端。应用图标仍留在底部。系统状态只显示在你选择的一处，默认和从旧版升级时都保留 **底部程序坞**。
+
+In **程序坞设置 → 显示项目 → 系统状态位置** (Settings → Visible items → System status location), choose **顶部菜单栏** (Top menu bar). The tray, network, volume, battery, date and time appear in one place. App icons stay at the bottom. New installations and upgrades from earlier versions keep **底部程序坞** (Bottom dock) by default.
+
+![顶部菜单栏 · TideDock menu bar with the active app, window menus, search and system status](docs/MenuBar.png)
+
+- **左侧**　打开 TideDock 图标菜单可进入设置或将状态移回底部。当前应用名称旁有「前往」和「窗口」菜单。部分常用应用还提供「文件」「编辑」快捷操作，内容限于 TideDock 支持的命令。
+- **右侧**　放大镜打开 Windows 搜索。单击网络、音量或电量打开 Windows 快捷设置，单击日期或时间打开通知与日历。
+- **窗口与全屏**　普通窗口最大化时会为菜单栏留出主屏顶部的 30 个逻辑像素。全屏时菜单栏隐藏，将鼠标移到顶边即可唤出，除非你在「交互」中停用了全屏边缘唤出。底部程序坞沿用原有显示规则。
+
+- **Left**　Open settings from the TideDock icon. The active app name appears beside **前往** (Go) and **窗口** (Window). For some apps, **文件** (File) and **编辑** (Edit) offer selected shortcuts. TideDock does not mirror every native app menu.
+- **Right**　The magnifying glass opens Windows Search. Click network, volume or battery for Windows Quick Settings, or the date or time for notifications and the calendar.
+- **Windows and full screen**　Regular maximized windows leave 30 logical pixels at the top of the primary display. In full screen, the bar hides. Move to the top edge to reveal it unless you disabled full-screen edge activation in **交互** (Interaction). Dock visibility rules stay the same.
+
+[查看布局切换位置 · See the layout switch](docs/MenuSettings.png)
+
 ## 快速开始
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.5.0)下载 **`TideDock-1.5.0-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.6.0)下载 **`TideDock-1.6.0-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启 / Allow」即可开启。选择「暂不开启 / Skip」、关闭弹窗或按 Esc 都不会开启。
 
@@ -43,7 +61,7 @@
 | 拖动排序 | 按住图标横向拖动，蓝色标记指示落点。向上拖出程序坞再松手即可取消。顺序保存在本机。 |
 | 分区规则 | 固定项和正在运行的应用各自在区内排序。右侧可交换下载和回收站的位置。桌面按钮始终在最右侧，状态区不参与排序。 |
 | 运行中的应用 | 拖动应用不会将它固定。关闭后图标消失，重新打开时优先按手动顺序排列，新应用排在后面。 |
-| 使用系统功能 | 上箭头打开托盘，音量或电量打开快捷设置，时间打开日历。最右侧的显示器按钮切换桌面。 |
+| 使用系统功能 | 在所选位置单击托盘箭头可查看隐藏图标。单击音量或电量打开快捷设置，单击时间打开日历。程序坞最右侧的显示器按钮切换桌面。 |
 | 自定义 | 右键应用图标打开「程序坞设置…」，调整透明度、滚轮、消息角标和时钟。在「交互」中可单独关闭「悬停缩略图时预览大窗口」，保留缩略图。 |
 | 还原单项 | 每个滑杆旁都有「恢复默认」按钮。悬停可查看默认值，当前值已是默认值时按钮变灰。单击只还原该数值，其他开关和固定应用保持不变。 |
 | 键盘操作 | **Ctrl + Alt + 空格** 唤出，方向键选择，Enter 打开，Esc 收起。 |
@@ -56,7 +74,7 @@
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.5.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.5.0).
+1. Download **`TideDock-1.6.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.6.0).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 
@@ -71,9 +89,9 @@ Double-click the executable again and open **系统** (System) to change startup
 | Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
 | Pin apps | Drag a local app or shortcut onto the dock to pin it. Right-click its icon to unpin it. |
 | Reorder icons | Hold an icon and drag it horizontally. A blue marker shows where it will land. To cancel, drag up out of the dock and release. TideDock saves the order locally. |
-| Dock sections | Reorder pinned items and running apps within their own sections. On the right, you can swap Downloads and Recycle Bin. The desktop button stays at the far right. Status items stay in place. |
+| Dock sections | Reorder pinned items and running apps within their own sections. On the right, you can swap Downloads and Recycle Bin. The desktop button stays at the far right of the dock. Status items move together through settings. |
 | Running apps | Dragging a running app leaves it unpinned. Its icon disappears when you close it. Reopened apps follow your saved order, with new apps at the end. |
-| Use system controls | Click the up arrow for the tray, volume or battery for Quick Settings, and the time for the calendar. The monitor icon at the far right toggles the desktop. |
+| Use system controls | Click the tray arrow for hidden icons, volume or battery for Quick Settings, and the time for the calendar. The monitor icon at the far right of the dock toggles the desktop. |
 | Customize | Right-click an app and choose **程序坞设置…** to adjust opacity, wheel navigation, badges, or the clock. Under **交互** (Interaction), turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
 | Reset a slider | Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged. |
 | Navigate by keyboard | Press **Ctrl + Alt + Space**, select with the arrow keys, then press Enter to open or Esc to dismiss. |
@@ -94,9 +112,9 @@ Double-click the executable again and open **系统** (System) to change startup
 
 默认沿用「经典玻璃」和点击时的「轻弹」。在「风格与动效」页顶部横向移过示例图标，查看高亮与放大效果。单击图标可试用动效，不会打开应用。
 
-- 底板可选「经典玻璃」「分段胶囊」「极光渐变」「悬浮图标」。选择「悬浮图标」时，只有状态区保留小底板。
+- 底板可选「经典玻璃」「分段胶囊」「极光渐变」「悬浮图标」。选择「悬浮图标」时，留在程序坞的系统状态有独立的小底板。
 - 点缀色有五种，可单独开关「悬停柔光」。「点击动效」可选轻弹、涟漪或无。
-- 在「显示项目」开启运行指示后，「运行标识」可选圆点或短线。「缩略图标题」可放在上方或下方。
+- 在「显示项目」开启「运行标识」后，可选圆点或短线。「缩略图标题」可放在上方或下方。
 
 「收藏当前」将此页的组合保存到本机唯一的收藏位，再次收藏会覆盖旧组合。用「应用收藏」重新套用。底部的「恢复默认风格」只重置此页，保留收藏、「外观」设置和其他偏好。
 
@@ -106,7 +124,7 @@ Double-click the executable again and open **系统** (System) to change startup
 
 TideDock keeps the classic glass background and gentle bounce on click by default. Open **风格与动效** (Style and motion) and move across the sample icons at the top to preview highlights and magnification. Click an icon to try the effect without launching an app.
 
-- Choose Classic glass, Segmented capsules, Aurora gradient, or Floating icons. With floating icons, only the status area keeps a small background.
+- Choose Classic glass, Segmented capsules, Aurora gradient, or Floating icons. With floating icons, status items get a small background if you keep them in the dock.
 - Pick one of five accent colors, toggle the hover glow, and choose Bounce, Ripple, or None for clicks.
 - Enable running indicators under **显示项目** (Visible items) to use dots or short lines. Place thumbnail titles above or below the preview.
 
