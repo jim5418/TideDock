@@ -16,7 +16,9 @@ namespace TideDock
         readonly List<TaskItem> items;
         readonly Action<IntPtr> choose;
         internal Action<IntPtr> RequestClose;
-        readonly Brush ink, muted, hover, accent;
+        readonly Brush ink, muted;
+        readonly SelectionBrushes selected;
+        static readonly Brush CloseHover=Paint(0xC73541), ClosePressed=Paint(0xA12734);
         readonly string[] titles;
         readonly Canvas tiles = new Canvas();
         readonly List<IntPtr> thumbnails = new List<IntPtr>();
@@ -34,7 +36,8 @@ namespace TideDock
         const double MaxWidthDip = 200, MaxHeightDip = 110;
 
         public WindowPicker(List<TaskItem> items, string name, double anchorX, double bottomY,
-                            bool dark, Action<IntPtr> choose, Action findTabs, IntPtr dock, ImageSource icon, bool titlesBelow=false)
+                            bool dark, Action<IntPtr> choose, Action findTabs, IntPtr dock, ImageSource icon,
+                            bool titlesBelow=false, int accentIndex=0)
         {
             this.items = new List<TaskItem>(items);
             this.choose = choose;
@@ -53,8 +56,7 @@ namespace TideDock
             Background = Paint(dark ? 0x20242D : 0xFAFBFC);
             ink = Paint(dark ? 0xF7F9FD : 0x152438);
             muted = Paint(dark ? 0xBBC6D7 : 0x546379);
-            hover = Paint(dark ? 0x304565 : 0xDFEEFF);
-            accent = Paint(dark ? 0x91C6FF : 0x3878B3);
+            selected = SelectionBrushes.For(accentIndex,dark);
 
             // Windows 11 fits the full surface within 200 x 110 DIPs. The card
             // wraps that image, including for non-maximized and portrait windows.
@@ -97,12 +99,12 @@ namespace TideDock
             Content = body;
             if (pages > 1)
             {
-                AddControl(head, Label("›", 19, accent), delegate { Turn(1); });
+                AddControl(head, Label("›", 19, selected.Glyph), delegate { Turn(1); });
                 counter = Label("", 12, muted);
                 counter.Margin = new Thickness(4,0,2,0);
                 DockPanel.SetDock(counter, Dock.Right);
                 head.Children.Add(counter);
-                AddControl(head, Label("‹", 19, accent), delegate { Turn(-1); });
+                AddControl(head, Label("‹", 19, selected.Glyph), delegate { Turn(-1); });
                 PreviewMouseWheel += delegate(object sender, MouseWheelEventArgs e)
                 {
                     e.Handled = true;
@@ -206,18 +208,23 @@ namespace TideDock
             return labels;
         }
 
-        Border Interactive(UIElement content, Action action)
+        Border Interactive(UIElement content, Action action, bool isClose=false)
         {
             var b = new Border {
                 Child = content, Background = Brushes.Transparent,
                 CornerRadius = new CornerRadius(6), Cursor = Cursors.Hand, Focusable = false
             };
-            b.MouseEnter += delegate { b.Background = hover; };
+            Brush hover = isClose ? CloseHover : selected.Hover;
+            Brush pressed = isClose ? ClosePressed : selected.Pressed;
+            b.MouseEnter += delegate { b.Background = b.IsMouseCaptured ? pressed : hover; };
             b.MouseLeave += delegate { b.Background = Brushes.Transparent; };
+            b.LostMouseCapture += delegate {
+                b.Background = b.IsMouseOver ? hover : Brushes.Transparent;
+            };
             b.MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e)
             {
                 e.Handled = true;
-                b.CaptureMouse();
+                if (b.CaptureMouse()) b.Background = pressed;
             };
             b.MouseLeftButtonUp += delegate(object sender, MouseButtonEventArgs e)
             {
@@ -236,12 +243,12 @@ namespace TideDock
                 StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
                 VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center
             };
-            var close=Interactive(cross,delegate{ StopPeek(); if(RequestClose!=null)RequestClose(item.Handle); });
+            var close=Interactive(cross,delegate{ StopPeek(); if(RequestClose!=null)RequestClose(item.Handle); },true);
             close.Width=28;close.Height=26;close.Margin=new Thickness(3,0,0,0);
             close.VerticalAlignment=VerticalAlignment.Center;
             close.ToolTip="关闭此窗口";
             System.Windows.Automation.AutomationProperties.SetName(close,"关闭此窗口");
-            close.MouseEnter+=delegate{close.Background=Paint(0xC73541);cross.Stroke=Brushes.White;};
+            close.MouseEnter+=delegate{cross.Stroke=Brushes.White;};
             close.MouseLeave+=delegate{cross.Stroke=muted;};
             DockPanel.SetDock(close,Dock.Right);
             caption.Children.Add(close);
@@ -286,7 +293,7 @@ namespace TideDock
                 {
                     var search = new Path {
                         Data = Geometry.Parse("M 10,5 A 5,5 0 1 1 0,5 A 5,5 0 1 1 10,5 M 8.6,8.6 L 13,13"),
-                        Stroke = accent, StrokeThickness = 1.5, StrokeEndLineCap = PenLineCap.Round,
+                        Stroke = selected.Glyph, StrokeThickness = 1.5, StrokeEndLineCap = PenLineCap.Round,
                         VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center
                     };
                     var find = Interactive(search, searchTabs);

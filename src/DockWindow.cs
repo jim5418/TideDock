@@ -219,6 +219,19 @@ namespace TideDock {
                 }
                 if(statusOpen)AlignOverflow();
                 bool next=OnDesktop(fg);
+                // Shell panels and keyboard navigation temporarily take focus.
+                // Keep the last application until a real window or the desktop wins.
+                if(p.ActiveMarker&&p.Indicators&&fg!=IntPtr.Zero&&fg!=hwnd&&!menuActive&&!statusOpen&&
+                    (menuBar==null||!menuBar.IsActive)){
+                    string key=null;
+                    if(!next)foreach(var task in layoutWindows){
+                        if(task.Handle!=fg)continue;
+                        uint pid;
+                        if(Native.GetWindowThreadProcessId(fg,out pid)!=0&&pid==task.ProcessId)key=task.Key;
+                        break;
+                    }
+                    shelf.SetActive(key);
+                }
                 if(menuBar!=null)ObserveMenu(fg,next,pt,now);
                 if(desktop!=next&&pressed<0){
                     desktop=next;

@@ -28,7 +28,7 @@ namespace TideDock
             w.Width = Math.Min(w.Width, area.Width);
             w.Height = Math.Min(w.Height, area.Height);
             if (w.Width < 765) ((ColumnDefinition)w.FindName("SidebarWidth")).Width = new GridLength(180);
-            if (w.Height < 600) ((StackPanel)w.FindName("KeyHint")).Visibility = Visibility.Collapsed;
+            if (w.Height < 624) ((StackPanel)w.FindName("KeyHint")).Visibility = Visibility.Collapsed;
             if (w.Width < 680)
             {
                 // Use all available space on a small or portrait display.
@@ -55,19 +55,24 @@ namespace TideDock
                 ((TextBlock)w.FindName("Keys")).Text = "移到屏幕底边中央";
                 ((TextBlock)w.FindName("Shortcut")).Text = "Ctrl + Alt + 空格 暂不可用";
             }
-            string[] pages = { "Look", "Menu", "Styles", "Input", "Items", "System" };
+            string[] pages = { "Themes", "Look", "Menu", "Styles", "Input", "Items", "System" };
             var reset = (Button)w.FindName("ResetLook");
             var resetMenu = (Button)w.FindName("ResetMenu");
             var scroll = (ScrollViewer)w.FindName("Scroll");
             foreach (string page in pages)
             {
                 var nav = (RadioButton)w.FindName("Nav" + page);
+                if (w.Height < 565) nav.Height = Math.Max(26, (w.Height - 210) / pages.Length);
                 nav.Checked += delegate {
                     foreach (string p in pages)
                         ((StackPanel)w.FindName(p + "Page")).Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
                     ((TextBlock)w.FindName("Heading")).Text = nav.Content.ToString();
                     reset.Visibility = page == "Look" ? Visibility.Visible : Visibility.Collapsed;
                     resetMenu.Visibility = page == "Menu" ? Visibility.Visible : Visibility.Collapsed;
+                    bool themes = page == "Themes";
+                    ((Grid)w.FindName("ThemeTools")).Visibility = themes ? Visibility.Visible : Visibility.Collapsed;
+                    ((TextBlock)w.FindName("ThemeHint")).Visibility = themes ? Visibility.Visible : Visibility.Collapsed;
+                    ((Button)w.FindName("Done")).Visibility = themes ? Visibility.Collapsed : Visibility.Visible;
                     var styleVisibility = page == "Styles" ? Visibility.Visible : Visibility.Collapsed;
                     ((StackPanel)w.FindName("StyleTools")).Visibility = styleVisibility;
                     ((TextBlock)w.FindName("TryHint")).Visibility = styleVisibility;
@@ -75,38 +80,33 @@ namespace TideDock
                 };
             }
 
-            var scene = (Grid)w.FindName("Scene");
-            var waves = (Grid)w.FindName("Seascape");
-            waves.SizeChanged += delegate {
-                waves.Clip = new RectangleGeometry(new Rect(waves.RenderSize), 13, 13);
+            Func<Grid,ThemeScenery> landscape = host => {
+                var art = new ThemeScenery();
+                host.Children.Add(art);
+                host.SizeChanged += delegate { host.Clip = new RectangleGeometry(new Rect(host.RenderSize), 13, 13); };
+                return art;
             };
+            var scene = (Grid)w.FindName("Scene");
+            var dockArt = landscape(scene);
             var demo = new StylePreview(pref, w.Icon);
             scene.Children.Add(demo);
             var styleScene = (Grid)w.FindName("StylesScene");
-            var dusk = (Grid)w.FindName("Dusk");
-            dusk.SizeChanged += delegate { dusk.Clip = new RectangleGeometry(new Rect(dusk.RenderSize), 13, 13); };
+            var styleArt = landscape(styleScene);
             var styleDemo = new StylePreview(pref, w.Icon);
             styleScene.Children.Add(styleDemo);
-            // Reuse the live menu visuals without creating a desktop reservation.
             var menuScene = (Grid)w.FindName("MenuScene");
-            var menuDemo = new MenuBarWindow(pref);
-            menuDemo.Content = null;
-            var bar = menuDemo.bar;
-            KeyboardNavigation.SetTabNavigation(bar, KeyboardNavigationMode.None);
-            bar.VerticalAlignment = VerticalAlignment.Top;
-            menuScene.Children.Add(bar);
-            Action refreshMenu = delegate {
-                if (menuScene.ActualWidth > 0) menuDemo.Width = menuScene.ActualWidth;
-                menuDemo.ApplyPreferences();
-                bar.Height = pref.MenuHeight;
-            };
-            menuScene.SizeChanged += delegate {
-                menuScene.Clip = new RectangleGeometry(new Rect(menuScene.RenderSize), 12, 12);
-                refreshMenu();
-            };
-            w.Closed += delegate { menuDemo.Detach(); };
+            var menuArt = landscape(menuScene);
+            var menuStrip = new MenuStripPreview(w,menuScene,pref);
+            Action refreshMenu = menuStrip.Refresh;
+            ThemeGallery gallery = null;
             Action refreshAppearance = delegate {
+                int art = Array.FindIndex(TideThemes.All, t => t.DockColor == pref.DockColor);
+                dockArt.Theme = art < 0 ? 0 : art;
+                styleArt.Theme = art < 0 ? 3 : art;
+                menuArt.Theme = art < 0 ? 1 : art;
+                TidePalette.Apply(w, pref.Accent);
                 picker.Refresh();
+                if (gallery != null) gallery.Refresh();
                 refreshMenu();
                 demo.Refresh();
                 styleDemo.Refresh();
@@ -140,7 +140,12 @@ namespace TideDock
                     save();
                 };
             };
+            gallery = new ThemeGallery(w, pref, save);
             syncStyles = StylePanel.Bind(w, pref, save);
+            for (int i=0; i<4; ++i) {
+                var effect = (RadioButton)w.FindName("ClickFx"+i);
+                effect.Click += delegate { styleDemo.PlayEffect(); };
+            }
             var defaults = new Preferences();
             SliderFor(w, "IconSize", pref.Size, defaults.Size, "0' px'", v => { pref.Size = v; save(); });
             SliderFor(w, "BarOpacity", pref.BarOpacity, defaults.BarOpacity, "0'%'", v => { pref.BarOpacity = v; save(); });
@@ -261,6 +266,7 @@ namespace TideDock
                 }
                 save();
             };
+            ((RadioButton)w.FindName("NavThemes")).IsChecked = true;
             return w;
         }
 

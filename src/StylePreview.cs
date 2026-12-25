@@ -19,9 +19,10 @@ namespace TideDock
             Manage = false, ShowTray = false, ShowNetwork = false, ShowVolume = false,
             ShowBattery = false, ShowTime = false, ShowDate = false
         };
+        readonly Catalog scene;
         readonly Shelf shelf;
         Size arranged;
-        bool pending, hovering, listening;
+        bool pending, hovering, listening, playPending;
         double pointer, previousFrame, requestedSize;
 
         static double Now { get { return Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency; } }
@@ -32,9 +33,11 @@ namespace TideDock
             Background = Brushes.Transparent;
             ClipToBounds = true;
             Cursor = Cursors.Hand;
-            shelf = new Shelf(Scene(logo)) {
+            scene = Scene(logo);
+            shelf = new Shelf(scene) {
                 IsHitTestVisible = false, Focusable = false, NoLabel = true
             };
+            shelf.SetActive(scene.Items[Middle].Key);
             Children.Add(shelf);
             IsVisibleChanged += delegate {
                 if (!IsVisible) Suspend();
@@ -127,7 +130,22 @@ namespace TideDock
             // Measure/Arrange + RenderTargetBitmap without a Loaded event.
             shelf.Step(Now, 2000, true, pointer, hovering ? -1 : Middle, true);
             shelf.Arrange(new Rect(result));
+            if (playPending) PlayEffect();
             return result;
+        }
+
+        internal void PlayEffect()
+        {
+            // A settings change may have queued a Reset for the next layout.
+            // Wait until it has seeded the new scene before starting the click.
+            playPending = false;
+            if (!IsVisible || !IsLoaded || !SystemParameters.ClientAreaAnimation ||
+                source.ClickEffect == StyleOptions.Still) return;
+            if (sample.ClickEffect != source.ClickEffect) Refresh();
+            if (pending || arranged.Width <= 0) { playPending = true; return; }
+            shelf.SetActive(scene.Items[Middle].Key);
+            shelf.Bounce(Middle, Now);
+            StartFrames();
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -153,7 +171,10 @@ namespace TideDock
             if (arranged.Width <= 0) return;
             pointer = e.GetPosition(this).X;
             hovering = true;
-            shelf.Bounce(shelf.Closest(pointer), Now);
+            int index = shelf.Closest(pointer);
+            var item = scene.Items[index];
+            if (item.Windows.Count > 0) shelf.SetActive(item.Key);
+            shelf.Bounce(index, Now);
             StartFrames();
             e.Handled = true;
         }
@@ -184,6 +205,7 @@ namespace TideDock
         void Suspend()
         {
             StopFrames();
+            playPending = false;
             hovering = false;
         }
     }

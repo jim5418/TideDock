@@ -132,7 +132,7 @@ namespace TideDock{
             creatingPicker=true;
             try{
                 w=new WindowPicker(windows,catalog.Items[index].Pin.Name,shelf.Center(index),y,p.Dark,
-                    delegate(IntPtr target){ChooseWindow(key,target,false);},search,hwnd,catalog.Items[index].Icon,p.TitlesBelow);
+                    delegate(IntPtr target){ChooseWindow(key,target,false);},search,hwnd,catalog.Items[index].Icon,p.TitlesBelow,p.Accent);
                 w.RequestClose=delegate(IntPtr target){CloseFromPreview(w,windows,target);};
                 // Show may pump nested WPF messages. Only publish a fully created HWND.
                 w.Show();

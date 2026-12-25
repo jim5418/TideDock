@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Automation;
@@ -121,11 +121,12 @@ namespace TideDock {
                 SetColor(background(),true);
                 hex.Focus();hex.SelectAll();
             };
-            var blue=Brush("#2879EB");
-            var fill=Brush("#EDF5FF");
+
             var line=Brush("#D3DDE8");
             var text=Brush("#273C57");
             refreshers.Add(delegate{
+                var blue=(Brush)owner.Resources["Blue"];
+                var fill=(Brush)owner.Resources["Soft"];
                 string value=choice();
                 bool follow=value=="";
                 auto.Background=follow?fill:Brushes.White;

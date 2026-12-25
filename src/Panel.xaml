@@ -7,6 +7,8 @@
         RenderOptions.BitmapScalingMode="HighQuality" Language="zh-CN">
   <Window.Resources>
     <SolidColorBrush x:Key="Blue" Color="#116BE6"/>
+    <SolidColorBrush x:Key="Soft" Color="#ECF4FF"/>
+    <SolidColorBrush x:Key="SideTint" Color="#110E71FF"/>
     <SolidColorBrush x:Key="Muted" Color="#5C6E84"/>
     <Style x:Key="Group" TargetType="Border">
       <Setter Property="Background" Value="White"/>
@@ -33,7 +35,7 @@
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="#165BAC"/>
+      <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
     </Style>
     <Style x:Key="SliderLabel" TargetType="TextBlock">
       <Setter Property="Width" Value="108"/>
@@ -100,7 +102,7 @@
             <Border x:Name="Focus" Background="Transparent" BorderThickness="1" CornerRadius="5" Padding="4,0">
               <Track x:Name="PART_Track">
                 <Track.DecreaseRepeatButton>
-                  <RepeatButton Style="{StaticResource Rail}" Command="Slider.DecreaseLarge" Background="{StaticResource Blue}"/>
+                  <RepeatButton Style="{StaticResource Rail}" Command="Slider.DecreaseLarge" Background="{DynamicResource Blue}"/>
                 </Track.DecreaseRepeatButton>
                 <Track.Thumb>
                   <Thumb Width="21" Height="21">
@@ -110,7 +112,7 @@
                           <Ellipse Fill="White" Stroke="#B5C8DF">
                             <Ellipse.Effect><DropShadowEffect BlurRadius="3" ShadowDepth="1" Color="#112E52" Opacity="0.14"/></Ellipse.Effect>
                           </Ellipse>
-                          <Ellipse x:Name="Dot" Margin="5" Fill="{StaticResource Blue}"/>
+                          <Ellipse x:Name="Dot" Margin="5" Fill="{DynamicResource Blue}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                           <Trigger Property="IsMouseOver" Value="True">
@@ -160,7 +162,7 @@
                 <Setter TargetName="Description" Property="Visibility" Value="Collapsed"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Track" Property="Background" Value="{StaticResource Blue}"/>
+                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Blue}"/>
                 <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
               </Trigger>
               <Trigger Property="IsMouseOver" Value="True">
@@ -200,8 +202,8 @@
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Surface" Property="Background" Value="#FCFFFFFF"/>
-                <Setter TargetName="Active" Property="Background" Value="{StaticResource Blue}"/>
-                <Setter Property="Foreground" Value="#095EC9"/>
+                <Setter TargetName="Active" Property="Background" Value="{DynamicResource Blue}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -227,7 +229,7 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Body" Property="Opacity" Value="0.86"/>
-                <Setter TargetName="Body" Property="BorderBrush" Value="#77A5DC"/>
+                <Setter TargetName="Body" Property="BorderBrush" Value="{DynamicResource Blue}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Body" Property="Opacity" Value="0.65"/>
@@ -244,8 +246,8 @@
       <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="Content" Value="恢复默认"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="#125CB8"/>
-      <Setter Property="Background" Value="#EEF5FF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
+      <Setter Property="Background" Value="{DynamicResource Soft}"/>
       <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
       <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
       <Setter Property="Template">
@@ -265,7 +267,7 @@
                 <Setter Property="Background" Value="#DFEDFF"/>
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Chip" Property="BorderBrush" Value="#337AD9"/>
+                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource Blue}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter Property="Background" Value="#CADFFF"/>
@@ -294,7 +296,7 @@
                 <TextBlock Grid.Row="1" Text="{TemplateBinding Tag}" FontSize="13" FontWeight="Medium"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <Border x:Name="Tick" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="8"
-                        Width="16" Height="16" Margin="0,6,6,0" Background="{StaticResource Blue}" Visibility="Collapsed">
+                        Width="16" Height="16" Margin="0,6,6,0" Background="{DynamicResource Blue}" Visibility="Collapsed">
                   <Path Data="M0,3.5 L3,6.5 L8.5,0.5" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round"
                         StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
@@ -302,13 +304,13 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Frame" Property="BorderBrush" Value="#8EBFFD"/>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Frame" Property="Background" Value="#ECF4FF"/>
-                <Setter TargetName="Frame" Property="BorderBrush" Value="#2476F4"/>
+                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Soft}"/>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/>
                 <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
-                <Setter Property="Foreground" Value="#075CC6"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -378,7 +380,7 @@
                 </Grid>
                 <ContentPresenter Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <Border x:Name="Tick" Grid.Row="1" HorizontalAlignment="Right" CornerRadius="8" Width="16" Height="16"
-                        Margin="0,0,9,0" Background="{StaticResource Blue}" Visibility="Collapsed">
+                        Margin="0,0,9,0" Background="{DynamicResource Blue}" Visibility="Collapsed">
                   <Path Data="M0,3.5 L3,6.5 L8.5,0.5" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round"
                         StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
@@ -389,13 +391,13 @@
                 <Setter TargetName="Strip" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="DockStatus" Property="Visibility" Value="Collapsed"/>
               </Trigger>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#8EBFFD"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#2476F4"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Frame" Property="Background" Value="#ECF4FF"/>
-                <Setter TargetName="Frame" Property="BorderBrush" Value="#2476F4"/>
+                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Soft}"/>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/>
                 <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
-                <Setter Property="Foreground" Value="#075CC6"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -416,11 +418,11 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Choice" Property="Background" Value="#DBE7F9"/>
+                <Setter TargetName="Choice" Property="Background" Value="{DynamicResource Soft}"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Choice" Property="Background" Value="White"/>
-                <Setter Property="Foreground" Value="#075CC6"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter TargetName="Choice" Property="Effect">
                   <Setter.Value><DropShadowEffect Color="#172E5F" Opacity=".16" BlurRadius="4" ShadowDepth="1"/></Setter.Value>
@@ -433,7 +435,7 @@
       </Setter>
     </Style>
     <Style x:Key="Tint" TargetType="RadioButton">
-      <Setter Property="Width" Value="36"/>
+      <Setter Property="Width" Value="31"/>
       <Setter Property="Height" Value="32"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -456,6 +458,46 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="ThemeCard" TargetType="RadioButton">
+      <Setter Property="Height" Value="105"/>
+      <Setter Property="Margin" Value="5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="#283B56"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Background="Transparent">
+              <Border x:Name="Frame" CornerRadius="12" BorderBrush="#D9E2EE" BorderThickness="1" Background="White" Padding="4">
+                <ContentPresenter/>
+              </Border>
+              <Border x:Name="Tick" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Width="20" Height="20"
+                      Margin="0,9,9,0" BorderBrush="White" BorderThickness="1.5" Background="{DynamicResource Blue}" Visibility="Collapsed">
+                <Path Data="M0,4 L3,7 L9,1" Stroke="White" StrokeThickness="1.7" StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Soft}"/>
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Blue}"/>
+                <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
+                <Setter TargetName="Frame" Property="Padding" Value="3"/>
+                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
 
   <Grid Margin="16">
@@ -469,14 +511,7 @@
         <ColumnDefinition x:Name="SidebarWidth" Width="199"/>
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
-      <Border CornerRadius="19,0,0,19" BorderThickness="0,0,1,0" BorderBrush="#D7E4F5">
-        <Border.Background>
-          <LinearGradientBrush StartPoint="0,0" EndPoint="0.65,1">
-            <GradientStop Color="#DFEDFF" Offset="0"/>
-            <GradientStop Color="#EDF4FE" Offset="0.59"/>
-            <GradientStop Color="#E3EFFD" Offset="1"/>
-          </LinearGradientBrush>
-        </Border.Background>
+      <Border CornerRadius="19,0,0,19" BorderThickness="0,0,1,0" BorderBrush="#172C4E79" Background="{DynamicResource SideTint}">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="95"/><RowDefinition Height="*"/><RowDefinition Height="71"/>
@@ -491,6 +526,8 @@
             </StackPanel>
           </Grid>
           <StackPanel Grid.Row="1" Margin="13,5,13,0">
+            <RadioButton x:Name="NavThemes" GroupName="Pages" Content="主题画廊"
+                         Tag="M 3,2 H 17 Q 19,2 19,4 V 16 Q 19,18 17,18 H 3 Q 1,18 1,16 V 4 Q 1,2 3,2 Z M 1,14 L 6,9 L 12,15 M 10,13 L 14,9 L 19,14 M 10,6 A 1.1,1.1 0 1 1 12.2,6 A 1.1,1.1 0 1 1 10,6"/>
             <RadioButton x:Name="NavLook" GroupName="Pages" IsChecked="True" Content="Dock 外观"
                          Tag="M 10,1 A 9,9 0 1 0 10,19 C 15,19 10,14 14,13 C 20,12 21,3 10,1 Z M 6,6.7 h .5 M 10,4.6 h .5 M 14,6.7 h .5 M 5,11 h .5"/>
             <RadioButton x:Name="NavMenu" GroupName="Pages" Content="Menu Bar" AutomationProperties.Name="Menu Bar 顶部菜单栏"
@@ -510,7 +547,7 @@
                     Stroke="#647C99" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
               <TextBlock Text="唤出程序坞" FontSize="12.5" Margin="7,0,0,0" Foreground="#526C8A"/>
             </StackPanel>
-            <TextBlock x:Name="Keys" Text="Ctrl + Alt + 空格" FontSize="14" FontWeight="SemiBold" Foreground="#244F82" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Keys" Text="Ctrl + Alt + 空格" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Blue}" TextWrapping="Wrap"/>
           </StackPanel>
           <Button Grid.Row="2" x:Name="Exit" Background="#8FFFFFFF" BorderBrush="#CCDDEE" Padding="5,0"
                   Margin="15,0,15,0" Content="退出并恢复任务栏"/>
@@ -522,6 +559,8 @@
         </Grid.RowDefinitions>
         <Grid Background="Transparent" x:Name="Header">
           <TextBlock x:Name="Heading" Margin="29,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="24" Text="Dock 外观"/>
+          <TextBlock x:Name="ThemeHint" Visibility="Collapsed" Text="先预览，再应用" FontSize="12.5" Foreground="#596F8D"
+                     Margin="145,0,61,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           <TextBlock x:Name="TryHint" Visibility="Collapsed" Text="在下方滑动或点击图标，试试效果" FontSize="12.5" Foreground="#596F8D"
                      Margin="170,0,65,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           <Button x:Name="Dismiss" HorizontalAlignment="Right" Width="34" Height="34" Padding="0" Margin="0,0,18,0"
@@ -533,25 +572,24 @@
         <ScrollViewer Grid.Row="1" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       PanningMode="VerticalOnly" Focusable="False" Margin="0,0,4,0">
           <Grid Margin="28,0,24,1">
+            <StackPanel x:Name="ThemesPage" Visibility="Collapsed">
+              <Grid x:Name="ThemeScene" Height="166" ClipToBounds="True" Background="#E4EEFA"/>
+              <DockPanel Height="52" Margin="3,0,1,0">
+                <Button x:Name="CompareTheme" DockPanel.Dock="Right" Height="29" FontSize="12.5" Padding="9,0"
+                        Content="查看当前" ToolTip="在当前外观和所选主题之间切换"/>
+                <TextBlock x:Name="ThemeName" DockPanel.Dock="Left" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ThemeSummary" Style="{StaticResource Note}" TextWrapping="NoWrap" Margin="12,0,4,0"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              </DockPanel>
+              <UniformGrid x:Name="Themes" Columns="3" Rows="2" Margin="-5,-5,-5,0" KeyboardNavigation.TabNavigation="Once"/>
+              <DockPanel LastChildFill="False" Margin="2,2,2,0">
+                <CheckBox MinHeight="40" x:Name="ThemeMenu" DockPanel.Dock="Left" Width="157" Content="同步菜单栏颜色" IsChecked="True"
+                          ToolTip="只同步菜单栏底色，保留原来的高度、不透明度和显示位置"/>
+                <TextBlock DockPanel.Dock="Right" Text="插画仅用于预览，不更换壁纸" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+              </DockPanel>
+            </StackPanel>
             <StackPanel x:Name="LookPage">
-              <Grid x:Name="Scene" Height="115" ClipToBounds="True">
-                <Border CornerRadius="13">
-                  <Border.Background>
-                    <LinearGradientBrush StartPoint="0.06,0" EndPoint="0.95,0.6">
-                      <GradientStop Color="#C1E9FF" Offset="0"/>
-                      <GradientStop Color="#78BAF6" Offset="0.4"/>
-                      <GradientStop Color="#99A7F4" Offset="0.78"/>
-                      <GradientStop Color="#FDDCE0" Offset="1"/>
-                    </LinearGradientBrush>
-                  </Border.Background>
-                </Border>
-                <Grid x:Name="Seascape" IsHitTestVisible="False">
-                  <Ellipse Width="37" Height="37" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,17,77,0" Fill="#FFFAEE"/>
-                  <Path Stretch="Fill" Margin="0,34,0,0" Fill="#5487D5" Data="M0,30 C88,7 151,61 260,32 C370,3 422,53 566,12 L566,90 H0Z"/>
-                  <Path Stretch="Fill" Margin="0,41,0,0" Fill="#3561C5" Data="M0,6 C86,46 112,38 199,30 C337,2 386,82 566,0 L566,95 H0Z"/>
-                  <Path Stretch="Fill" Margin="0,66,0,0" Fill="#2048A2" Data="M0,22 C112,52 143,7 251,15 C357,23 496,66 566,11 L566,98 H0Z"/>
-                </Grid>
-              </Grid>
+              <Grid x:Name="Scene" Height="115" ClipToBounds="True"/>
               <TextBlock Style="{StaticResource Caption}" Text="底板与图标"/>
               <Border Style="{StaticResource Group}">
                 <StackPanel>
@@ -602,21 +640,7 @@
               </UniformGrid>
               <TextBlock Style="{StaticResource Note}" Margin="3,7,0,0" Text="应用图标留在底部。调节菜单栏高度可改变文字上下的留白。"/>
               <TextBlock Style="{StaticResource Caption}" Text="菜单栏外观" Margin="2,12,0,7"/>
-              <Grid x:Name="MenuScene" IsHitTestVisible="False" Height="92" Margin="0,0,0,10" ClipToBounds="True">
-                <Grid.Background>
-                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.26">
-                    <GradientStop Color="#526FCE" Offset="0"/>
-                    <GradientStop Color="#A4A0F1" Offset=".45"/>
-                    <GradientStop Color="#FFABAD" Offset=".8"/>
-                    <GradientStop Color="#FFD69B" Offset="1"/>
-                  </LinearGradientBrush>
-                </Grid.Background>
-                <Ellipse Width="32" Height="32" Fill="#FFF1CC" HorizontalAlignment="Right" Margin="0,41,83,0" VerticalAlignment="Top"/>
-                <Path Stretch="Fill" Margin="0,42,0,0" Fill="#7B73C7" Data="M0,10 L65,25 L153,3 L213,27 L254,11 L323,24 L366,15 L432,34 L521,7 L580,24 V60 H0Z"/>
-                <Path Stretch="Fill" Margin="0,54,0,0" Fill="#4F529E" Data="M0,6 L69,16 L110,10 L230,26 L325,16 L415,29 L507,12 L580,5 V55 H0Z"/>
-                <Path Stretch="Fill" Margin="0,65,0,0" Fill="#252F70" Data="M0,0 Q75,27 199,18 T377,22 T580,3 V46 H0Z"/>
-                <Border BorderBrush="#270C274D" BorderThickness="1" CornerRadius="12"/>
-              </Grid>
+              <Grid x:Name="MenuScene" IsHitTestVisible="False" Height="92" Margin="0,0,0,10" ClipToBounds="True"/>
               <Border Style="{StaticResource Group}">
                 <StackPanel>
                   <DockPanel Height="50">
@@ -640,34 +664,14 @@
                 </StackPanel>
               </Border>
               <DockPanel Margin="2,9,0,0">
-                <Button x:Name="EditSignals" Content="显示项目  ›" DockPanel.Dock="Right" Height="27" FontSize="12.5" Foreground="#1264CA" Padding="8,0" Background="Transparent" BorderBrush="Transparent"/>
+                <Button x:Name="EditSignals" Content="显示项目  ›" DockPanel.Dock="Right" Height="27" FontSize="12.5" Foreground="{DynamicResource Blue}" Padding="8,0" Background="Transparent" BorderBrush="Transparent"/>
                 <TextBlock Text="选择显示哪些图标、日期和时间" Style="{StaticResource Note}" VerticalAlignment="Center"/>
               </DockPanel>
             </StackPanel>
 
             <StackPanel x:Name="StylesPage" Visibility="Collapsed">
-              <Grid x:Name="StylesScene" Height="115" ClipToBounds="True" Background="Transparent">
-                <Border CornerRadius="13">
-                  <Border.Background>
-                    <LinearGradientBrush StartPoint="0.45,0" EndPoint="0.57,1">
-                      <GradientStop Color="#1B3478" Offset="0"/>
-                      <GradientStop Color="#655DC4" Offset=".41"/>
-                      <GradientStop Color="#F99A9F" Offset=".82"/>
-                      <GradientStop Color="#FFCB9B" Offset="1"/>
-                    </LinearGradientBrush>
-                  </Border.Background>
-                </Border>
-                <Grid x:Name="Dusk" IsHitTestVisible="False">
-                  <Ellipse Width="36" Height="36" Margin="0,24,62,0" Fill="#FFF3DA" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                  <Path Data="M25 28h1 M56 18h.8 M87 36h.4 M150 12h.8 M185 29h1 M320 12h1 M359 28h.5 M429 12h.3 M527 30h.5"
-                        Stroke="#CCF0FCFF" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                  <Path Stretch="Fill" Margin="0,47,0,0" Fill="#7464B1" Data="M0,30 L50,18 L95,26 L149,11 L202,21 L290,43 L432,19 L458,26 L506,12 L525,20 L560,8 L560,77 H0Z"/>
-                  <Path Stretch="Fill" Margin="0,60,0,0" Fill="#3D448A" Data="M0,14 Q44,1 91,19 T215,30 Q370,35 447,25 T560,0 L560,78 H0Z"/>
-                  <Path Stretch="Fill" Margin="0,69,0,0" Fill="#202E68" Data="M0,0 Q116,50 276,48 T560,9 L560,78 H0Z"/>
-                  <Path Stretch="Fill" Margin="0,88,0,0" Fill="#142556" Data="M0,0 Q110,32 233,14 T560,12 L560,70 H0Z"/>
-                </Grid>
-              </Grid>
-              <UniformGrid Columns="4" Margin="-4,14,-4,14">
+              <Grid x:Name="StylesScene" Height="115" ClipToBounds="True" Background="Transparent"/>
+              <UniformGrid Columns="4" Margin="-4,12,-4,12">
                 <RadioButton x:Name="Skin0" GroupName="Skin" Style="{StaticResource SkinCard}" Margin="4,0" Tag="经典玻璃" AutomationProperties.Name="经典玻璃"/>
                 <RadioButton x:Name="Skin1" GroupName="Skin" Style="{StaticResource SkinCard}" Margin="4,0" Tag="分段胶囊" AutomationProperties.Name="分段胶囊"/>
                 <RadioButton x:Name="Skin2" GroupName="Skin" Style="{StaticResource SkinCard}" Margin="4,0" Tag="极光渐变" AutomationProperties.Name="极光渐变"/>
@@ -675,31 +679,37 @@
               </UniformGrid>
               <Border Style="{StaticResource Group}">
                 <StackPanel>
-                  <Grid Height="47">
-                    <TextBlock Text="点缀色" VerticalAlignment="Center" ToolTip="用于极光渐变、柔光、涟漪和运行短线"/>
+                  <Grid Height="41">
+                    <TextBlock Text="点缀色" VerticalAlignment="Center" ToolTip="用于当前应用、窗口预览、菜单、设置和图标动效"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,-5,0">
-                      <RadioButton x:Name="Hue0" Style="{StaticResource Tint}" GroupName="Hue" Background="#1976FF" ToolTip="海蓝" AutomationProperties.Name="海蓝"/>
-                      <RadioButton x:Name="Hue1" Style="{StaticResource Tint}" GroupName="Hue" Background="#9256ED" ToolTip="紫罗兰" AutomationProperties.Name="紫罗兰"/>
-                      <RadioButton x:Name="Hue2" Style="{StaticResource Tint}" GroupName="Hue" Background="#00A698" ToolTip="青绿" AutomationProperties.Name="青绿"/>
-                      <RadioButton x:Name="Hue3" Style="{StaticResource Tint}" GroupName="Hue" Background="#F05276" ToolTip="珊瑚" AutomationProperties.Name="珊瑚"/>
-                      <RadioButton x:Name="Hue4" Style="{StaticResource Tint}" GroupName="Hue" Background="#E98A18" ToolTip="琥珀" AutomationProperties.Name="琥珀"/>
+                      <RadioButton x:Name="Hue0" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue1" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue2" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue3" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue4" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue5" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue6" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue7" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue8" Style="{StaticResource Tint}" GroupName="Hue"/>
+                      <RadioButton x:Name="Hue9" Style="{StaticResource Tint}" GroupName="Hue"/>
                     </StackPanel>
                   </Grid>
                   <Border Style="{StaticResource Rule}"/>
-                  <CheckBox x:Name="HoverGlow" Content="悬停柔光" MinHeight="47" ToolTip="一束柔光跟随鼠标移动，移开后淡出。"/>
+                  <CheckBox x:Name="HoverGlow" Content="悬停柔光" MinHeight="41" ToolTip="一束柔光跟随鼠标移动，移开后淡出。"/>
                   <Border Style="{StaticResource Rule}"/>
-                  <Grid Height="47">
+                  <Grid Height="41">
                     <TextBlock Text="点击动效" VerticalAlignment="Center"/>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="210" Padding="3" Background="#ECF1F8">
-                      <UniformGrid Columns="3" x:Name="ClickFxGroup">
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="246" Padding="3" Background="#ECF1F8">
+                      <UniformGrid Columns="4" x:Name="ClickFxGroup">
                         <RadioButton x:Name="ClickFx0" GroupName="ClickFx" Style="{StaticResource Choice}" Content="轻弹"/>
                         <RadioButton x:Name="ClickFx1" GroupName="ClickFx" Style="{StaticResource Choice}" Content="涟漪"/>
+                        <RadioButton x:Name="ClickFx3" GroupName="ClickFx" Style="{StaticResource Choice}" Content="星芒"/>
                         <RadioButton x:Name="ClickFx2" GroupName="ClickFx" Style="{StaticResource Choice}" Content="无"/>
                       </UniformGrid>
                     </Border>
                   </Grid>
                   <Border Style="{StaticResource Rule}"/>
-                  <Grid Height="47">
+                  <Grid Height="41">
                     <TextBlock Text="运行标识" VerticalAlignment="Center"/>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="168" Padding="3" Background="#ECF1F8">
                       <UniformGrid Columns="2" x:Name="MarkerGroup">
@@ -709,7 +719,9 @@
                     </Border>
                   </Grid>
                   <Border Style="{StaticResource Rule}"/>
-                  <Grid Height="47">
+                  <CheckBox x:Name="ActiveMarker" Content="突出当前应用" MinHeight="41"/>
+                  <Border Style="{StaticResource Rule}"/>
+                  <Grid Height="41">
                     <TextBlock Text="缩略图标题" VerticalAlignment="Center"/>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="168" Padding="3" Background="#ECF1F8">
                       <UniformGrid Columns="2" x:Name="TitleAtGroup">
@@ -771,7 +783,7 @@
 
             <StackPanel x:Name="ItemsPage" Visibility="Collapsed">
               <DockPanel Margin="2,0,0,7">
-                <Button x:Name="EditMenu" DockPanel.Dock="Right" FontSize="12.5" Padding="8,0" Height="28" Foreground="#1264CA" Content="菜单栏设置  ›" Background="Transparent" BorderBrush="Transparent"/>
+                <Button x:Name="EditMenu" DockPanel.Dock="Right" FontSize="12.5" Padding="8,0" Height="28" Foreground="{DynamicResource Blue}" Content="菜单栏设置  ›" Background="Transparent" BorderBrush="Transparent"/>
                 <TextBlock x:Name="LocationHint" Style="{StaticResource Note}" VerticalAlignment="Center"/>
               </DockPanel>
               <TextBlock Style="{StaticResource Caption}" Text="系统状态" Margin="2,11,0,7"/>
@@ -837,6 +849,11 @@
           </Grid>
         </ScrollViewer>
         <Grid Grid.Row="2" Margin="28,0,28,0">
+          <Grid x:Name="ThemeTools" Visibility="Collapsed">
+            <Button x:Name="UndoTheme" Content="撤销主题" ToolTipService.ShowOnDisabled="True" HorizontalAlignment="Left"/>
+            <Button x:Name="ApplyTheme" Content="应用主题" HorizontalAlignment="Right" Background="{DynamicResource Blue}"
+                    Foreground="White" BorderBrush="{DynamicResource Blue}" MinWidth="103"/>
+          </Grid>
           <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="恢复跟随系统、100% 不透明度和默认高度，保留显示位置"/>
           <Button x:Name="ResetLook" Content="恢复默认外观" HorizontalAlignment="Left" ToolTip="只重置外观页中的设置"/>
           <StackPanel x:Name="StyleTools" Orientation="Horizontal" HorizontalAlignment="Left" Visibility="Collapsed">
@@ -845,7 +862,7 @@
             <Button x:Name="LoadStyle" Content="应用收藏" Margin="7,0,0,0" Padding="6,0" Width="81" ToolTipService.ShowOnDisabled="True"/>
           </StackPanel>
           <Button x:Name="Done" HorizontalAlignment="Right" Content="完成" IsDefault="True" Width="95"
-                  Background="{StaticResource Blue}" Foreground="White" BorderBrush="#1165D4"/>
+                  Background="{DynamicResource Blue}" Foreground="White" BorderBrush="{DynamicResource Blue}"/>
         </Grid>
       </Grid>
     </Grid>
@@ -907,7 +924,7 @@
           <TextBlock x:Name="ColorError" Foreground="#BF3138" FontSize="12" Height="22" Padding="0,3,0,0"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="ColorCancel" Content="取消" Width="76" Margin="0,0,9,0"/>
-            <Button x:Name="ColorApply" Content="应用颜色" Background="{StaticResource Blue}" Foreground="White" BorderBrush="#1165D4"/>
+            <Button x:Name="ColorApply" Content="应用颜色" Background="{DynamicResource Blue}" Foreground="White" BorderBrush="{DynamicResource Blue}"/>
           </StackPanel>
         </StackPanel>
       </Border>

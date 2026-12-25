@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -20,9 +20,9 @@ namespace TideDock {
                 "older preferences keep existing values and start with classic styling");
 
             // Exercise the two in-place normalizations used by Preferences.Read, entirely in memory.
-            var invalid=parse("<Preferences><DockStyle>-1</DockStyle><Accent>5</Accent>"+
+            var invalid=parse("<Preferences><DockStyle>-1</DockStyle><Accent>10</Accent>"+
                 "<ClickEffect>-1</ClickEffect><HoverGlow>true</HoverGlow><FavoriteStyle>"+
-                "<DockStyle>4</DockStyle><Accent>-1</Accent><ClickEffect>3</ClickEffect>"+
+                "<DockStyle>4</DockStyle><Accent>-1</Accent><ClickEffect>4</ClickEffect>"+
                 "<TitlesBelow>true</TitlesBelow></FavoriteStyle></Preferences>");
             invalid.CopyStyle(invalid);
             invalid.FavoriteStyle.CopyStyle(invalid.FavoriteStyle);
@@ -41,7 +41,7 @@ namespace TideDock {
             try{
                 Func<string,FrameworkElement> find=id=>(FrameworkElement)w.FindName(id);
                 Func<string,bool> selected=id=>((ToggleButton)find(id)).IsChecked==true;
-                string[] pages={"Look","Menu","Styles","Input","Items","System"};
+                string[] pages={"Themes","Look","Menu","Styles","Input","Items","System"};
                 Action<string> visit=page=>{
                     int before=saves;
                     var nav=(RadioButton)find("Nav"+page);
@@ -70,7 +70,7 @@ namespace TideDock {
                     if(saves!=before+1||lastSave!=Snapshot(expected)||Snapshot(options)!=lastSave)
                         throw new Exception(id+" must apply the expected preferences exactly once");
                 };
-                Check(saves==0&&Snapshot(options)==Snapshot(expected)&&selected("NavLook")&&
+                Check(saves==0&&Snapshot(options)==Snapshot(expected)&&selected("NavThemes")&&
                     new[]{"Scene","StylesScene"}.All(id=>((Grid)find(id)).Children.OfType<StylePreview>().Count()==1),
                     "opening settings wires both examples without changing preferences");
                 visit("Styles");
@@ -80,8 +80,8 @@ namespace TideDock {
                     selected("ClickFx0")&&selected("Marker0")&&selected("TitleAt0")&&!selected("HoverGlow"),
                     "initial style controls reflect defaults and an empty favorite");
                 foreach(int i in new[]{1,2,3,0,2}){expected.DockStyle=i;edit("Skin"+i);}
-                foreach(int i in new[]{1,2,3,4,0,4}){expected.Accent=i;edit("Hue"+i);}
-                foreach(int i in new[]{1,2,0,1}){expected.ClickEffect=i;edit("ClickFx"+i);}
+                foreach(int i in new[]{1,2,3,4,5,6,7,8,9,0,4}){expected.Accent=i;edit("Hue"+i);}
+                foreach(int i in new[]{1,2,3,0,1}){expected.ClickEffect=i;edit("ClickFx"+i);}
                 expected.HoverGlow=true;edit("HoverGlow");
                 expected.LineIndicators=true;edit("Marker1");
                 expected.TitlesBelow=true;edit("TitleAt1");
@@ -92,10 +92,10 @@ namespace TideDock {
                 expected.Indicators=false;edit("Indicators");
                 visit("Styles");
                 Check(!find("MarkerGroup").IsEnabled&&selected("Marker1")&&find("TitleAtGroup").IsEnabled,
-                    "hidden running indicators disable only the marker choice and preserve its value");
+                    "hidden indicators preserve the marker choice while disabling it");
                 visit("Items");
                 expected.Indicators=true;edit("Indicators");
-                visit("Input");visit("System");visit("Menu");visit("Look");visit("Styles");
+                visit("Input");visit("Themes");visit("System");visit("Menu");visit("Look");visit("Styles");
                 Check(find("MarkerGroup").IsEnabled&&selected("Marker1"),"showing indicators restores marker choice");
 
                 expected.FavoriteStyle=new StyleOptions{DockStyle=2,Accent=4,ClickEffect=1,

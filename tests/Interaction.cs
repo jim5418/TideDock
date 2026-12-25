@@ -63,11 +63,11 @@ namespace TideDock {
                 var status=shelf.StatusRect;
                 Check(!status.IsEmpty&&shelf.StatusAt(new Point(status.X+8,230-status.Y-status.Height/2))>=0,
                     "style "+style+" retains status target after rendering");
-                for(int effect=0;effect<=StyleOptions.Still;effect++){
+                for(int effect=0;effect<=StyleOptions.Sparkle;effect++){
                     pref.ClickEffect=effect;
                     shelf.Bounce(shelf.Selected,now);
                     active=shelf.Step(now+=16,16,true,500,-1,true);
-                    Check(active==(effect!=StyleOptions.Still),"style "+style+" click effect "+effect+" schedules only needed frames");
+                    Check(active==(effect!=StyleOptions.Still&&SystemParameters.ClientAreaAnimation),"style "+style+" click effect "+effect+" schedules only needed frames");
                     for(int frame=0;frame<40;frame++)active=shelf.Step(now+=16,16,true,500,-1,true);
                     Check(!active,"style "+style+" click effect "+effect+" goes idle");
                 }
@@ -315,6 +315,8 @@ namespace TideDock {
             TestWindowOrder();
             TestSectionOrder();
             TestStyles();
+            TestActiveMarker();
+            TestGallery();
             TestMenuStatus();
             TestSurfaceColors();
             TestColorPanel();

@@ -23,25 +23,27 @@ namespace TideDock {
     // Only visual choices on the Styles page belong to a saved combination.
     public class StyleOptions {
         public const int Classic=0, Islands=1, Aurora=2, Floating=3;
-        public const int Spring=0, Ripple=1, Still=2;
+        public const int Spring=0, Ripple=1, Still=2, Sparkle=3;
         public int DockStyle=Classic, Accent=0, ClickEffect=Spring;
-        public bool HoverGlow=false, LineIndicators=false, TitlesBelow=false;
+        public bool HoverGlow=false, LineIndicators=false, TitlesBelow=false, ActiveMarker=true;
         public void CopyStyle(StyleOptions source){
             DockStyle=source.DockStyle>=0&&source.DockStyle<=Floating?source.DockStyle:Classic;
-            Accent=source.Accent>=0&&source.Accent<5?source.Accent:0;
-            ClickEffect=source.ClickEffect>=0&&source.ClickEffect<=Still?source.ClickEffect:Spring;
+            Accent=source.Accent>=0&&source.Accent<TidePalette.Count?source.Accent:0;
+            ClickEffect=source.ClickEffect>=0&&source.ClickEffect<=Sparkle?source.ClickEffect:Spring;
             HoverGlow=source.HoverGlow;
             LineIndicators=source.LineIndicators;
             TitlesBelow=source.TitlesBelow;
+            ActiveMarker=source.ActiveMarker;
         }
         public bool SameStyle(StyleOptions other){
             return other!=null&&DockStyle==other.DockStyle&&Accent==other.Accent&&
                 ClickEffect==other.ClickEffect&&HoverGlow==other.HoverGlow&&
-                LineIndicators==other.LineIndicators&&TitlesBelow==other.TitlesBelow;
+                LineIndicators==other.LineIndicators&&TitlesBelow==other.TitlesBelow&&ActiveMarker==other.ActiveMarker;
         }
     }
     public partial class Preferences : StyleOptions {
         public StyleOptions FavoriteStyle;
+        public ThemeChoice PreviousTheme;
         static readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TideDock");
         static string file { get {return Path.Combine(folder,"preferences.xml");} }
         public double Size=40,Zoom=1.85,Delay=150;

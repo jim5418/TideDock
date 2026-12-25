@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -13,6 +13,7 @@ namespace TideDock
             var loadButton = (Button)window.FindName("LoadStyle");
             var resetButton = (Button)window.FindName("ResetStyle");
             var glow = (CheckBox)window.FindName("HoverGlow");
+            var active = (CheckBox)window.FindName("ActiveMarker");
             var marker = (FrameworkElement)window.FindName("MarkerGroup");
             var defaults = new StyleOptions();
             bool syncing = false;
@@ -23,6 +24,11 @@ namespace TideDock
                     int value = i;
                     var choice = option(group,i);
                     if (group == "Skin") choice.Content = new StyleTile(i);
+                    if (group == "Hue") {
+                        choice.Background = TidePalette.Ink(TidePalette.Accent(i));
+                        choice.ToolTip = TidePalette.Name(i);
+                        System.Windows.Automation.AutomationProperties.SetName(choice,TidePalette.Name(i));
+                    }
                     choice.Checked += delegate {
                         if (syncing) return;
                         set(value);
@@ -31,10 +37,11 @@ namespace TideDock
                 }
             };
             choices("Skin",4,i=>pref.DockStyle=i);
-            choices("Hue",5,i=>pref.Accent=i);
-            choices("ClickFx",3,i=>pref.ClickEffect=i);
+            choices("Hue",TidePalette.Count,i=>pref.Accent=i);
+            choices("ClickFx",4,i=>pref.ClickEffect=i);
             choices("Marker",2,i=>pref.LineIndicators=i==1);
             choices("TitleAt",2,i=>pref.TitlesBelow=i==1);
+            active.Click += delegate { pref.ActiveMarker = active.IsChecked == true; save(); };
             glow.Click += delegate { pref.HoverGlow = glow.IsChecked == true; save(); };
             resetButton.Click += delegate { pref.CopyStyle(defaults); save(); };
             saveButton.Click += delegate {
@@ -56,6 +63,10 @@ namespace TideDock
                     option("Marker",pref.LineIndicators?1:0).IsChecked = true;
                     option("TitleAt",pref.TitlesBelow?1:0).IsChecked = true;
                     glow.IsChecked = pref.HoverGlow;
+                    active.IsChecked = pref.ActiveMarker;
+                    active.IsEnabled = pref.Indicators;
+                    active.ToolTip = pref.Indicators ? "在当前应用下方显示高亮短条" : "请先在「显示项目」开启运行标识";
+                    ToolTipService.SetShowOnDisabled(active,true);
                     marker.IsEnabled = pref.Indicators;
                     ToolTipService.SetShowOnDisabled(marker,true);
                     marker.ToolTip = pref.Indicators ? null : "请先在「显示项目」中开启运行标识";

@@ -274,7 +274,7 @@ namespace TideDock {
                 double start = hover == 0 ? 0 : hover == 1 ? layout.TrayEnd : layout.QuickEnd;
                 double end = hover == 0 ? layout.TrayEnd : hover == 1 ? layout.QuickEnd : layout.Width;
                 if (end - start > 2)
-                    d.DrawRoundedRectangle(Ink(layout.Dark ? "26FFFFFF" : "16102039"), null,
+                    d.DrawRoundedRectangle(SelectionBrushes.For(pref.Accent,layout.Dark).Hover, null,
                         new Rect(start+1,1-rect.Height/2,end-start-2,rect.Height-2),4,4);
             }
             d.DrawDrawing(graphic);

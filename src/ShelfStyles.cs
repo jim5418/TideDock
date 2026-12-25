@@ -6,22 +6,34 @@ namespace TideDock
 {
     internal sealed partial class Shelf
     {
-        // Each color is paired with a second tint for the edges of Aurora.
-        static readonly string[] colors = { "1976FF", "9256ED", "00A698", "F05276", "E98A18" };
-        static readonly string[] pairs = { "00D6E7", "FF88B0", "71E48B", "FFBD64", "FE7476" };
-        int tintIndex = -1;
-        Brush accent, halo, spectrum, shimmer;
+        int tintIndex;
+        Brush accent, halo, spectrum, shimmer, marker, markerLeft, markerRight;
         Pen ring, rim;
-        double lightX, lightLevel, ripple = -1;
+        double lightX, lightLevel, clickPhase = -1;
+        string activeKey;
+        int activeIndex = -1, markerIndex = -1;
+        double markerX, markerOrigin, markerProgress, markerLevel;
+        bool markerMultiple;
+
+        // Positions change as the shelf magnifies or items are reordered.
+        // Resolve the actual foreground app by key in Place, never by hover.
+        internal void SetActive(string key) { activeKey = key; }
 
         void PrepareStyle()
         {
-            int id = P.Accent >= 0 && P.Accent < colors.Length ? P.Accent : 0;
-            if (tintIndex == id) return;
+            int id = P.Accent;
+            if (tintIndex == id && accent != null) return;
             tintIndex = id;
-            accent = B(colors[id]);
-            Color tint = ((SolidColorBrush)accent).Color;
-            Color second = ((SolidColorBrush)B(pairs[id])).Color;
+            Color tint = TidePalette.Accent(id);
+            Color second = TidePalette.Pair(id);
+            accent = new SolidColorBrush(tint);
+            accent.Freeze();
+            marker = new LinearGradientBrush(tint, second, 0);
+            marker.Freeze();
+            // Continue the same gradient across a two-window marker's gap.
+            markerLeft = new LinearGradientBrush(tint,second,new Point(0,0),new Point(2,0));
+            markerRight = new LinearGradientBrush(tint,second,new Point(-1,0),new Point(1,0));
+            markerLeft.Freeze(); markerRight.Freeze();
             var glow = new RadialGradientBrush();
             glow.GradientStops.Add(new GradientStop(tint, 0));
             glow.GradientStops.Add(new GradientStop(Color.FromArgb(145,tint.R,tint.G,tint.B), .48));
@@ -44,19 +56,53 @@ namespace TideDock
             rim = new Pen(shimmer,1); rim.Freeze();
         }
 
-        bool StepEffects(double now, double dt, int index)
+        bool StepMarker(double dt, bool motion, bool visible)
         {
-            bool changed = false;
+            int target = P.ActiveMarker && P.Indicators ? activeIndex : -1;
+            double oldX = markerX, oldLevel = markerLevel;
+            bool wasMultiple = markerMultiple;
+            if (target != markerIndex)
+            {
+                markerOrigin = markerX;
+                markerProgress = markerIndex >= 0 && markerLevel > 0 ? 0 : 1;
+                markerIndex = target;
+            }
+            if (target >= 0)
+            {
+                markerMultiple = catalog.Items[target].Windows.Count > 1;
+                // Only ease app switches. Otherwise track the moving icon exactly.
+                markerProgress = motion && visible ? Math.Min(1,markerProgress + dt/180) : 1;
+                double t = 1 - markerProgress;
+                double x = centers[target];
+                markerX = x + (markerOrigin - x)*t*t*t;
+            }
+            double level = target >= 0 ? 1 : 0;
+            markerLevel = motion && visible && P.ActiveMarker && P.Indicators ?
+                Follow(markerLevel,level,dt,32) : level;
+            return markerX != oldX || markerLevel != oldLevel || markerMultiple != wasMultiple;
+        }
+
+        bool StepEffects(double now, double dt, int index, bool visible)
+        {
+            bool motion = SystemParameters.ClientAreaAnimation;
+            bool changed = StepMarker(dt,motion,visible);
             double goal = P.HoverGlow && index >= 0 && index < Count && !Compact ? 1 : 0;
             if (goal > 0)
             {
-                double next = lightLevel < .01 ? centers[index] : Follow(lightX,centers[index],dt,43);
+                double next = !motion || lightLevel < .01 ? centers[index] : Follow(lightX,centers[index],dt,43);
                 if (next != lightX) { lightX = next; changed = true; }
             }
-            if (goal != lightLevel) { lightLevel = Follow(lightLevel,goal,dt,goal > 0 ? 52 : 65); changed = true; }
-            double time = (now - kickAt) / 380;
-            double phase = P.ClickEffect == StyleOptions.Ripple && kick >= 0 && time >= 0 && time < 1 ? time : -1;
-            if (ripple != phase) { ripple = phase; changed = true; }
+            if (goal != lightLevel) {
+                lightLevel = motion ? Follow(lightLevel,goal,dt,goal > 0 ? 52 : 65) : goal;
+                changed = true;
+            }
+            double time = (now - kickAt) / (P.ClickEffect == StyleOptions.Ripple ? 380 : 420);
+            if (!motion || time >= 1 || P.ClickEffect == StyleOptions.Still) kick = -1;
+            double phase = kick >= 0 && time >= 0 ? time : -1;
+            if (clickPhase != phase) { clickPhase = phase; changed = true; }
+            double lift = phase >= 0 && P.ClickEffect == StyleOptions.Spring ?
+                Math.Sin(phase*Math.PI)*Math.Exp(-2*phase)*19 : 0;
+            if (bounce != lift) { bounce = lift; changed = true; }
             return changed;
         }
 
@@ -113,37 +159,106 @@ namespace TideDock
             }
         }
 
-        void DrawRipple(DrawingContext d, Rect icon)
+        void DrawIndicators(DrawingContext d, double y)
         {
-            if (ripple < 0 || Drag >= 0) return;
-            double u=1-(1-ripple)*(1-ripple);
+            bool active = markerLevel > 0 && P.ActiveMarker;
+            double x = markerX;
+            if (Drag >= 0 && active) {
+                active = activeIndex >= 0 && !(Drag == activeIndex && DropIndex >= 0);
+                if (active) x = centers[activeIndex] + slide[activeIndex];
+            }
+            double w = unit*.65;
+            double span = Math.Min(11,unit*.31);
+            double dot = Math.Min(unit*.17,Compact?1.65:2.12);
+            for (int i=0;i<Count;i++) {
+                int windows = catalog.Items[i].Windows.Count;
+                if (windows == 0 || (Drag == i && DropIndex >= 0)) continue;
+                double cx = centers[i] + slide[i];
+                double level = 1;
+                if (active) {
+                    // Fade small indicators out of the path of the moving pill.
+                    // At rest the focused app has just one mark on this row.
+                    double radius = P.LineIndicators ? span*.5 : windows>1 ? dot*2.55 : dot;
+                    double clearance = Math.Abs(cx-x) - w*.5 - radius - 1;
+                    if (clearance < unit*.15)
+                        level = 1 - markerLevel*(1-Math.Max(0,clearance/(unit*.15)));
+                }
+                if (level <= 0) continue;
+                if (level < 1) d.PushOpacity(level);
+                if (P.LineIndicators)
+                    DrawPill(d,cx,y,span,Compact?1.9:2.2,windows>1,false);
+                else {
+                    var color=B(lastDark?"F6F7FC":"DA1D273C");
+                    if (windows>1) {
+                        d.DrawEllipse(color,null,new Point(cx-dot*1.55,y),dot,dot);
+                        d.DrawEllipse(color,null,new Point(cx+dot*1.55,y),dot,dot);
+                    } else d.DrawEllipse(color,null,new Point(cx,y),dot,dot);
+                }
+                if (level < 1) d.Pop();
+            }
+            if (!active) return;
+            if (markerLevel < 1) d.PushOpacity(markerLevel);
+            DrawPill(d,x,y,w,Compact?3.3:3.6,markerMultiple,true);
+            if (markerLevel < 1) d.Pop();
+        }
+
+        void DrawPill(DrawingContext d, double x, double y, double w, double h, bool multiple, bool active)
+        {
+            if (!multiple) {
+                d.DrawRoundedRectangle(active?marker:accent,markerEdge,new Rect(x-w/2,y-h/2,w,h),h/2,h/2);
+                return;
+            }
+            double gapWidth = Math.Min(w*.35,2+(markerEdge==null?0:markerEdge.Thickness));
+            double half = (w-gapWidth)/2;
+            d.DrawRoundedRectangle(active?markerLeft:accent,markerEdge,new Rect(x-w/2,y-h/2,half,h),h/2,h/2);
+            d.DrawRoundedRectangle(active?markerRight:accent,markerEdge,new Rect(x+gapWidth/2,y-h/2,half,h),h/2,h/2);
+        }
+
+        static readonly Geometry sparkle = CreateSparkle();
+        static Geometry CreateSparkle()
+        {
+            var star = Geometry.Parse("M0,-1 Q.12,-.12 1,0 Q.12,.12 0,1 Q-.12,.12 -1,0 Q-.12,-.12 0,-1 Z");
+            star.Freeze();
+            return star;
+        }
+
+        void DrawStar(DrawingContext d, double x, double y, double size, double delay)
+        {
+            double t = (clickPhase - delay) / .72;
+            if (t <= 0 || t >= 1) return;
+            double alpha = Math.Sin(Math.PI*t);
+            double r = size*alpha;
+            y -= size*t*(2-t);
+            d.PushOpacity(alpha);
+            d.DrawEllipse(halo,null,new Point(x,y),r*1.45,r*1.45);
+            d.PushTransform(new MatrixTransform(r,0,0,r*1.16,x,y));
+            d.DrawGeometry(accent,null,sparkle);
+            d.PushTransform(new ScaleTransform(.62,.62));
+            d.DrawGeometry(Brushes.White,null,sparkle);
+            d.Pop(); d.Pop(); d.Pop();
+        }
+
+        void DrawClick(DrawingContext d, Rect icon)
+        {
+            if (clickPhase < 0 || Drag >= 0) return;
+            if (P.ClickEffect == StyleOptions.Sparkle)
+            {
+                // Draw underneath the icon and away from its top-right badge.
+                double r = Math.Min(6,icon.Width*.15);
+                DrawStar(d,icon.Left+icon.Width*.12,icon.Top-r*.55,r,0);
+                DrawStar(d,icon.Left+icon.Width*.57,icon.Top-r*1.2,r*.7,.15);
+                DrawStar(d,icon.Right+gap*.46,icon.Top+icon.Height*.65,Math.Min(gap*.4,r*.75),.28);
+                return;
+            }
+            if (P.ClickEffect != StyleOptions.Ripple) return;
+            double u=1-(1-clickPhase)*(1-clickPhase);
             double radius=icon.Width*(.42+.42*u);
             Point center=new Point(icon.X+icon.Width/2,icon.Y+icon.Height/2);
-            d.PushOpacity((1-ripple)*.92);
+            d.PushOpacity((1-clickPhase)*.92);
             d.DrawEllipse(halo,ring,center,radius,radius);
             d.DrawEllipse(null,rim,center,radius*.92,radius*.92);
             d.Pop();
         }
 
-        void DrawIndicator(DrawingContext d, double x, double y, bool multiple)
-        {
-            if (P.LineIndicators)
-            {
-                double span=Math.Max(3,Math.Min(14,unit*.42));
-                double h=Compact?2.3:2.8;
-                if (multiple) {
-                    double len=span*.48;
-                    d.DrawRoundedRectangle(accent,markerEdge,new Rect(x-len-1.2,y-h/2,len,h),h/2,h/2);
-                    d.DrawRoundedRectangle(accent,markerEdge,new Rect(x+1.2,y-h/2,len,h),h/2,h/2);
-                } else d.DrawRoundedRectangle(accent,markerEdge,new Rect(x-span/2,y-h/2,span,h),h/2,h/2);
-                return;
-            }
-            var color=B(lastDark?"F6F7FC":"DA1D273C");
-            double dot=Compact?1.65:2.12;
-            if (multiple) {
-                d.DrawEllipse(color,null,new Point(x-dot*1.55,y),dot,dot);
-                d.DrawEllipse(color,null,new Point(x+dot*1.55,y),dot,dot);
-            } else d.DrawEllipse(color,null,new Point(x,y),dot,dot);
-        }
     }
 }

@@ -1,4 +1,4 @@
-# TideDock 1.7.0 User Guide
+# TideDock 1.8.0 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The main 
 
 ## First launch
 
-1. Download [`TideDock-1.7.0-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.7.0/TideDock-1.7.0-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.7.0).
+1. Download [`TideDock-1.8.0-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.8.0/TideDock-1.8.0-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.8.0).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -17,10 +17,27 @@ Double-click `TideDock.exe` again to open settings.
 - To hide the dock on the desktop too, turn off **在桌面上保留一排小图标** under **交互**.
 - To keep the Windows taskbar visible, turn off **暂时隐藏 Windows 任务栏** under **系统** (System).
 
+## 主题画廊 · Theme gallery
+
+Settings opens on the theme gallery. Click a card to preview a theme in Settings. Click **查看当前** (View current look) to compare it with your setup. Your desktop wallpaper stays the same.
+
+| Theme | Dock style | Accent | Click effect |
+| --- | --- | --- | --- |
+| 晴海 · Sunny sea | Classic glass | 海蓝 · Ocean blue | Ripple |
+| 暮樱 · Cherry dusk | Aurora gradient | 樱粉 · Blossom pink | Sparkle |
+| 薄荷湾 · Mint bay | Segmented capsules | 青绿 · Teal | Bounce |
+| 流萤 · Fireflies | Aurora gradient | 鸢尾 · Iris | Sparkle |
+| 橘子洲 · Orange isle | Segmented capsules | 橘红 · Red-orange | Ripple |
+| 极夜 · Polar night | Classic glass | 碧波 · Turquoise | None |
+
+- **应用主题** (Apply theme) applies the combination above, the dock color, hover glow and indicator style. To keep the current menu bar background, clear **同步菜单栏颜色** (Match menu bar color) before applying.
+- Your menu height, opacity for both bars, status location, thumbnail title position, saved favorite and active app highlight setting stay the same.
+- **撤销主题** (Undo theme) restores the look you had before you applied the last theme. One undo is available even after restarting TideDock. If you left the menu bar color out, undo leaves it alone too.
+
 ## Menu Bar and system status location
 
 1. Right-click an app icon on the dock, choose **程序坞设置…** (Dock settings) and open **Menu Bar** in the sidebar.
-2. Under **系统状态位置** (System status location), choose **顶部菜单栏** (Top menu bar) or **底部程序坞** (Bottom dock). App icons stay at the bottom. New installations default to the bottom dock. Upgrading from 1.6 keeps your layout.
+2. Under **系统状态位置** (System status location), choose **顶部菜单栏** (Top menu bar) or **底部程序坞** (Bottom dock). App icons stay at the bottom. New installations default to the bottom dock. Upgrades preserve your layout.
 3. Open **显示项目** (Visible items) to toggle the tray, network, volume, battery, date and time. TideDock remembers your switches across layouts and displays the indicators in one location at a time.
 
 **Left side**　Open settings from the TideDock icon or select **将状态移回底部** (Move status back to the dock). Click the app name to pick one of its windows, newest last. Use **前往** (Go) to open common locations and **窗口** (Window) to switch windows. Some apps also have **文件** (File) and **编辑** (Edit) shortcuts. Use the app itself to access its full set of commands.
@@ -45,7 +62,7 @@ Adjust the menu bar height to change the vertical space around labels and icons.
 | Goal | How to do it |
 | --- | --- |
 | Open or switch apps | Point at an icon or use the mouse wheel over the dock to select one, then click. If an app has a single window already in front, click again to minimize it. |
-| Preview or switch windows | By default, one dot under an icon means one window and two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
+| Preview or switch windows | With dot indicators, one dot means one window and two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
 | Close one window | Click **×** (关闭此窗口) on the right of the thumbnail title row. This requests a normal close. Respond to any save prompt in the app. To dismiss the preview alone, move the pointer away. |
@@ -62,7 +79,7 @@ Adjust the menu bar height to change the vertical space around labels and icons.
 
 ### Reorder icons
 
-Hold an icon and drag it horizontally. A blue marker shows where it will land. Release to place it, or drag up out of the dock and release to cancel. TideDock saves your order locally.
+Hold an icon and drag it horizontally. A marker shows where it will land. Release to place it, or drag up out of the dock and release to cancel. TideDock saves your order locally.
 
 - **Pinned items** can move within the pinned section.
 - **Running apps** can move within the middle section. Dragging a running app leaves it unpinned. Its icon disappears when you close it. Reopened apps follow your saved order, with new apps at the end.
@@ -82,10 +99,11 @@ Hold an icon and drag it horizontally. A blue marker shows where it will land. R
 
 ## Settings and startup
 
-While TideDock is running, double-click `TideDock.exe` again or right-click a dock icon and choose **程序坞设置…** (Dock settings). Changes take effect immediately and save automatically. **完成** (Done) closes the settings window and leaves the dock running.
+While TideDock is running, double-click `TideDock.exe` again or right-click a dock icon and choose **程序坞设置…** (Dock settings). Themes take effect when you choose **应用主题** (Apply theme). Other changes take effect immediately and save automatically. **完成** (Done) closes the settings window and leaves the dock running.
 
 | Page | Controls |
 | --- | --- |
+| 主题画廊 · Theme gallery | Preview, apply or undo a theme. Optionally match the menu bar color. |
 | Dock 外观 · Dock appearance | Background color, opacity, icon size, hover magnification, zoom level and app names. **恢复默认外观** resets only this page. |
 | Menu Bar | System status location, menu bar color, opacity and height. |
 | 风格与动效 · Style and motion | Try backgrounds, colors, and effects. Choose running indicators and title placement, or save a favorite. |
@@ -110,9 +128,10 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 | Setting | Options |
 | --- | --- |
 | 底板 · Background | Choose 经典玻璃 (Classic glass), 分段胶囊 (Segmented capsules), 极光渐变 (Aurora gradient), or 悬浮图标 (Floating icons). With floating icons, status items get a small background if you keep them in the dock. |
-| 点缀色 · Accent color | Pick one of five colors. Toggle **悬停柔光** (Hover glow) independently. |
-| 点击动效 · Click effect | Choose 轻弹 (Bounce), 涟漪 (Ripple), or 无 (None). |
+| 点缀色 · Accent color | Choose from ten colors. Hover highlights in window previews and selected menu items use this accent too. Toggle **悬停柔光** (Hover glow) independently. |
+| 点击动效 · Click effect | Choose 轻弹 (Bounce), 涟漪 (Ripple), 星芒 (Sparkle) or 无 (None). |
 | 运行标识 · Running indicators | Choose 圆点 (Dots) or 短线 (Short lines). These appear only when running indicators are enabled under **显示项目** (Visible items). |
+| 突出当前应用 · Highlight active app | The active app gets a longer gradient line, split in two for multiple windows. Enabled by default. Requires **显示项目 → 运行标识** (Visible items → Running indicators). |
 | 缩略图标题 · Thumbnail titles | Place the title row 上方 (Above) or 下方 (Below) the preview. |
 
 Click **收藏当前** (Save current style) to save just this page’s settings on your PC. There is one favorite slot, so saving again replaces the previous style. After trying another look, click **应用收藏** (Apply favorite) to switch back. **恢复默认风格** (Reset style) at the bottom resets only this page. Your favorite, Dock appearance and Menu Bar settings stay intact.

@@ -8,14 +8,49 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace TideDock {
+    // The picker follows the Dock, which can use the opposite theme to the menu.
+    // Keep one set per theme so pointer movement needs no brush allocations.
+    internal sealed class SelectionBrushes {
+        static readonly SelectionBrushes[] cache=new SelectionBrushes[2];
+        readonly int index;
+        public readonly SolidColorBrush Hover,Pressed,Glyph;
+        public static SelectionBrushes For(int index,bool dark){
+            int slot=dark?1:0;
+            var current=cache[slot];
+            if(current==null||current.index!=index)
+                cache[slot]=current=new SelectionBrushes(index,dark);
+            return current;
+        }
+        SelectionBrushes(int index,bool dark){
+            this.index=index;
+            Color hue=TidePalette.Accent(index);
+            Hover=Brush(hue,dark?58:32);
+            Pressed=Brush(hue,dark?86:50);
+            // Keep small strokes readable even with gold or violet selected.
+            Func<byte,byte> tone=c=>(byte)Math.Round(c*.56+(dark?255*.44:0));
+            Glyph=Brush(Color.FromRgb(tone(hue.R),tone(hue.G),tone(hue.B)),255);
+        }
+        static SolidColorBrush Brush(Color color,int alpha){
+            color.A=(byte)alpha;
+            return TidePalette.Ink(color);
+        }
+    }
+
     internal sealed class MenuSignals : FrameworkElement {
+        static readonly Pen darkSearch=SearchPen("FFFFFF"),lightSearch=SearchPen("101928");
         readonly Preferences pref;
         readonly Action<int> invoke;
         int hover=-1;
         public const int Search=3;
+        static Pen SearchPen(string hex){
+            var pen=new Pen(MenuBarWindow.BrushOf(hex),1.4){EndLineCap=PenLineCap.Round};
+            pen.Freeze();
+            return pen;
+        }
         public MenuSignals(Preferences p,Action<int> onClick){
             pref=p; invoke=onClick;
             HorizontalAlignment=HorizontalAlignment.Right;
@@ -42,9 +77,9 @@ namespace TideDock {
             d.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
             if(ActualHeight<=4)return;
             double y=ActualHeight*.5;
-            if(hover==Search)d.DrawRoundedRectangle(MenuBarWindow.BrushOf(pref.MenuDark?"26FFFFFF":"16102039"),
+            if(hover==Search)d.DrawRoundedRectangle(SelectionBrushes.For(pref.Accent,pref.MenuDark).Hover,
                 null,new Rect(1,1,28,ActualHeight-2),4,4);
-            var line=new Pen(MenuBarWindow.BrushOf(pref.MenuDark?"FFFFFF":"101928"),1.4){EndLineCap=PenLineCap.Round};
+            var line=pref.MenuDark?darkSearch:lightSearch;
             d.DrawEllipse(null,line,new Point(13.65,y-1.35),5,5);
             d.DrawLine(line,new Point(17.25,y+2.25),new Point(21.25,y+6.25));
             StatusArea.DrawMenu(d,Area,pref,hover);
@@ -102,6 +137,14 @@ namespace TideDock {
         }
         MenuItem Heading(string id){
             var item=(MenuItem)bar.FindName(id+"Menu");
+            item.SubmenuOpened+=delegate{
+                if(!SystemParameters.ClientAreaAnimation||pref.ClickEffect==StyleOptions.Still||item.Template==null)return;
+                var popup=item.Template.FindName("PART_Popup",item) as System.Windows.Controls.Primitives.Popup;
+                if(popup!=null&&popup.Child!=null)
+                    popup.Child.BeginAnimation(OpacityProperty,new DoubleAnimation(.84,1,TimeSpan.FromMilliseconds(70)){
+                        FillBehavior=FillBehavior.Stop
+                    });
+            };
             item.SubmenuClosed+=delegate{ReturnWhenClosed();};
             return item;
         }
@@ -160,8 +203,11 @@ namespace TideDock {
             if(reservation==null)Height=pref.MenuHeight;
             bar.Resources["BarHeight"]=pref.MenuHeight;
             bool dark=pref.MenuDark;
+            var selected=SelectionBrushes.For(pref.Accent,dark);
             bar.Resources["Ink"]=BrushOf(dark?"FFFFFF":"101928");
-            bar.Resources["Hover"]=BrushOf(dark?"26FFFFFF":"16102039");
+            bar.Resources["Hover"]=selected.Hover;
+            bar.Resources["ActiveWash"]=selected.Pressed;
+            bar.Resources["GlyphAccent"]=selected.Glyph;
             bar.Resources["Line"]=BrushOf(dark?"21FFFFFF":"1B21354C");
             bar.Resources["Sheet"]=BrushOf(dark?"FA252B39":"FBF8FAFF");
             // Keep text, icons and popups opaque. A single alpha step keeps

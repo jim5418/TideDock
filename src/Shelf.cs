@@ -19,6 +19,8 @@ namespace TideDock {
         public int Drag=-1,DropIndex=-1;
         double[] slide={};
         public void ClearDrag(){
+            // A drop may change indices without changing the foreground app.
+            if(Drag>=0)markerIndex=-1;
             Drag=DropIndex=-1;
             Array.Clear(slide,0,slide.Length);
         }
@@ -74,7 +76,8 @@ namespace TideDock {
             restWidth=n*(unit+gap)-gap+2*inset+dividers*group+statusWidth;
             for(int i=0;i<n;i++)sizes[i]=unit;
             PrepareFaces();cachedLabel=null;
-            Place(screen); hot=-1; kick=-1; bounce=0; ripple=-1; lightLevel=0;
+            Place(screen); hot=-1; kick=-1; bounce=0; clickPhase=-1; lightLevel=0;
+            markerIndex=-1; markerLevel=0;
             InvalidateVisual();
         }
         double MaxSize(){double m=unit;foreach(double s in sizes)m=Math.Max(m,s);return m;}
@@ -127,6 +130,7 @@ namespace TideDock {
             left=LayoutLeft(screen,width,sizes);
             double x=left+inset;
             StatusRect=Rect.Empty;
+            activeIndex=-1;
             for(int i=0;i<=Count;i++){
                 if(i==statusIndex&&statusWidth>0){
                     double h=Compact?40:Math.Min(50,unit+12);
@@ -134,6 +138,7 @@ namespace TideDock {
                     x+=statusWidth;
                 }
                 if(i==Count)break;
+                if(activeKey!=null&&catalog.Items[i].Key==activeKey&&catalog.Items[i].Windows.Count>0)activeIndex=i;
                 if(breaks[i])x+=group;centers[i]=x+sizes[i]/2;x+=sizes[i]+gap;
             }
         }
@@ -142,7 +147,10 @@ namespace TideDock {
             while(i<Count-1&&x>(centers[i]+centers[i+1])*.5)i++;
             return i;
         }
-        public void Bounce(int index,double now){kickAt=now;kick=P.ClickEffect==StyleOptions.Still?-1:index;}
+        public void Bounce(int index,double now){
+            kickAt=now;
+            kick=SystemParameters.ClientAreaAnimation&&P.ClickEffect!=StyleOptions.Still&&index>=0&&index<Count?index:-1;
+        }
         static double Follow(double a,double b,double dt,double tau){
             if(Math.Abs(b-a)<.005)return b;
             return a+(b-a)*(1-Math.Exp(-dt/tau));
@@ -185,11 +193,7 @@ namespace TideDock {
             Place(ActualWidth);
             int h=show&&hover?(selection<0?Closest(pointer):selection):-1;
             if(hot!=h){dirty=true;hot=h;}
-            double t=(now-kickAt)/420;
-            if(StepEffects(now,dt,h))dirty=true;
-            double lift=kick<0||P.ClickEffect!=StyleOptions.Spring||t<0||t>1?0:Math.Sin(t*Math.PI)*Math.Exp(-2*t)*19;
-            if(kick>=0&&t>=0&&t<1)dirty=true;
-            if(bounce!=lift){bounce=lift;dirty=true;}
+            if(StepEffects(now,dt,h,show&&Peek<0))dirty=true;
             if(dirty||Drag>=0)InvalidateVisual();
             return dirty;
         }
@@ -365,13 +369,11 @@ namespace TideDock {
                 if(Drag==i&&DropIndex>=0)continue;
                 var item=catalog.Items[i]; double s=Drag>=0?unit:sizes[i],cx=centers[i]+slide[i],rise=(s-unit)*.135+(kick==i?bounce:0);
                 var rect=new Rect(cx-s*.5,baseline-s-rise,s,s);
-                if(kick==i)DrawRipple(d,rect);
+                if(kick==i)DrawClick(d,rect);
                 DrawIcon(d,item,rect);
                 DrawBadge(d,item,rect);
-                if(P.Indicators&&item.Windows.Count>0){
-                    DrawIndicator(d,cx,bottom-(Compact?4.5:6.6),item.Windows.Count>1);
-                }
             }
+            if(P.Indicators)DrawIndicators(d,bottom-(Compact?4.5:6.6));
             if(Drag>=0&&Drag<Count){
                 if(DropIndex>=0&&DropIndex<Count) {
                     double x=centers[DropIndex];
