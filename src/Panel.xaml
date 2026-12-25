@@ -464,7 +464,7 @@
         <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.24" Color="#071A34"/>
       </Border.Effect>
     </Border>
-    <Grid>
+    <Grid x:Name="SettingsBody">
       <Grid.ColumnDefinitions>
         <ColumnDefinition x:Name="SidebarWidth" Width="199"/>
         <ColumnDefinition Width="*"/>
@@ -491,8 +491,10 @@
             </StackPanel>
           </Grid>
           <StackPanel Grid.Row="1" Margin="13,5,13,0">
-            <RadioButton x:Name="NavLook" GroupName="Pages" IsChecked="True" Content="外观"
+            <RadioButton x:Name="NavLook" GroupName="Pages" IsChecked="True" Content="Dock 外观"
                          Tag="M 10,1 A 9,9 0 1 0 10,19 C 15,19 10,14 14,13 C 20,12 21,3 10,1 Z M 6,6.7 h .5 M 10,4.6 h .5 M 14,6.7 h .5 M 5,11 h .5"/>
+            <RadioButton x:Name="NavMenu" GroupName="Pages" Content="Menu Bar" AutomationProperties.Name="Menu Bar 顶部菜单栏"
+                         Tag="M 2,2 H 18 Q 19,2 19,4 V 16 Q 19,17 17,17 H 3 Q 1,17 1,16 V 4 Q 1,2 2,2 Z M 1,7 H 19 M 4,4.6 H 6 M 15,4.6 H 16"/>
             <RadioButton x:Name="NavStyles" GroupName="Pages" Content="风格与动效"
                          Tag="M 8,2 Q 8.5,9 15,10 Q 8.5,11 8,18 Q 7,11 1,10 Q 7,9 8,2 Z M 16,0 V 6 M 13,3 H 19 M 16,14 V 18 M 14,16 H 18"/>
             <RadioButton x:Name="NavInput" GroupName="Pages" Content="交互"
@@ -519,7 +521,7 @@
           <RowDefinition Height="73"/><RowDefinition Height="*"/><RowDefinition Height="71"/>
         </Grid.RowDefinitions>
         <Grid Background="Transparent" x:Name="Header">
-          <TextBlock x:Name="Heading" Margin="29,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="24" Text="外观"/>
+          <TextBlock x:Name="Heading" Margin="29,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="24" Text="Dock 外观"/>
           <TextBlock x:Name="TryHint" Visibility="Collapsed" Text="在下方滑动或点击图标，试试效果" FontSize="12.5" Foreground="#596F8D"
                      Margin="170,0,65,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           <Button x:Name="Dismiss" HorizontalAlignment="Right" Width="34" Height="34" Padding="0" Margin="0,0,18,0"
@@ -553,7 +555,10 @@
               <TextBlock Style="{StaticResource Caption}" Text="底板与图标"/>
               <Border Style="{StaticResource Group}">
                 <StackPanel>
-                  <CheckBox x:Name="Dark" Content="深色底板"/>
+                  <DockPanel Height="48">
+                    <TextBlock Text="底板颜色" VerticalAlignment="Center"/>
+                    <StackPanel x:Name="DockColors" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                  </DockPanel>
                   <Border Style="{StaticResource Rule}"/>
                   <DockPanel Height="45">
                     <TextBlock Style="{StaticResource SliderLabel}" Text="底板不透明度"/>
@@ -585,6 +590,59 @@
                   <CheckBox x:Name="Labels" Content="显示应用名称"/>
                 </StackPanel>
               </Border>
+            </StackPanel>
+
+            <StackPanel x:Name="MenuPage" Visibility="Collapsed">
+              <TextBlock Style="{StaticResource Caption}" Text="系统状态位置" Margin="2,0,0,7"/>
+              <UniformGrid Columns="2" Margin="-5,0" KeyboardNavigation.TabNavigation="Once">
+                <RadioButton x:Name="StatusBottom" GroupName="StatusLocation" Style="{StaticResource StatusCard}"
+                             Margin="5,0" Content="底部程序坞" AutomationProperties.Name="底部程序坞"/>
+                <RadioButton x:Name="StatusTop" GroupName="StatusLocation" Style="{StaticResource StatusCard}" Tag="Top"
+                             Margin="5,0" Content="顶部菜单栏" AutomationProperties.Name="顶部菜单栏" ToolTip="顶部菜单栏 · Menu Bar"/>
+              </UniformGrid>
+              <TextBlock Style="{StaticResource Note}" Margin="3,7,0,0" Text="应用图标留在底部。调节菜单栏高度可改变文字上下的留白。"/>
+              <TextBlock Style="{StaticResource Caption}" Text="菜单栏外观" Margin="2,12,0,7"/>
+              <Grid x:Name="MenuScene" IsHitTestVisible="False" Height="92" Margin="0,0,0,10" ClipToBounds="True">
+                <Grid.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.26">
+                    <GradientStop Color="#526FCE" Offset="0"/>
+                    <GradientStop Color="#A4A0F1" Offset=".45"/>
+                    <GradientStop Color="#FFABAD" Offset=".8"/>
+                    <GradientStop Color="#FFD69B" Offset="1"/>
+                  </LinearGradientBrush>
+                </Grid.Background>
+                <Ellipse Width="32" Height="32" Fill="#FFF1CC" HorizontalAlignment="Right" Margin="0,41,83,0" VerticalAlignment="Top"/>
+                <Path Stretch="Fill" Margin="0,42,0,0" Fill="#7B73C7" Data="M0,10 L65,25 L153,3 L213,27 L254,11 L323,24 L366,15 L432,34 L521,7 L580,24 V60 H0Z"/>
+                <Path Stretch="Fill" Margin="0,54,0,0" Fill="#4F529E" Data="M0,6 L69,16 L110,10 L230,26 L325,16 L415,29 L507,12 L580,5 V55 H0Z"/>
+                <Path Stretch="Fill" Margin="0,65,0,0" Fill="#252F70" Data="M0,0 Q75,27 199,18 T377,22 T580,3 V46 H0Z"/>
+                <Border BorderBrush="#270C274D" BorderThickness="1" CornerRadius="12"/>
+              </Grid>
+              <Border Style="{StaticResource Group}">
+                <StackPanel>
+                  <DockPanel Height="50">
+                    <TextBlock Text="背景颜色" VerticalAlignment="Center"/>
+                    <StackPanel x:Name="MenuColors" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <Border Style="{StaticResource Rule}"/>
+                  <DockPanel Height="45">
+                    <TextBlock Style="{StaticResource SliderLabel}" Text="不透明度"/>
+                    <Button x:Name="ResetMenuOpacity" Style="{StaticResource ResetValue}" DockPanel.Dock="Right"/>
+                    <TextBlock x:Name="MenuOpacityValue" Style="{StaticResource Number}" DockPanel.Dock="Right"/>
+                    <Slider x:Name="MenuOpacity" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5" AutomationProperties.Name="菜单栏不透明度"/>
+                  </DockPanel>
+                  <Border Style="{StaticResource Rule}"/>
+                  <DockPanel Height="45">
+                    <TextBlock Style="{StaticResource SliderLabel}" Text="菜单栏高度"/>
+                    <Button x:Name="ResetMenuHeight" Style="{StaticResource ResetValue}" DockPanel.Dock="Right"/>
+                    <TextBlock x:Name="MenuHeightValue" Style="{StaticResource Number}" DockPanel.Dock="Right"/>
+                    <Slider x:Name="MenuHeight" Minimum="18" Maximum="34" TickFrequency="1" SmallChange="1" LargeChange="2" AutomationProperties.Name="菜单栏高度" ToolTip="调整文字和图标的上下间距，松开后应用高度"/>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+              <DockPanel Margin="2,9,0,0">
+                <Button x:Name="EditSignals" Content="显示项目  ›" DockPanel.Dock="Right" Height="27" FontSize="12.5" Foreground="#1264CA" Padding="8,0" Background="Transparent" BorderBrush="Transparent"/>
+                <TextBlock Text="选择显示哪些图标、日期和时间" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+              </DockPanel>
             </StackPanel>
 
             <StackPanel x:Name="StylesPage" Visibility="Collapsed">
@@ -712,14 +770,10 @@
             </StackPanel>
 
             <StackPanel x:Name="ItemsPage" Visibility="Collapsed">
-              <TextBlock Style="{StaticResource Caption}" Text="系统状态位置" Margin="2,0,0,7"/>
-              <UniformGrid Columns="2" Margin="-5,0" KeyboardNavigation.TabNavigation="Once">
-                <RadioButton x:Name="StatusBottom" GroupName="StatusLocation" Style="{StaticResource StatusCard}"
-                             Margin="5,0" Content="底部程序坞" AutomationProperties.Name="底部程序坞"/>
-                <RadioButton x:Name="StatusTop" GroupName="StatusLocation" Style="{StaticResource StatusCard}" Tag="Top"
-                             Margin="5,0" Content="顶部菜单栏" AutomationProperties.Name="顶部菜单栏" ToolTip="顶部菜单栏 · Menu Bar"/>
-              </UniformGrid>
-              <TextBlock Style="{StaticResource Note}" Margin="3,7,0,0" Text="系统状态只在所选位置显示，应用图标始终留在底部。"/>
+              <DockPanel Margin="2,0,0,7">
+                <Button x:Name="EditMenu" DockPanel.Dock="Right" FontSize="12.5" Padding="8,0" Height="28" Foreground="#1264CA" Content="菜单栏设置  ›" Background="Transparent" BorderBrush="Transparent"/>
+                <TextBlock x:Name="LocationHint" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+              </DockPanel>
               <TextBlock Style="{StaticResource Caption}" Text="系统状态" Margin="2,11,0,7"/>
               <Border Style="{StaticResource Group}">
                 <UniformGrid Columns="2">
@@ -783,6 +837,7 @@
           </Grid>
         </ScrollViewer>
         <Grid Grid.Row="2" Margin="28,0,28,0">
+          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="恢复跟随系统、100% 不透明度和默认高度，保留显示位置"/>
           <Button x:Name="ResetLook" Content="恢复默认外观" HorizontalAlignment="Left" ToolTip="只重置外观页中的设置"/>
           <StackPanel x:Name="StyleTools" Orientation="Horizontal" HorizontalAlignment="Left" Visibility="Collapsed">
             <Button x:Name="ResetStyle" Content="恢复默认风格" Padding="8,0" Width="103" ToolTip="只重置本页，保留收藏和其他设置"/>
@@ -795,5 +850,67 @@
       </Grid>
     </Grid>
     <Border CornerRadius="19" BorderBrush="#BCCCCFDE" BorderThickness="1" IsHitTestVisible="False"/>
+    <Grid x:Name="ColorOverlay" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+      <Border x:Name="ColorBackdrop" CornerRadius="19" Background="#490F1F36"/>
+      <Border Width="320" VerticalAlignment="Center" CornerRadius="16" Background="White" Padding="20,17,20,18">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="26" ShadowDepth="4" Opacity=".20" Color="#071A34"/>
+        </Border.Effect>
+        <StackPanel>
+          <TextBlock x:Name="ColorTitle" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14"/>
+          <Grid x:Name="ColorField" Height="136" Cursor="Cross" Background="Red">
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <GradientStop Color="White" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Border BorderBrush="#18000000" BorderThickness="1">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="#00000000" Offset="0"/><GradientStop Color="Black" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Canvas IsHitTestVisible="False">
+              <Ellipse x:Name="ColorMarker" Width="14" Height="14" Stroke="White" StrokeThickness="2">
+                <Ellipse.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity=".8"/></Ellipse.Effect>
+              </Ellipse>
+            </Canvas>
+          </Grid>
+          <Grid x:Name="ColorHue" Height="24" Margin="0,11,0,13" Background="Transparent" Cursor="Hand">
+            <Border Height="12" CornerRadius="6">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <GradientStop Color="#FF0000" Offset="0"/><GradientStop Color="#FFFF00" Offset=".166667"/>
+                  <GradientStop Color="#00FF00" Offset=".333333"/><GradientStop Color="#00FFFF" Offset=".5"/>
+                  <GradientStop Color="#0000FF" Offset=".666667"/><GradientStop Color="#FF00FF" Offset=".833333"/>
+                  <GradientStop Color="#FF0000" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Canvas IsHitTestVisible="False">
+              <Ellipse x:Name="HueMarker" Width="18" Height="18" Canvas.Top="3" Stroke="White" StrokeThickness="3">
+                <Ellipse.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity=".48"/></Ellipse.Effect>
+              </Ellipse>
+            </Canvas>
+          </Grid>
+          <DockPanel Height="35">
+            <Border x:Name="ColorSample" Width="35" CornerRadius="8" BorderBrush="#22000000" BorderThickness="1"/>
+            <TextBlock Text="HEX" Margin="13,0,9,0" FontSize="13" Foreground="#526580" VerticalAlignment="Center"/>
+            <Border x:Name="HexOutline" CornerRadius="8" BorderBrush="#D3DDE8" BorderThickness="1">
+              <TextBox x:Name="ColorHex" FontFamily="Consolas" FontSize="16" Background="Transparent" BorderThickness="0" Padding="10,0"
+                       VerticalContentAlignment="Center" AutomationProperties.Name="十六进制颜色" ToolTip="输入 6 位色值，如 #D5E7FF"/>
+            </Border>
+          </DockPanel>
+          <TextBlock x:Name="ColorError" Foreground="#BF3138" FontSize="12" Height="22" Padding="0,3,0,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="ColorCancel" Content="取消" Width="76" Margin="0,0,9,0"/>
+            <Button x:Name="ColorApply" Content="应用颜色" Background="{StaticResource Blue}" Foreground="White" BorderBrush="#1165D4"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
   </Grid>
 </Window>

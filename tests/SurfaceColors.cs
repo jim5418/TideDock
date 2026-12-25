@@ -1,0 +1,108 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Xml.Serialization;
+
+namespace TideDock {
+    internal sealed partial class DockWindow {
+        static void TestSurfaceColors(){
+            var xml=new XmlSerializer(typeof(Preferences));
+            Func<string,Preferences> parse=text=>{
+                using(var stream=new StringReader(text))return (Preferences)xml.Deserialize(stream);
+            };
+            var pref=new Preferences();
+            Check(pref.MenuHeight==20&&pref.MenuOpacity==100&&pref.BarOpacity==42,
+                "slim opaque menu does not change default dock opacity");
+            Check(pref.DockColor==""&&pref.MenuColor==""&&pref.Dark==ShellColors.Dark&&
+                pref.MenuDark==ShellColors.Dark&&pref.DockBackground==ShellColors.Default(false,ShellColors.Dark)&&
+                pref.MenuBackground==ShellColors.Default(true,ShellColors.Dark),
+                "both surfaces derive their default colors from the current Windows theme");
+
+            var old=parse("<Preferences><Dark>true</Dark><BarOpacity>57</BarOpacity><MenuBar>true</MenuBar></Preferences>");
+            Check(old.Dark&&old.DockColor!=""&&old.MenuColor==""&&old.MenuDark==ShellColors.Dark&&
+                old.MenuBar&&old.BarOpacity==57&&old.MenuOpacity==100&&old.MenuHeight==20,
+                "legacy dark plate migrates to the dock alone and preserves status placement");
+            string migrated=Snapshot(old);
+            Check(!migrated.Contains("<Dark>")&&Snapshot(parse(migrated))==migrated&&
+                parse("<Preferences><Dark>false</Dark></Preferences>").DockColor=="",
+                "legacy theme migrates only once and default users follow Windows");
+
+            pref.DockColor="  abcDEF ";
+            pref.MenuColor="#0a1B2c";
+            Check(pref.DockColor=="#ABCDEF"&&pref.DockBackground==Color.FromRgb(171,205,239)&&
+                pref.MenuColor=="#0A1B2C"&&pref.MenuBackground==Color.FromRgb(10,27,44),
+                "six-digit RGB values normalize with or without a hash");
+            Check(!pref.Dark&&pref.MenuDark,"light dock and dark menu choose independent text contrast");
+            pref.DockColor="#0A1B2C";pref.MenuColor="abcdef";
+            Check(pref.Dark&&!pref.MenuDark,"dark dock and light menu reverse the two foreground colors");
+            foreach(string bad in new[]{null,"","#fff","11223Z","#AABBCCDD","##ABCDEF","red"}){
+                pref.DockColor="#121212";pref.MenuColor="#DDEEFF";
+                pref.DockColor=bad;
+                if(pref.DockColor!=""||pref.Dark!=ShellColors.Dark||pref.MenuColor!="#DDEEFF")
+                    throw new Exception("bad dock RGB changed the other surface");
+                pref.MenuColor=bad;
+                if(pref.MenuColor!=""||pref.MenuDark!=ShellColors.Dark)
+                    throw new Exception("bad menu RGB did not return to automatic color");
+            }
+            Check(true,"invalid custom colors independently fall back to Windows");
+
+            pref.MenuHeight=17;pref.MenuOpacity=-1;
+            Check(pref.MenuHeight==20&&pref.MenuOpacity==100,"menu values below the range fall back to defaults");
+            pref.MenuHeight=35;pref.MenuOpacity=101;
+            Check(pref.MenuHeight==20&&pref.MenuOpacity==100,"menu values above the range fall back to defaults");
+            pref.MenuHeight=Double.NaN;pref.MenuOpacity=Double.PositiveInfinity;
+            Check(pref.MenuHeight==20&&pref.MenuOpacity==100,"non-finite menu values cannot reach the renderer");
+            foreach(string dock in new[]{"","#303D4C"})
+            foreach(string menu in new[]{"","#FFDEDD"})
+            foreach(bool enabled in new[]{false,true})
+            foreach(int height in new[]{18,26,34}){
+                int opacity=height==18?0:height==34?100:63;
+                pref.DockColor=dock;pref.MenuColor=menu;pref.BarOpacity=37;
+                pref.MenuBar=enabled;pref.MenuHeight=height;pref.MenuOpacity=opacity;
+                string serialized=Snapshot(pref);
+                var loaded=parse(serialized);
+                if(loaded.DockColor!=dock||loaded.MenuColor!=menu||loaded.MenuBar!=enabled||
+                    loaded.MenuHeight!=height||loaded.MenuOpacity!=opacity||loaded.BarOpacity!=37||
+                    Snapshot(loaded)!=serialized)
+                    throw new Exception("independent surface options did not survive XML round trip");
+            }
+            Check(true,"menu height and opacity endpoints persist with either surface following Windows");
+
+            // Use one real shelf for all frames to exercise its brush cache.
+            // Sample the plate inside the left inset, clear of the icon and rim.
+            pref.MenuBar=true;pref.Size=48;pref.BarOpacity=95;
+            var catalog=new Catalog(pref);
+            catalog.Items.Add(new Entry(new Pin("Start","","#start"),0,false));
+            var shelf=new Shelf(catalog);
+            const int width=360,heightDip=128;
+            shelf.Measure(new Size(width,heightDip));
+            shelf.Arrange(new Rect(0,0,width,heightDip));
+            shelf.Reset(width);
+            shelf.Step(5000,5000,true,0,-1,false);
+            Func<byte[]> sample=()=>{
+                shelf.InvalidateVisual();
+                shelf.UpdateLayout();
+                var image=new RenderTargetBitmap(width,heightDip,96,96,PixelFormats.Pbgra32);
+                image.Render(shelf);
+                var bytes=new byte[4];
+                image.CopyPixels(new Int32Rect((int)shelf.LeftEdge+6,heightDip-43,1,1),bytes,4,0);
+                return bytes;
+            };
+            pref.DockColor="#FFE0BD";
+            var warm=sample();
+            bool warmDark=pref.Dark;
+            pref.DockColor="#AFE8FF";
+            var cool=sample();
+            Check(!warmDark&&!pref.Dark&&warm[3]>225&&cool[3]>225&&warm[2]>warm[0]+42&&
+                cool[0]>cool[2]+52&&warm[1]>190&&cool[1]>190,
+                "changing between two light RGB choices repaints the existing shelf");
+            pref.MenuColor="#051625";pref.MenuOpacity=0;pref.MenuHeight=22;
+            Check(sample().SequenceEqual(cool),"menu color, opacity and height leave rendered dock pixels unchanged");
+            pref.BarOpacity=28;
+            Check(sample()[3]<100&&pref.MenuOpacity==0,"dock opacity changes the plate independently");
+        }
+    }
+}

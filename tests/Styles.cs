@@ -31,7 +31,7 @@ namespace TideDock {
                 "invalid style, hue and effect indices reset independently for both combinations");
 
             var options=SamplePreferences();
-            options.Dark=true; options.BarOpacity=66; options.Labels=false;
+            options.DockColor="#212634"; options.BarOpacity=66; options.Labels=false;
             options.StartupPromptSeen=true; options.BinFirst=true;
             options.RunningOrder.Add("running-b");
             var expected=parse(Snapshot(options));
@@ -41,7 +41,7 @@ namespace TideDock {
             try{
                 Func<string,FrameworkElement> find=id=>(FrameworkElement)w.FindName(id);
                 Func<string,bool> selected=id=>((ToggleButton)find(id)).IsChecked==true;
-                string[] pages={"Look","Styles","Input","Items","System"};
+                string[] pages={"Look","Menu","Styles","Input","Items","System"};
                 Action<string> visit=page=>{
                     int before=saves;
                     var nav=(RadioButton)find("Nav"+page);
@@ -50,6 +50,7 @@ namespace TideDock {
                         (page==id?Visibility.Visible:Visibility.Collapsed))&&
                         ((TextBlock)find("Heading")).Text==nav.Content.ToString()&&
                         find("ResetLook").Visibility==(page=="Look"?Visibility.Visible:Visibility.Collapsed)&&
+                        find("ResetMenu").Visibility==(page=="Menu"?Visibility.Visible:Visibility.Collapsed)&&
                         find("StyleTools").Visibility==(page=="Styles"?Visibility.Visible:Visibility.Collapsed)&&
                         find("TryHint").Visibility==find("StyleTools").Visibility,
                         "settings navigation shows only "+page+" and its actions without saving");
@@ -94,7 +95,7 @@ namespace TideDock {
                     "hidden running indicators disable only the marker choice and preserve its value");
                 visit("Items");
                 expected.Indicators=true;edit("Indicators");
-                visit("Input");visit("System");visit("Look");visit("Styles");
+                visit("Input");visit("System");visit("Menu");visit("Look");visit("Styles");
                 Check(find("MarkerGroup").IsEnabled&&selected("Marker1"),"showing indicators restores marker choice");
 
                 expected.FavoriteStyle=new StyleOptions{DockStyle=2,Accent=4,ClickEffect=1,

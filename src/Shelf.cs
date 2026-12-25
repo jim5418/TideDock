@@ -251,15 +251,32 @@ namespace TideDock {
                 d.DrawImage(cached.Image,rect);
             }else PaintFace(d,item,rect);
         }
-        Brush plate,statusTint;
+        Brush plate,statusTint,peekTint;
+        Pen markerEdge;
+        string lastDockColor;
         double lastOpacity;
         bool lastDark;
         void UpdateBrushes(){
-            if(plate!=null&&lastOpacity==P.BarOpacity&&lastDark==P.Dark)return;
-            lastOpacity=P.BarOpacity;lastDark=P.Dark;
-            plate=B(P.Dark?"252936/212634/1C202C":"F8FAFF/F1F6FB/E8EEF6").Clone();
+            bool dark=P.Dark;
+            if(plate!=null&&lastOpacity==P.BarOpacity&&lastDark==dark&&lastDockColor==P.DockColor)return;
+            lastOpacity=P.BarOpacity;lastDark=dark;lastDockColor=P.DockColor;
+            if(String.IsNullOrEmpty(lastDockColor)){
+                plate=B(dark?"252936/212634/1C202C":"F8FAFF/F1F6FB/E8EEF6").Clone();
+                statusTint=B(dark?"192132":"F4F9FF").Clone();
+                peekTint=B(dark?"E0333848":"EAF5F8FF");
+                markerEdge=null;
+            }else{
+                // Only retain the current custom tint. Dragging in the picker
+                // must not add a brush for every intermediate RGB to palette.
+                Color tint=P.DockBackground;
+                plate=new SolidColorBrush(tint);
+                statusTint=new SolidColorBrush(tint);
+                peekTint=new SolidColorBrush(Color.FromArgb((byte)(dark?224:234),tint.R,tint.G,tint.B));
+                peekTint.Freeze();
+                // Give accent lines a hairline edge when they match the plate.
+                markerEdge=Line(dark?"A8FFFFFF":"98101A31",.75);
+            }
             plate.Opacity=lastOpacity/100;plate.Freeze();
-            statusTint=B(P.Dark?"192132":"F4F9FF").Clone();
             statusTint.Opacity=Math.Max(0,(48-lastOpacity)/100);statusTint.Freeze();
         }
         string previousLabel;
@@ -315,10 +332,11 @@ namespace TideDock {
         }
         protected override void OnRender(DrawingContext d){
             if(reveal<=0||Count!=sizes.Length)return;
+            UpdateBrushes();
             if(Peek>=0&&Peek<Count){
                 var tiny=new Rect(ActualWidth/2-19,ActualHeight-55+60*(1-reveal),38,38);
                 Shade(d,Grow(tiny,6,0),15,true);
-                Round(d,Grow(tiny,6,0),15,P.Dark?"E0333848":"EAF5F8FF","BFFFFFFF",.8);
+                d.DrawRoundedRectangle(peekTint,Line("BFFFFFFF",.8),Grow(tiny,6,0),15,15);
                 DrawIcon(d,catalog.Items[Peek],tiny);DrawBadge(d,catalog.Items[Peek],tiny);
                 return;
             }
@@ -332,7 +350,7 @@ namespace TideDock {
             d.DrawRectangle(B("01000000"),null,new Rect(left,bar.Top,width,h+9));
             DrawSurface(d,bar,radius);
             if(statusWidth>0){
-                if(statusIndex>0&&P.DockStyle!=StyleOptions.Floating)Round(d,new Rect(StatusRect.X-5,bar.Top+11,1,h-22),.5,P.Dark?"43ECF5FF":"32303C53");
+                if(statusIndex>0&&P.DockStyle!=StyleOptions.Floating)Round(d,new Rect(StatusRect.X-5,bar.Top+11,1,h-22),.5,lastDark?"43ECF5FF":"32303C53");
                 if(P.BarOpacity<48){
                     d.DrawRoundedRectangle(statusTint,null,Grow(StatusRect,2,0),11,11);
                 }
@@ -341,7 +359,7 @@ namespace TideDock {
             for(int i=0;i<Count;i++){
                 if(breaks[i]&&P.DockStyle!=StyleOptions.Islands&&P.DockStyle!=StyleOptions.Floating){
                     double x=(centers[i]-sizes[i]*.5)-(group+gap)*.5;
-                    Round(d,new Rect(x-.6,bar.Top+14,.75,Math.Max(1,h-28)),.6,P.Dark?"43ECF5FF":"32303C53");
+                    Round(d,new Rect(x-.6,bar.Top+14,.75,Math.Max(1,h-28)),.6,lastDark?"43ECF5FF":"32303C53");
                     Round(d,new Rect(x+.6,bar.Top+12,.75,Math.Max(1,h-24)),.35,"50FFFFFF");
                 }
                 if(Drag==i&&DropIndex>=0)continue;

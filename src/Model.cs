@@ -40,7 +40,7 @@ namespace TideDock {
                 LineIndicators==other.LineIndicators&&TitlesBelow==other.TitlesBelow;
         }
     }
-    public class Preferences : StyleOptions {
+    public partial class Preferences : StyleOptions {
         public StyleOptions FavoriteStyle;
         static readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TideDock");
         static string file { get {return Path.Combine(folder,"preferences.xml");} }
@@ -52,7 +52,7 @@ namespace TideDock {
         public bool ShowStart=true, ShowDesktop=true, ShowDownloads=true, ShowBin=true;
         public bool ShowTray=true, ShowNetwork=true, ShowVolume=true, ShowBattery=true, ShowTime=true, ShowDate=true;
         public bool StartupPromptSeen=false, MenuBar=false;
-        public bool Manage=true, Dark=false, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true, FreeSpace=true;
+        public bool Manage=true, ShowTasks=true, Hide=true, Quiet=false, DesktopRow=true, FreeSpace=true;
         public List<Pin> Pins=new List<Pin>();
         // Only a manual reorder records app keys. No window titles, paths or history.
         public List<string> RunningOrder=new List<string>();

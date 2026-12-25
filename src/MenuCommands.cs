@@ -57,7 +57,7 @@ namespace TideDock {
             Process.Start(new ProcessStartInfo("explorer.exe","\""+location+"\""){UseShellExecute=true});
         }
         void CommonMenus(){
-            Add(system,"程序坞设置…","\uE713",()=>Settings());
+            Add(system,"菜单栏设置…","\uE713",()=>Settings());
             Add(system,"显示程序坞","\uE8A9",()=>RevealDock(),"Ctrl+Alt+Space");
             Add(system,"将状态移回底部","\uE74B",()=>MoveToDock());
             Rule(system);
@@ -77,7 +77,7 @@ namespace TideDock {
             Add(help,"使用菜单栏","\uE897",()=>MessageBox.Show(
                 "左上角的潮汐图标可打开设置或将状态移回底部。\n\n应用名下可切换同一应用的窗口。「窗口」列出所有应用窗口。支持的应用还会显示常用的文件与编辑命令。\n\n右侧可搜索、打开托盘、快捷设置和日历。全屏时在顶边稍作停留即可唤出菜单栏。启用全屏静默后，边缘唤出会暂停。\n\nCtrl + Alt + 空格    唤出程序坞\nCtrl + Alt + F12    退出并恢复任务栏",
                 "TideDock · 菜单栏",MessageBoxButton.OK,MessageBoxImage.Information));
-            Add(help,"程序坞设置…","\uE713",()=>Settings());
+            Add(help,"菜单栏设置…","\uE713",()=>Settings());
         }
         void Shortcut(MenuItem menu,TaskItem owner,string name,string glyph,string key){
             Add(menu,name,glyph,delegate{
@@ -139,7 +139,7 @@ namespace TideDock {
                 });
                 Rule(windows);
             }else{
-                if(name=="TideDock")Add(app,"程序坞设置…","\uE713",()=>Settings());
+                if(name=="TideDock")Add(app,"菜单栏设置…","\uE713",()=>Settings());
                 Add(app,"打开文件资源管理器","\uE8B7",()=>OpenShell("shell:MyComputerFolder"));
                 Add(app,"个性化设置…","\uE771",()=>Process.Start(new ProcessStartInfo("ms-settings:personalization"){UseShellExecute=true}));
             }

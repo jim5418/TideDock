@@ -16,9 +16,10 @@ namespace TideDock {
         struct Layout {
             public readonly double TrayEnd, NetworkEnd, VolumeEnd, QuickEnd, Width;
             public readonly int Signals, Key;
-            public readonly bool Menu;
+            public readonly bool Menu, Dark;
             public Layout(Preferences p, bool menu = false) {
                 Menu = menu;
+                Dark = menu ? p.MenuDark : p.Dark;
                 double signalWidth = menu ? 30 : 25;
                 TrayEnd = p.ShowTray ? (menu ? MenuTrayWidth : 26) : 0;
                 NetworkEnd = TrayEnd + (p.ShowNetwork ? signalWidth : 0);
@@ -31,7 +32,7 @@ namespace TideDock {
                 Signals = (p.ShowNetwork ? NetworkBit : 0) | (p.ShowVolume ? VolumeBit : 0) |
                     (p.ShowBattery ? BatteryBit : 0);
                 Key = Signals | (p.ShowTray ? 8 : 0) | (p.ShowTime ? 16 : 0) |
-                    (p.ShowDate ? 32 : 0) | (p.Dark ? 64 : 0) | (menu ? 256 : 0);
+                    (p.ShowDate ? 32 : 0) | (Dark ? 64 : 0) | (menu ? 256 : 0);
             }
         }
 
@@ -170,52 +171,56 @@ namespace TideDock {
             }
             if (p.ShowTime) value += now.ToString("HH:mm",CultureInfo.InvariantCulture);
             var text = new FormattedText(value,CultureInfo.GetCultureInfo("zh-CN"),FlowDirection.LeftToRight,
-                MenuText,13,ink,Dpi);
+                MenuText,12.5,ink,Dpi);
             d.DrawText(text,new Point((layout.QuickEnd + layout.Width - text.Width) / 2,-text.Height / 2));
         }
         static DrawingGroup Build(Readings s, DateTime now, Preferences p, Layout layout, bool compact) {
             var drawing = new DrawingGroup();
-            var ink = Ink(p.Dark ? "FFFFFF" : "101928");
-            var muted = Ink(p.Dark ? "F0F4FC" : "1C2B42");
-            var line = Stroke(ink, 1.55);
+            var ink = Ink(layout.Dark ? "FFFFFF" : "101928");
+            var muted = Ink(layout.Dark ? "F0F4FC" : "1C2B42");
+            var line = Stroke(ink, layout.Menu ? 1.4 : 1.55);
             using (var d = drawing.Open()) {
                 if (p.ShowTray)
-                    d.DrawGeometry(null, Stroke(ink, 1.8), Geometry.Parse(layout.Menu
-                        ? "M10,-2 L15,3 20,-2" : "M8,2 L13,-3 18,2"));
+                    d.DrawGeometry(null, Stroke(ink, layout.Menu ? 1.45 : 1.8), Geometry.Parse(layout.Menu
+                        ? "M10.5,-2 L15,2.5 19.5,-2" : "M8,2 L13,-3 18,2"));
 
                 // Local connectivity only. No remote requests or signal-strength estimates.
                 if (p.ShowNetwork) {
                     d.PushTransform(new TranslateTransform((layout.TrayEnd + layout.NetworkEnd) / 2,0));
+                    if (layout.Menu) d.PushTransform(new ScaleTransform(.92,.92));
                     if (s.Network == 0) {
                         d.DrawEllipse(null, Stroke(ink, 1.35), new Point(0,0), 7,7);
                         d.DrawGeometry(null, Stroke(ink, 1.3), Geometry.Parse("M-5,-5 L5,5"));
                     } else {
-                        var wifi = Stroke(s.Network < 0 ? muted : ink, 1.85);
+                        var wifi = Stroke(s.Network < 0 ? muted : ink, layout.Menu ? 1.65 : 1.85);
                         d.DrawGeometry(null,wifi,Geometry.Parse("M-7.5,-2.6 Q0,-9.1 7.5,-2.6 M-5,.3 Q0,-4.1 5,.3 M-2.5,3.1 Q0,.8 2.5,3.1"));
                         d.DrawEllipse(ink,null,new Point(0,5.7),1.25,1.25);
                     }
+                    if (layout.Menu) d.Pop();
                     d.Pop();
                 }
                 if (p.ShowVolume) {
                     d.PushTransform(new TranslateTransform(layout.NetworkEnd + (layout.Menu ? 2.5 : 0),0));
+                    if (layout.Menu) d.PushTransform(new ScaleTransform(.9,.9,12.5,0));
                     d.DrawGeometry(ink, Stroke(ink,1.1), Geometry.Parse("M5,-2.5 L8,-2.5 12,-6.1 12,6.1 8,2.5 5,2.5 Z"));
                     if (s.Volume == 0)
                         d.DrawGeometry(null,line,Geometry.Parse("M15.5,-2.5 L20.5,2.5 M15.5,2.5 L20.5,-2.5"));
                     if (s.Volume >= 1) d.DrawGeometry(null,line,Geometry.Parse("M15.2,-3.2 Q18.2,0 15.2,3.2"));
                     if (s.Volume >= 2) d.DrawGeometry(null,line,Geometry.Parse("M18,-5.6 Q23,0 18,5.6"));
+                    if (layout.Menu) d.Pop();
                     d.Pop();
                 }
                 if (p.ShowBattery) {
                     d.PushTransform(new TranslateTransform(layout.VolumeEnd + (layout.Menu ? 5 : 0),0));
-                    var fill = s.Charging ? Ink(p.Dark ? "52E7AF" : "05714C") :
-                        s.Percent >= 0 && s.Percent <= 15 ? Ink(p.Dark ? "FF958B" : "B22D2B") : ink;
-                    d.DrawRoundedRectangle(null,Stroke(muted,1.25),new Rect(3.5,-5.1,17.8,10.2),2.5,2.5);
+                    var fill = s.Charging ? Ink(layout.Dark ? "52E7AF" : "05714C") :
+                        s.Percent >= 0 && s.Percent <= 15 ? Ink(layout.Dark ? "FF958B" : "B22D2B") : ink;
+                    d.DrawRoundedRectangle(null,Stroke(muted,layout.Menu ? 1 : 1.25),new Rect(3.5,-5.1,17.8,10.2),2.5,2.5);
                     d.DrawRoundedRectangle(muted,null,new Rect(22.6,-2.05,1.55,4.1),.75,.75);
                     if (s.Percent > 0)
                         d.DrawRoundedRectangle(fill,null,new Rect(4.9,-3.7,Math.Max(1,15*s.Percent/100.0),7.4),1.35,1.35);
                     if (s.Charging)
                         d.DrawGeometry(Brushes.White,Stroke(Ink("047250"),.85),Geometry.Parse("M14.4,-6.5 L9.1,.7 12,.7 10.7,6.5 16,-.9 13,-.9 Z"));
-                    Label(d, s.Percent < 0 ? "—" : s.Percent + "%", 41, -.3, 12, ink, true);
+                    Label(d, s.Percent < 0 ? "—" : s.Percent + "%", 41, -.3, 12, ink, !layout.Menu);
                     d.Pop();
                 }
 
@@ -224,7 +229,7 @@ namespace TideDock {
                 } else if (p.ShowTime || p.ShowDate) {
                     if (layout.QuickEnd > 0) {
                         double h = compact ? 10 : 12, x = layout.QuickEnd + .5;
-                        d.DrawLine(Stroke(Ink(p.Dark ? "45FFFFFF" : "40233757"),1),new Point(x,-h),new Point(x,h));
+                        d.DrawLine(Stroke(Ink(layout.Dark ? "45FFFFFF" : "40233757"),1),new Point(x,-h),new Point(x,h));
                     }
                     double center = (layout.Width + layout.QuickEnd) * .5;
                     double offset = p.ShowTime && p.ShowDate ? (compact ? 7.5 : 8.5) : 0;
@@ -269,8 +274,8 @@ namespace TideDock {
                 double start = hover == 0 ? 0 : hover == 1 ? layout.TrayEnd : layout.QuickEnd;
                 double end = hover == 0 ? layout.TrayEnd : hover == 1 ? layout.QuickEnd : layout.Width;
                 if (end - start > 2)
-                    d.DrawRoundedRectangle(Ink(pref.Dark ? "30FFFFFF" : "1A102039"), null,
-                        new Rect(start+1,3-rect.Height/2,end-start-2,rect.Height-6),6,6);
+                    d.DrawRoundedRectangle(Ink(layout.Dark ? "26FFFFFF" : "16102039"), null,
+                        new Rect(start+1,1-rect.Height/2,end-start-2,rect.Height-2),4,4);
             }
             d.DrawDrawing(graphic);
             if (rect.Width != layout.Width) d.Pop();

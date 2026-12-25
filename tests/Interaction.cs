@@ -191,7 +191,7 @@ namespace TideDock {
             options.BarOpacity=62; options.Size=53; options.Zoom=2.1;
             options.Delay=470; options.PreviewDelay=750;
             options.Magnify=options.Hide=options.Previews=false;
-            options.Dark=true; options.Labels=false; options.StartupPromptSeen=true;
+            options.DockColor="#212634"; options.Labels=false; options.StartupPromptSeen=true;
             int saves=0;
             var w=Panel.Create(options,delegate{saves++;},delegate{},true);
             try{
@@ -222,7 +222,7 @@ namespace TideDock {
                 ((RadioButton)w.FindName("NavLook")).IsChecked=true;
                 ((Button)w.FindName("ResetLook")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(options.Delay==470&&options.PreviewDelay==750&&!options.Previews&&!options.Hide&&
-                    !options.Dark&&options.Magnify&&options.Labels&&
+                    options.DockColor==""&&options.Magnify&&options.Labels&&
                     new[]{"IconSize","BarOpacity","Zoom"}.All(k=>!((Button)w.FindName("Reset"+k)).IsEnabled),
                     "reset appearance synchronizes individual buttons without touching interaction preferences");
                 var space=(CheckBox)w.FindName("FreeSpace");
@@ -316,6 +316,8 @@ namespace TideDock {
             TestSectionOrder();
             TestStyles();
             TestMenuStatus();
+            TestSurfaceColors();
+            TestColorPanel();
             TestMenuBar();
             TestEffectsAtRest();
             hwnd=new WindowInteropHelper(this).EnsureHandle();

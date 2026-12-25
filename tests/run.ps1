@@ -5,7 +5,7 @@ try {
     $csc = Join-Path $fx 'csc.exe'
     $output = Join-Path $env:TEMP ("TideTest-" + [guid]::NewGuid().ToString("N") + ".exe")
     $files = (Get-ChildItem -LiteralPath .\src -Filter '*.cs').FullName
-    & $csc /nologo /codepage:65001 /platform:x64 /langversion:5 /r:System.Xaml.dll "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\UIAutomationTypes.dll" "/r:$fx\WPF\UIAutomationClient.dll" /win32manifest:src\TideDock.manifest /resource:src\MenuBar.xaml,MenuBar.xaml /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml /main:TideDock.DockWindow "/out:$output" @files .\tests\Interaction.cs .\tests\WindowOrder.cs .\tests\WindowPeek.cs .\tests\SectionOrder.cs .\tests\Styles.cs .\tests\MenuStatus.cs .\tests\MenuBar.cs
+    & $csc /nologo /codepage:65001 /platform:x64 /langversion:5 /r:System.Xaml.dll "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" "/r:$fx\WPF\UIAutomationTypes.dll" "/r:$fx\WPF\UIAutomationClient.dll" /win32manifest:src\TideDock.manifest /resource:src\MenuBar.xaml,MenuBar.xaml /resource:src\Panel.xaml,Panel.xaml /resource:src\StartupPrompt.xaml,StartupPrompt.xaml /main:TideDock.DockWindow "/out:$output" @files .\tests\Interaction.cs .\tests\WindowOrder.cs .\tests\WindowPeek.cs .\tests\SectionOrder.cs .\tests\Styles.cs .\tests\MenuStatus.cs .\tests\SurfaceColors.cs .\tests\ColorPanel.cs .\tests\MenuBar.cs
     if ($LASTEXITCODE) { throw "Compile failed" }
     & $output
     if ($LASTEXITCODE) { throw "Interaction tests failed" }

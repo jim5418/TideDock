@@ -23,7 +23,7 @@ namespace TideDock {
                         +(p.ShowBattery?(top?68:58):0);
                     double clock=p.ShowDate?(p.ShowTime?(top?150:70):(top?102:76)):(p.ShowTime?54:0);
                     double width=tray+quick+clock;
-                    var area=new Rect(127,11,width,top?30:48);
+                    var area=new Rect(127,11,width,top?p.MenuHeight:48);
                     Func<Point,int> hit=pt=>top?StatusArea.MenuHit(area,pt,p):StatusArea.Hit(area,pt,p);
                     bool valid=StatusArea.WidthFor(p)==(top?0:width)&&(!top||StatusArea.MenuWidth(p)==width)
                         &&hit(new Point(area.Left-1,26))==-1&&hit(new Point(area.Right+1,26))==-1
@@ -45,16 +45,17 @@ namespace TideDock {
             // Render the real status icons without showing any HWND. Verify the
             // ink adapts to the background, and hover covers the selected group.
             var display=new Preferences {MenuBar=true};
-            int w=(int)StatusArea.MenuWidth(display);
+            int w=(int)StatusArea.MenuWidth(display),h=(int)display.MenuHeight;
             foreach(bool dark in new[]{false,true}){
-                display.Dark=dark;
+                display.MenuColor=dark?"#212634":"#FFFFFF";
+                display.DockColor=dark?"#FFFFFF":"#212634";
                 for(int hover=-1;hover<=2;hover++){
                     var v=new DrawingVisual();
                     using(var dc=v.RenderOpen())
-                        StatusArea.DrawMenu(dc,new Rect(0,0,w,30),display,hover);
-                    var bmp=new RenderTargetBitmap(w,30,96,96,PixelFormats.Pbgra32);
+                        StatusArea.DrawMenu(dc,new Rect(0,0,w,h),display,hover);
+                    var bmp=new RenderTargetBitmap(w,h,96,96,PixelFormats.Pbgra32);
                     bmp.Render(v);
-                    var pixels=new byte[w*30*4];
+                    var pixels=new byte[w*h*4];
                     bmp.CopyPixels(pixels,w*4,0);
                     int red=0,alpha=0;
                     for(int n=0;n<pixels.Length;n+=4){red+=pixels[n+2];alpha+=pixels[n+3];}
@@ -63,7 +64,7 @@ namespace TideDock {
                     // This row is above glyphs but within the rounded highlight.
                     int[] centers={15,94,233};
                     for(int group=0;group<centers.Length;group++){
-                        bool filled=pixels[(4*w+centers[group])*4+3]!=0;
+                        bool filled=pixels[(3*w+centers[group])*4+3]!=0;
                         if(filled!=(group==hover))throw new Exception("Status hover painted the wrong menu group");
                     }
                 }
@@ -94,7 +95,7 @@ namespace TideDock {
                 saved=Snapshot(options);
             },delegate{},true);
             try{
-                ((RadioButton)window.FindName("NavItems")).IsChecked=true;
+                ((RadioButton)window.FindName("NavMenu")).IsChecked=true;
                 var top=(RadioButton)window.FindName("StatusTop");
                 var bottom=(RadioButton)window.FindName("StatusBottom");
                 Check(top.IsEnabled&&bottom.IsEnabled&&top.IsChecked==false&&bottom.IsChecked==true&&calls==0,
@@ -105,7 +106,7 @@ namespace TideDock {
                 Check(calls==1&&saved==Snapshot(expected)&&Snapshot(parse(saved))==saved&&
                     top.IsChecked==true&&bottom.IsChecked==false,"choosing the menu saves once and survives XML round trip");
                 ((RadioButton)window.FindName("NavLook")).IsChecked=true;
-                ((RadioButton)window.FindName("NavItems")).IsChecked=true;
+                ((RadioButton)window.FindName("NavMenu")).IsChecked=true;
                 Check(calls==1&&top.IsChecked==true&&bottom.IsChecked==false,"visiting other settings retains the menu selection");
                 expected.MenuBar=false;
                 bottom.IsChecked=true;

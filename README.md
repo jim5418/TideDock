@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.6.0/TideDock-1.6.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.6.0">v1.6.0 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.7.0/TideDock-1.7.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.7.0">v1.7.0 · Release notes</a>
 </p>
 
 <p align="center">
@@ -22,29 +22,37 @@
 
 ![TideDock hovering over sample apps and sliding out of view](docs/TideDock.gif)
 
-## 顶部菜单栏 · Menu bar
+## Menu Bar · 顶部菜单栏
 
-在 **程序坞设置 → 显示项目 → 系统状态位置** 选择 **顶部菜单栏**，把托盘、网络、音量、电量、日期和时间移到屏幕顶端。应用图标仍留在底部。系统状态只显示在你选择的一处，默认和从旧版升级时都保留 **底部程序坞**。
+在 **程序坞设置 → Menu Bar → 系统状态位置** 选择 **顶部菜单栏**，把系统状态移到主屏顶端。应用图标留在底部。在「显示项目」里分别开关托盘、网络、音量、电量、日期和时间。首次使用默认选「底部程序坞」，从 1.6 升级会保留原布局。
 
-In **程序坞设置 → 显示项目 → 系统状态位置** (Settings → Visible items → System status location), choose **顶部菜单栏** (Top menu bar). The tray, network, volume, battery, date and time appear in one place. App icons stay at the bottom. New installations and upgrades from earlier versions keep **底部程序坞** (Bottom dock) by default.
+Under **程序坞设置 → Menu Bar → 系统状态位置** (Settings → Menu Bar → System status location), choose **顶部菜单栏** (Top menu bar) to move system status to the top of the primary screen. App icons stay at the bottom. Use **显示项目** (Visible items) to toggle the tray, network, volume, battery, date and time. New installations default to the bottom dock. Upgrading from 1.6 keeps your layout.
 
 ![顶部菜单栏 · TideDock menu bar with the active app, window menus, search and system status](docs/MenuBar.png)
 
 - **左侧**　打开 TideDock 图标菜单可进入设置或将状态移回底部。当前应用名称旁有「前往」和「窗口」菜单。部分常用应用还提供「文件」「编辑」快捷操作，内容限于 TideDock 支持的命令。
 - **右侧**　放大镜打开 Windows 搜索。单击网络、音量或电量打开 Windows 快捷设置，单击日期或时间打开通知与日历。
-- **窗口与全屏**　普通窗口最大化时会为菜单栏留出主屏顶部的 30 个逻辑像素。全屏时菜单栏隐藏，将鼠标移到顶边即可唤出，除非你在「交互」中停用了全屏边缘唤出。底部程序坞沿用原有显示规则。
+- **窗口与全屏**　普通窗口最大化时会避开菜单栏。全屏时菜单栏隐藏，将鼠标移到顶边即可唤出，除非你在「交互」中停用了全屏边缘唤出。底部程序坞沿用原有显示规则。
 
 - **Left**　Open settings from the TideDock icon. The active app name appears beside **前往** (Go) and **窗口** (Window). For some apps, **文件** (File) and **编辑** (Edit) offer selected shortcuts. TideDock does not mirror every native app menu.
 - **Right**　The magnifying glass opens Windows Search. Click network, volume or battery for Windows Quick Settings, or the date or time for notifications and the calendar.
-- **Windows and full screen**　Regular maximized windows leave 30 logical pixels at the top of the primary display. In full screen, the bar hides. Move to the top edge to reveal it unless you disabled full-screen edge activation in **交互** (Interaction). Dock visibility rules stay the same.
+- **Windows and full screen**　Regular maximized windows fit below the menu bar. In full screen, the bar hides. Move to the top edge to reveal it unless you disabled full-screen edge activation in **交互** (Interaction). Dock visibility rules stay the same.
 
-[查看布局切换位置 · See the layout switch](docs/MenuSettings.png)
+### 颜色与不透明度 · Colors and opacity
+
+**Dock 外观** 和 **Menu Bar** 可分开调色。两者默认「跟随系统」，也可选预设色、打开取色器或输入 HEX 色值。菜单栏默认高 **20 个逻辑像素**，可调至 18–34。不透明度默认 **100%**，可调至 0–100%。程序坞底板默认 **42%**，可调至 10–95%。
+
+Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each follows the Windows light or dark theme by default. Pick a swatch, use the color picker or enter a hex code. The menu bar defaults to **20 logical pixels** (18–34) and **100% opacity** (0–100%). Dock opacity defaults to **42%** (10–95%).
+
+<p align="center">
+  <img src="docs/MenuSettings.png" width="680" alt="Menu Bar 设置 · Status location, color, opacity and height">
+</p>
 
 ## 快速开始
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.6.0)下载 **`TideDock-1.6.0-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.7.0)下载 **`TideDock-1.7.0-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启 / Allow」即可开启。选择「暂不开启 / Skip」、关闭弹窗或按 Esc 都不会开启。
 
@@ -74,7 +82,7 @@ In **程序坞设置 → 显示项目 → 系统状态位置** (Settings → Vis
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.6.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.6.0).
+1. Download **`TideDock-1.7.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.7.0).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
 
@@ -103,7 +111,7 @@ Double-click the executable again and open **系统** (System) to change startup
 ## 设置预览 · Settings
 
 <p align="center">
-  <img src="docs/Settings.png" width="680" alt="TideDock 外观设置 · Appearance settings with a live preview, opacity, icon size and magnification controls">
+  <img src="docs/Settings.png" width="680" alt="Dock 外观 · Dock appearance, color, opacity, icon size and magnification">
 </p>
 
 ### 风格与动效 · Style and motion
@@ -116,7 +124,7 @@ Double-click the executable again and open **系统** (System) to change startup
 - 点缀色有五种，可单独开关「悬停柔光」。「点击动效」可选轻弹、涟漪或无。
 - 在「显示项目」开启「运行标识」后，可选圆点或短线。「缩略图标题」可放在上方或下方。
 
-「收藏当前」将此页的组合保存到本机唯一的收藏位，再次收藏会覆盖旧组合。用「应用收藏」重新套用。底部的「恢复默认风格」只重置此页，保留收藏、「外观」设置和其他偏好。
+「收藏当前」将此页的组合保存到本机唯一的收藏位，再次收藏会覆盖旧组合。用「应用收藏」重新套用。底部的「恢复默认风格」只重置此页，保留收藏、「Dock 外观」和「Menu Bar」设置。
 
 <p align="center">
   <img src="docs/Styles.png" width="680" alt="TideDock 风格与动效 · Interactive dock preview, backgrounds, accent colors and click effects">
@@ -128,7 +136,7 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 - Pick one of five accent colors, toggle the hover glow, and choose Bounce, Ripple, or None for clicks.
 - Enable running indicators under **显示项目** (Visible items) to use dots or short lines. Place thumbnail titles above or below the preview.
 
-**收藏当前** saves the settings on this page as one local favorite, replacing any previous favorite. **应用收藏** reapplies it. **恢复默认风格** at the bottom resets only this page, keeping your favorite, Appearance settings, and other preferences intact.
+**收藏当前** saves the settings on this page as one local favorite, replacing any previous favorite. **应用收藏** reapplies it. **恢复默认风格** at the bottom resets only this page, keeping your favorite, Dock appearance and Menu Bar settings intact.
 
 <details>
 <summary>交互设置与单项恢复 · Interaction settings and per-slider defaults</summary>

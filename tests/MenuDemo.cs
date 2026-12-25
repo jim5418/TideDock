@@ -57,7 +57,8 @@ namespace TideDock {
             shelf.Measure(new Size(W,H));shelf.Arrange(new Rect(0,0,W,H));shelf.Reset(W);
             shelf.Step(0,5000,true,0,-1,false);shelf.UpdateLayout();
             m.SetContext(sample,sample.Name,list);
-            m.bar.Measure(new Size(W,30));m.bar.Arrange(new Rect(0,0,W,30));m.bar.UpdateLayout();
+            double height=p.MenuHeight;
+            m.bar.Measure(new Size(W,height));m.bar.Arrange(new Rect(0,0,W,height));m.bar.UpdateLayout();
             var heading=(MenuItem)m.bar.FindName("PlacesMenu");
             var pos=heading.TranslatePoint(new Point(),m.bar);
             var popup=(Popup)heading.Template.FindName("PART_Popup",heading);
@@ -71,10 +72,10 @@ namespace TideDock {
             bmp.Render(visual);bmp.Render(m.bar);bmp.Render(shelf);
             var above=new DrawingVisual();
             using(var dc=above.RenderOpen()){
-                dc.DrawRoundedRectangle(MenuBarWindow.BrushOf("21152348"),null,new Rect(pos.X+1,3,heading.ActualWidth-2,24),6,6);
-                var panel=new RenderTargetBitmap((int)(sheet.DesiredSize.Width*2),(int)(sheet.DesiredSize.Height*2),192,192,PixelFormats.Pbgra32);
+                dc.DrawRoundedRectangle((Brush)m.bar.Resources["Hover"],null,new Rect(pos.X+1,1,heading.ActualWidth-2,height-2),4,4);
+                var panel=new RenderTargetBitmap((int)Math.Ceiling(sheet.DesiredSize.Width*2),(int)Math.Ceiling(sheet.DesiredSize.Height*2),192,192,PixelFormats.Pbgra32);
                 panel.Render(sheet);
-                dc.DrawImage(panel,new Rect(new Point(pos.X-7,24),sheet.DesiredSize));
+                dc.DrawImage(panel,new Rect(new Point(pos.X+popup.HorizontalOffset,height+popup.VerticalOffset),sheet.DesiredSize));
             }
             bmp.Render(above);
             var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -13,6 +14,11 @@ namespace TideDock
     {
         public static Window Create(Preferences pref, Action apply, Action quit, bool hotkey)
         {
+            return CreateWithMenu(pref, apply, quit, hotkey, apply);
+        }
+
+        internal static Window CreateWithMenu(Preferences pref, Action apply, Action quit, bool hotkey, Action updateMenu)
+        {
             var assembly = Assembly.GetExecutingAssembly();
             Window w;
             using (var source = assembly.GetManifestResourceStream("Panel.xaml"))
@@ -22,7 +28,7 @@ namespace TideDock
             w.Width = Math.Min(w.Width, area.Width);
             w.Height = Math.Min(w.Height, area.Height);
             if (w.Width < 765) ((ColumnDefinition)w.FindName("SidebarWidth")).Width = new GridLength(180);
-            if (w.Height < 540) ((StackPanel)w.FindName("KeyHint")).Visibility = Visibility.Collapsed;
+            if (w.Height < 600) ((StackPanel)w.FindName("KeyHint")).Visibility = Visibility.Collapsed;
             if (w.Width < 680)
             {
                 // Use all available space on a small or portrait display.
@@ -37,16 +43,21 @@ namespace TideDock
             ((Button)w.FindName("Dismiss")).Click += delegate { w.Close(); };
             ((Button)w.FindName("Done")).Click += delegate { w.Close(); };
             ((Button)w.FindName("Exit")).Click += delegate { quit(); };
+            var picker = new SurfacePicker(w);
             w.PreviewKeyDown += delegate(object sender, KeyEventArgs e) {
-                if (e.Key == Key.Escape) { e.Handled = true; w.Close(); }
+                if (picker.HandleKey(e.Key)) e.Handled = true;
+                else if (e.Key == Key.Escape) { e.Handled = true; w.Close(); }
             };
+            ((Button)w.FindName("EditSignals")).Click += delegate { ((RadioButton)w.FindName("NavItems")).IsChecked = true; };
+            ((Button)w.FindName("EditMenu")).Click += delegate { ((RadioButton)w.FindName("NavMenu")).IsChecked = true; };
             if (!hotkey)
             {
                 ((TextBlock)w.FindName("Keys")).Text = "移到屏幕底边中央";
                 ((TextBlock)w.FindName("Shortcut")).Text = "Ctrl + Alt + 空格 暂不可用";
             }
-            string[] pages = { "Look", "Styles", "Input", "Items", "System" };
+            string[] pages = { "Look", "Menu", "Styles", "Input", "Items", "System" };
             var reset = (Button)w.FindName("ResetLook");
+            var resetMenu = (Button)w.FindName("ResetMenu");
             var scroll = (ScrollViewer)w.FindName("Scroll");
             foreach (string page in pages)
             {
@@ -56,6 +67,7 @@ namespace TideDock
                         ((StackPanel)w.FindName(p + "Page")).Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
                     ((TextBlock)w.FindName("Heading")).Text = nav.Content.ToString();
                     reset.Visibility = page == "Look" ? Visibility.Visible : Visibility.Collapsed;
+                    resetMenu.Visibility = page == "Menu" ? Visibility.Visible : Visibility.Collapsed;
                     var styleVisibility = page == "Styles" ? Visibility.Visible : Visibility.Collapsed;
                     ((StackPanel)w.FindName("StyleTools")).Visibility = styleVisibility;
                     ((TextBlock)w.FindName("TryHint")).Visibility = styleVisibility;
@@ -75,6 +87,31 @@ namespace TideDock
             dusk.SizeChanged += delegate { dusk.Clip = new RectangleGeometry(new Rect(dusk.RenderSize), 13, 13); };
             var styleDemo = new StylePreview(pref, w.Icon);
             styleScene.Children.Add(styleDemo);
+            // Reuse the live menu visuals without creating a desktop reservation.
+            var menuScene = (Grid)w.FindName("MenuScene");
+            var menuDemo = new MenuBarWindow(pref);
+            menuDemo.Content = null;
+            var bar = menuDemo.bar;
+            KeyboardNavigation.SetTabNavigation(bar, KeyboardNavigationMode.None);
+            bar.VerticalAlignment = VerticalAlignment.Top;
+            menuScene.Children.Add(bar);
+            Action refreshMenu = delegate {
+                if (menuScene.ActualWidth > 0) menuDemo.Width = menuScene.ActualWidth;
+                menuDemo.ApplyPreferences();
+                bar.Height = pref.MenuHeight;
+            };
+            menuScene.SizeChanged += delegate {
+                menuScene.Clip = new RectangleGeometry(new Rect(menuScene.RenderSize), 12, 12);
+                refreshMenu();
+            };
+            w.Closed += delegate { menuDemo.Detach(); };
+            Action refreshAppearance = delegate {
+                picker.Refresh();
+                refreshMenu();
+                demo.Refresh();
+                styleDemo.Refresh();
+            };
+            w.Tag = refreshAppearance;
             Action syncStyles = null;
             Action dependencies = delegate {
                 // Keep each reset button independent of the feature it adjusts.
@@ -87,8 +124,7 @@ namespace TideDock
                 ((CheckBox)w.FindName("Manage")).IsChecked = pref.Manage;
                 SyncStatusLocation(w, pref);
                 if (syncStyles != null) syncStyles();
-                demo.Refresh();
-                styleDemo.Refresh();
+                refreshAppearance();
             };
             bool sync = false;
             Action save = delegate {
@@ -111,7 +147,33 @@ namespace TideDock
             SliderFor(w, "Zoom", pref.Zoom, defaults.Zoom, "0.00' ×'", v => { pref.Zoom = v; save(); });
             SliderFor(w, "Delay", pref.Delay, defaults.Delay, "0' ms'", v => { pref.Delay = v; save(); });
             SliderFor(w, "PreviewDelay", pref.PreviewDelay, defaults.PreviewDelay, "0' ms'", v => { pref.PreviewDelay = v; save(); });
-            toggle("Dark", pref.Dark, v => pref.Dark = v);
+            Action saveMenu = delegate {
+                if (sync) return;
+                updateMenu();
+                refreshMenu();
+                picker.Refresh();
+            };
+            picker.Bind("Dock", () => pref.DockColor, () => pref.DockBackground, hex => { pref.DockColor = hex; save(); });
+            picker.Bind("Menu", () => pref.MenuColor, () => pref.MenuBackground, hex => { pref.MenuColor = hex; saveMenu(); });
+            SliderFor(w, "MenuOpacity", pref.MenuOpacity, defaults.MenuOpacity, "0'%'", v => { pref.MenuOpacity = v; saveMenu(); });
+            // Resizing an appbar reflows every maximized window. During a drag,
+            // update the scene only, then reserve the final height on release.
+            var height = (Slider)w.FindName("MenuHeight");
+            bool dragging = false;
+            double initialHeight = pref.MenuHeight;
+            height.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler(delegate {
+                dragging = true;
+                initialHeight = pref.MenuHeight;
+            }), true);
+            height.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(delegate {
+                dragging = false;
+                if (initialHeight != pref.MenuHeight) saveMenu();
+            }), true);
+            SliderFor(w, "MenuHeight", pref.MenuHeight, defaults.MenuHeight, "0' px'", v => {
+                pref.MenuHeight = v;
+                if (dragging) refreshMenu();
+                else saveMenu();
+            });
             toggle("Magnify", pref.Magnify, v => pref.Magnify = v);
             toggle("Labels", pref.Labels, v => pref.Labels = v);
             toggle("Hide", pref.Hide, v => pref.Hide = v);
@@ -154,7 +216,7 @@ namespace TideDock
                 sync = true;
                 try
                 {
-                    ((CheckBox)w.FindName("Dark")).IsChecked = pref.Dark = defaults.Dark;
+                    pref.DockColor = defaults.DockColor;
                     ((CheckBox)w.FindName("Magnify")).IsChecked = pref.Magnify = defaults.Magnify;
                     ((CheckBox)w.FindName("Labels")).IsChecked = pref.Labels = defaults.Labels;
                     ((Slider)w.FindName("IconSize")).Value = pref.Size = defaults.Size;
@@ -163,6 +225,18 @@ namespace TideDock
                 }
                 finally { sync = false; }
                 save();
+            };
+
+            resetMenu.Click += delegate {
+                sync = true;
+                try
+                {
+                    pref.MenuColor = defaults.MenuColor;
+                    ((Slider)w.FindName("MenuHeight")).Value = pref.MenuHeight = defaults.MenuHeight;
+                    ((Slider)w.FindName("MenuOpacity")).Value = pref.MenuOpacity = defaults.MenuOpacity;
+                }
+                finally { sync = false; }
+                saveMenu();
             };
 
             var startup = (CheckBox)w.FindName("Startup");
@@ -194,6 +268,7 @@ namespace TideDock
         // placement without a second apply or changing the individual switches.
         internal static void SyncStatusLocation(Window w, Preferences pref)
         {
+            ((TextBlock)w.FindName("LocationHint")).Text = pref.MenuBar ? "系统状态显示在顶部菜单栏" : "系统状态显示在底部程序坞";
             ((RadioButton)w.FindName(pref.MenuBar ? "StatusTop" : "StatusBottom")).IsChecked = true;
         }
 

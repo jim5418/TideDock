@@ -40,17 +40,18 @@ namespace TideDock {
         }
         protected override void OnRender(DrawingContext d){
             d.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
-            if(hover==Search)d.DrawRoundedRectangle(MenuBarWindow.BrushOf(pref.Dark?"30FFFFFF":"1A102039"),
-                null,new Rect(1,3,28,24),6,6);
-            var line=new Pen(MenuBarWindow.BrushOf(pref.Dark?"FFFFFF":"101928"),1.65){EndLineCap=PenLineCap.Round};
-            d.DrawEllipse(null,line,new Point(13.6,13.6),5.6,5.6);
-            d.DrawLine(line,new Point(17.7,17.7),new Point(22,22));
+            if(ActualHeight<=4)return;
+            double y=ActualHeight*.5;
+            if(hover==Search)d.DrawRoundedRectangle(MenuBarWindow.BrushOf(pref.MenuDark?"26FFFFFF":"16102039"),
+                null,new Rect(1,1,28,ActualHeight-2),4,4);
+            var line=new Pen(MenuBarWindow.BrushOf(pref.MenuDark?"FFFFFF":"101928"),1.4){EndLineCap=PenLineCap.Round};
+            d.DrawEllipse(null,line,new Point(13.65,y-1.35),5,5);
+            d.DrawLine(line,new Point(17.25,y+2.25),new Point(21.25,y+6.25));
             StatusArea.DrawMenu(d,Area,pref,hover);
         }
     }
 
     internal sealed partial class MenuBarWindow : Window {
-        internal const int ThicknessDip=30;
         readonly Preferences pref;
         internal readonly Grid bar;
         internal readonly MenuSignals signals;
@@ -76,7 +77,7 @@ namespace TideDock {
             ShowInTaskbar=false; WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize;
             ShowActivated=false; Topmost=true; AllowsTransparency=true; Background=Brushes.Transparent;
             WindowStartupLocation=WindowStartupLocation.Manual;
-            Left=Top=0; Height=ThicknessDip;Width=SystemParameters.PrimaryScreenWidth;
+            Left=Top=0; Height=pref.MenuHeight;Width=SystemParameters.PrimaryScreenWidth;
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("MenuBar.xaml"))
                 Content=bar=(Grid)XamlReader.Load(stream);
             signals=new MenuSignals(p,i=>Status(i));
@@ -154,13 +155,22 @@ namespace TideDock {
             var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+hex));b.Freeze();return b;
         }
         public void ApplyPreferences(){
-            bool dark=pref.Dark;
+            // A mounted window takes its final height from the negotiated pixel
+            // bounds, while a detached preview can size itself immediately.
+            if(reservation==null)Height=pref.MenuHeight;
+            bar.Resources["BarHeight"]=pref.MenuHeight;
+            bool dark=pref.MenuDark;
             bar.Resources["Ink"]=BrushOf(dark?"FFFFFF":"101928");
-            bar.Resources["Hover"]=BrushOf(dark?"30FFFFFF":"1A102039");
-            bar.Resources["Line"]=BrushOf(dark?"29FFFFFF":"2321354C");
+            bar.Resources["Hover"]=BrushOf(dark?"26FFFFFF":"16102039");
+            bar.Resources["Line"]=BrushOf(dark?"21FFFFFF":"1B21354C");
             bar.Resources["Sheet"]=BrushOf(dark?"FA252B39":"FBF8FAFF");
-            byte alpha=(byte)Math.Round(173+.78*pref.BarOpacity);
-            bar.Resources["Surface"]=BrushOf(alpha.ToString("X2")+(dark?"1C2331":"F6F9FF"));
+            // Keep text, icons and popups opaque. A single alpha step keeps
+            // the layered window clickable even at the transparent endpoint.
+            Color color=pref.MenuBackground;
+            color.A=(byte)Math.Max(1,Math.Min(255,Math.Round(255*pref.MenuOpacity/100)));
+            var surface=new SolidColorBrush(color);
+            surface.Freeze();
+            bar.Resources["Surface"]=surface;
             Fit(Width);
         }
         void Fit(double width){
@@ -187,7 +197,7 @@ namespace TideDock {
                     else Position();
                 });
             }
-            if(!reservation.Reserve(Native.GetSystemMetrics(0),(int)Math.Round(ThicknessDip*dpi)))return false;
+            if(!reservation.Reserve(Native.GetSystemMetrics(0),(int)Math.Round(pref.MenuHeight*dpi)))return false;
             Position();
             return true;
         }

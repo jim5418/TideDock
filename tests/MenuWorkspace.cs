@@ -1,4 +1,4 @@
-// Optional live Shell test. No application startup, taskbar takeover or preference writes.
+﻿// Optional live Shell test. No application startup, taskbar takeover or preference writes.
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -15,17 +15,30 @@ namespace TideDock{
     HwndSource.FromHwnd(hwnd).AddHook(Message);
     catalog.Rebuild(new List<TaskItem>());
     LayoutScreen();
-    panel=Panel.Create(p,Configure,delegate{},true);
+    panel=Panel.CreateWithMenu(p,Configure,delegate{},true,ConfigureMenuBar);
+    ((RadioButton)panel.FindName("NavMenu")).IsChecked=true;
     var top=(RadioButton)panel.FindName("StatusTop");
     var bottom=(RadioButton)panel.FindName("StatusBottom");
     int y=MenuWorkspace.Top();
-    int expected=y+(int)(dpi*30);
+    int expected=y+(int)Math.Round(dpi*p.MenuHeight);
     try{
        for(int i=0;i<2;i++){
          top.IsChecked=true;
-         MenuWorkspace.Wait(430);
+         MenuWorkspace.UntilTop(expected);
          MenuWorkspace.Assert(menuBar!=null&&shelf.StatusRect.IsEmpty&&MenuWorkspace.Top()==expected,"top with no status at bottom");
-         if(i==0)MenuWorkspace.Maximized(expected);
+         if(i==0){
+            var height=(Slider)panel.FindName("MenuHeight");
+            var reset=(Button)panel.FindName("ResetMenuHeight");
+            height.Value=18;
+            MenuWorkspace.UntilTop(y+(int)Math.Round(dpi*p.MenuHeight));
+            MenuWorkspace.Assert(p.MenuHeight==18&&reset.IsEnabled&&MenuWorkspace.Top()==y+(int)Math.Round(dpi*18),
+                "adjusting live menu height shrinks the reserved area");
+            reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,reset));
+            MenuWorkspace.UntilTop(y+(int)Math.Round(dpi*p.MenuHeight));
+            MenuWorkspace.Assert(p.MenuHeight==Preferences.DefaultMenuHeight&&height.Value==p.MenuHeight&&
+                !reset.IsEnabled&&MenuWorkspace.Top()==expected,"reset restores menu height and reserved area");
+            MenuWorkspace.Maximized(expected);
+         }
          var origin=menuBar.PointToScreen(new Point());
          MenuWorkspace.Assert(origin.Y==y&&Math.Abs(menuBar.Width-Width)<1,"top aligned");
          var menu=(MenuItem)menuBar.bar.FindName("SystemMenu");
@@ -37,15 +50,15 @@ namespace TideDock{
             var action=(MenuItem)menu.Items[2];
             action.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent,action));
          }else{bottom.IsChecked=true;}
-         MenuWorkspace.Wait(380);
+         MenuWorkspace.UntilTop(y);
          MenuWorkspace.Assert(menuBar==null&&!p.MenuBar&&!shelf.StatusRect.IsEmpty&&bottom.IsChecked==true&&top.IsChecked==false&&MenuWorkspace.Top()==y,"return to bottom in sync");
        }
-       top.IsChecked=true;MenuWorkspace.Wait(280);
+       top.IsChecked=true;MenuWorkspace.UntilTop(expected);
        MenuWorkspace.Assert(MenuWorkspace.Top()==expected&&menuBar!=null,"top on");
     }finally{
        saveAfter=0;
        if(panel!=null)panel.Close();
-       Cleanup();MenuWorkspace.Wait(180);
+       Cleanup();MenuWorkspace.UntilTop(y);
        MenuWorkspace.Assert(MenuWorkspace.Top()==y,"cleanup restores work area");
     }
   }
@@ -55,6 +68,13 @@ namespace TideDock{
   [DllImport("user32")]static extern bool SystemParametersInfo(int a,int b,out Native.Box box,int d);
   internal static int Top(){Native.Box b; SystemParametersInfo(48,0,out b,0);return b.Top;}
   internal static void Assert(bool value,string name){if(!value)throw new Exception(name);Console.WriteLine("PASS "+name);}
+  internal static void UntilTop(int expected){
+   for(int i=0;i<40;i++){
+    Wait(50);
+    if(Top()==expected&&i>=2)break;
+   }
+   Console.WriteLine("work area top {0} / expected {1}",Top(),expected);
+  }
   internal static void Wait(int ms){
    var f=new DispatcherFrame();
    var t=new DispatcherTimer(){Interval=TimeSpan.FromMilliseconds(ms)};

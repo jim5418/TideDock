@@ -114,14 +114,14 @@ namespace TideDock {
             if(exiting)return;
             ClosePicker();
             if(panel==null){
-                panel=Panel.Create(p,delegate{
+                panel=Panel.CreateWithMenu(p,delegate{
                     EndDrag();ClosePicker();selected=-1;wheel=0;
                     shelf.Peek=-1;peekKey=null;peekUntil=0;
                     if(!p.Badges&&!p.PeekAlerts){appCounts.Clear();acknowledged.Clear();}
                     catalog.Rebuild();
                     Configure();saveAfter=Now+230;
                     until=Now+1200;checkAt=0;block=0;waitAway=false;
-                },Quit,hotkey);
+                },Quit,hotkey,delegate{ConfigureMenuBar();saveAfter=Now+230;});
                 panel.Closed+=delegate{panel=null;until=0;FlushChanges();};
                 panel.Show();
             }
@@ -317,6 +317,15 @@ namespace TideDock {
                 default:return;
             } e.Handled=true;
         }
+        bool themePending;
+        void RefreshTheme(){
+            themePending=false;
+            if(exiting||cleaned||!ShellColors.Refresh())return;
+            ClosePicker();
+            shelf.InvalidateVisual();
+            if(menuBar!=null)menuBar.ApplyPreferences();
+            if(panel!=null&&panel.Tag is Action)((Action)panel.Tag)();
+        }
         IntPtr Message(IntPtr h,int m,IntPtr w,IntPtr l,ref bool handled) {
             if(notices!=null&&(p.Badges||p.PeekAlerts))notices.Message(m,w,l);
             if(m==0x200&&IsVisible&&!busy&&!exiting){
@@ -338,6 +347,10 @@ namespace TideDock {
             }
             if(m==0x2B1 && (w.ToInt32()==7||w.ToInt32()==8)){
                 Dismiss(false);lastActivity=Now;checkAt=0;
+            }
+            if(!themePending&&(m==0x31A||m==0x320||(m==0x1A&&w.ToInt64()!=47))){
+                themePending=true;
+                Dispatcher.BeginInvoke((Action)RefreshTheme);
             }
             if(m==0x7E||m==0x1A&&w.ToInt64()==47){
                 Dispatcher.BeginInvoke((Action)delegate{if(!exiting)LayoutScreen();});

@@ -30,24 +30,24 @@ namespace TideDock {
                 Check(label(0)=="TideDock"&&label(1)=="Second","application menu order survives focus switches");
                 foreach(double width in new[]{1440,960,768,640,540,440,360}){
                     m.Width=width;m.ApplyPreferences();
-                    grid.Measure(new Size(width,30));grid.Arrange(new Rect(0,0,width,30));grid.UpdateLayout();
+                    grid.Measure(new Size(width,pref.MenuHeight));grid.Arrange(new Rect(0,0,width,pref.MenuHeight));grid.UpdateLayout();
                     var heads=(Menu)grid.FindName("Headings");
                     double end=heads.TranslatePoint(new Point(heads.ActualWidth,0),grid).X;
                     double right=m.signals.TranslatePoint(new Point(),grid).X;
                     Check(end<=right&&heading("System").ActualWidth>20&&m.signals.ActualWidth>0,
                         "menu groups fit without overlapping at "+width);
-                    var bmp=new RenderTargetBitmap((int)width,30,96,96,PixelFormats.Pbgra32);
+                    var bmp=new RenderTargetBitmap((int)width,(int)pref.MenuHeight,96,96,PixelFormats.Pbgra32);
                     bmp.Render(grid);
                 }
                 m.Width=1440;m.ApplyPreferences();
                 m.SetContext(null,"桌面",list);
                 Check(heading("File").Visibility==Visibility.Collapsed&&heading("Edit").Visibility==Visibility.Collapsed&&
                     heading("Windows").Items.Count==4,"desktop menu hides inapp shortcuts, retains window list");
-                Check(m.signals.Hit(new Point(15,12))==MenuSignals.Search,"search has its own hit area");
+                Check(m.signals.Hit(new Point(15,pref.MenuHeight/2))==MenuSignals.Search,"search has its own hit area");
                 var pt=new Point(330,0);
                 Check(m.ShouldShow(false,false,pt,1)&&!m.ShouldShow(true,false,pt,10)&&m.ShouldShow(true,false,pt,130),
                     "full screen menu waits at top edge");
-                Check(m.ShouldShow(true,false,new Point(330,20),350)&&!m.ShouldShow(true,false,new Point(330,350),750),
+                Check(m.ShouldShow(true,false,new Point(330,pref.MenuHeight-1),350)&&!m.ShouldShow(true,false,new Point(330,350),750),
                     "full screen menu stays under pointer then hides");
                 pref.Quiet=true;
                 Check(!m.ShouldShow(true,false,pt,800)&&!m.ShouldShow(true,false,pt,1000)&&m.ShouldShow(true,true,pt,1100),

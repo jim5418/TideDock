@@ -30,7 +30,10 @@ namespace TideDock {
             try{
                 if(menuBar==null){
                     menuBar=new MenuBarWindow(p,windowOrder){
-                        Settings=Settings,QuitDock=Quit,RevealDock=Reveal,Report=MenuHint,Status=StatusClick,
+                        Settings=delegate{
+                            Settings();
+                            if(panel!=null)((System.Windows.Controls.RadioButton)panel.FindName("NavMenu")).IsChecked=true;
+                        },QuitDock=Quit,RevealDock=Reveal,Report=MenuHint,Status=StatusClick,
                         MoveToDock=delegate{ReturnStatus(false);},Failed=delegate{ReturnStatus(true);}
                     };
                 }

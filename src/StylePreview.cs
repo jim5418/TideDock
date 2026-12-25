@@ -98,7 +98,7 @@ namespace TideDock
 
         public void Refresh()
         {
-            sample.Dark = source.Dark;
+            sample.DockColor = source.DockColor;
             sample.BarOpacity = source.BarOpacity;
             requestedSize = source.Size;
             sample.Zoom = source.Zoom;

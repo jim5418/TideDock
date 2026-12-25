@@ -44,5 +44,6 @@ Set-Location -LiteralPath .\TideDock
 | [src/Panel.xaml](../src/Panel.xaml) · [src/Panel.cs](../src/Panel.cs) · [src/Model.cs](../src/Model.cs) | 设置界面、固定项、偏好 · Settings, pinned items and preferences |
 | [src/ShelfStyles.cs](../src/ShelfStyles.cs) · [src/StylePanel.cs](../src/StylePanel.cs) · [src/StylePreview.cs](../src/StylePreview.cs) | 底板、动效、收藏与交互预览 · Dock styles, effects, favorites and interactive previews |
 | [src/MenuBar.xaml](../src/MenuBar.xaml) · [src/MenuBar.cs](../src/MenuBar.cs) · [src/MenuCommands.cs](../src/MenuCommands.cs) | 顶部菜单栏与当前应用命令 · Menu bar and foreground app commands |
+| [src/Appearance.cs](../src/Appearance.cs) · [src/SurfacePicker.cs](../src/SurfacePicker.cs) | 系统配色、取色器与菜单栏高度 · System colors, color picker and menu height |
 | [src/MenuBarReservation.cs](../src/MenuBarReservation.cs) · [src/MenuIntegration.cs](../src/MenuIntegration.cs) | 屏幕工作区与布局切换 · Work area and layout switching |
 | [tests](../tests) | 交互测试与演示渲染 · Interaction tests and demo rendering |

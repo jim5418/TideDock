@@ -65,13 +65,12 @@ namespace TideDock
             if (rect.Width <= 3 || rect.Height <= 3) return;
             Shade(d,rect,radius,false);
             d.DrawRoundedRectangle(plate,null,rect,radius,radius);
-            Round(d,rect,radius,null,P.Dark?"63FFFFFF/22C3D4E8/45FFFFFF":"CEFFFFFF/70F5F8FF/88FFFFFF",.75);
-            Round(d,Grow(rect,-1,0),radius-1,null,P.Dark?"16FFFFFF/09FFFFFF/1510192E":"34FFFFFF/05FFFFFF/1853627F",.85);
+            Round(d,rect,radius,null,lastDark?"63FFFFFF/22C3D4E8/45FFFFFF":"CEFFFFFF/70F5F8FF/88FFFFFF",.75);
+            Round(d,Grow(rect,-1,0),radius-1,null,lastDark?"16FFFFFF/09FFFFFF/1510192E":"34FFFFFF/05FFFFFF/1853627F",.85);
         }
 
         void DrawSurface(DrawingContext d, Rect bar, double radius)
         {
-            UpdateBrushes();
             PrepareStyle();
             if (P.DockStyle == StyleOptions.Floating)
             {
@@ -134,12 +133,12 @@ namespace TideDock
                 double h=Compact?2.3:2.8;
                 if (multiple) {
                     double len=span*.48;
-                    d.DrawRoundedRectangle(accent,null,new Rect(x-len-1.2,y-h/2,len,h),h/2,h/2);
-                    d.DrawRoundedRectangle(accent,null,new Rect(x+1.2,y-h/2,len,h),h/2,h/2);
-                } else d.DrawRoundedRectangle(accent,null,new Rect(x-span/2,y-h/2,span,h),h/2,h/2);
+                    d.DrawRoundedRectangle(accent,markerEdge,new Rect(x-len-1.2,y-h/2,len,h),h/2,h/2);
+                    d.DrawRoundedRectangle(accent,markerEdge,new Rect(x+1.2,y-h/2,len,h),h/2,h/2);
+                } else d.DrawRoundedRectangle(accent,markerEdge,new Rect(x-span/2,y-h/2,span,h),h/2,h/2);
                 return;
             }
-            var color=B(P.Dark?"F6F7FC":"DA1D273C");
+            var color=B(lastDark?"F6F7FC":"DA1D273C");
             double dot=Compact?1.65:2.12;
             if (multiple) {
                 d.DrawEllipse(color,null,new Point(x-dot*1.55,y),dot,dot);

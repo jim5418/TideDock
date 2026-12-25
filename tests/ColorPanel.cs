@@ -1,0 +1,114 @@
+﻿using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace TideDock {
+    internal sealed partial class DockWindow {
+        static void TestColorPanel(){
+            var p=SamplePreferences();
+            p.MenuBar=true;
+            p.ShowVolume=false;
+            int dock=0,menu=0;
+            var w=Panel.CreateWithMenu(p,delegate{dock++;},delegate{},true,delegate{menu++;});
+            try{
+                Func<string,Button> button=name=>(Button)w.FindName(name);
+                Action<string> click=name=>button(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button(name)));
+                var nav=(RadioButton)w.FindName("NavMenu");
+                nav.IsChecked=true;
+                var root=(Grid)w.Content;
+                ((ColumnDefinition)w.FindName("SidebarWidth")).Width=new GridLength(180);
+                root.Measure(new Size(680,672));root.Arrange(new Rect(0,0,680,672));root.UpdateLayout();
+                var scene=(Grid)w.FindName("MenuScene");
+                var bar=(Grid)scene.Children[scene.Children.Count-1];
+                Func<Color> plate=()=>((SolidColorBrush)bar.Resources["Surface"]).Color;
+                var height=(Slider)w.FindName("MenuHeight");
+                var opacity=(Slider)w.FindName("MenuOpacity");
+                Check(dock+menu==0&&bar.Height==20&&plate().A==255&&button("ResetMenu").Visibility==Visibility.Visible,
+                    "opening the Menu Bar page does not apply settings or reserve a screen edge");
+                Check(button("MenuCustom").ActualWidth>=28&&height.ActualWidth>65&&height.Minimum==18&&height.Maximum==34,
+                    "color controls and compact heights fit at minimum panel width");
+                click("MenuSwatch1");
+                Check(dock==0&&menu==1&&p.MenuDark&&p.DockColor==""&&plate()==p.MenuBackground,
+                    "choosing a menu swatch repaints only the menu");
+                opacity.Value=0;
+                Check(plate().A==1&&((SolidColorBrush)bar.Resources["Ink"]).Color.A==255&&p.BarOpacity==42,
+                    "transparent menu remains hit-testable with solid text and unchanged dock");
+                opacity.Value=50;
+                int beforeDrag=menu;
+                height.RaiseEvent(new DragStartedEventArgs(0,0){RoutedEvent=Thumb.DragStartedEvent});
+                height.Value=26;height.Value=23;height.Value=18;
+                Check(menu==beforeDrag&&bar.Height==18,"height drag changes preview without moving maximized windows");
+                height.RaiseEvent(new DragCompletedEventArgs(20,0,false){RoutedEvent=Thumb.DragCompletedEvent});
+                Check(menu==beforeDrag+1,"releasing the height slider updates the desktop once");
+                Check(plate().A==128&&p.MenuHeight==18&&bar.Height==18,"menu preview reflects height and opacity");
+                click("ResetMenuHeight");
+                Check(p.MenuHeight==20&&p.MenuOpacity==50&&!button("ResetMenuHeight").IsEnabled,
+                    "reset menu height keeps custom opacity");
+                click("ResetMenuOpacity");
+                Check(p.MenuOpacity==100&&plate().A==255&&!button("ResetMenuOpacity").IsEnabled&&p.MenuDark,
+                    "reset menu opacity keeps color");
+                int before=menu;
+                var hex=(TextBox)w.FindName("ColorHex");
+                click("MenuCustom");hex.Text="#1234G6";
+                Check(!button("ColorApply").IsEnabled&&p.MenuColor=="#212634","invalid editor color cannot commit");
+                hex.Text="ab34ED";click("ColorCancel");
+                Check(menu==before&&p.MenuColor=="#212634"&&((Grid)w.FindName("SettingsBody")).IsEnabled,
+                    "cancel discards edits and restores the panel");
+                click("MenuCustom");hex.Text="ab34ED";click("ColorApply");
+                Check(p.MenuColor=="#AB34ED"&&menu==before+1&&dock==0&&plate()==p.MenuBackground,
+                    "custom RGB editor commits a normalized menu color once");
+                click("EditSignals");
+                Check(((RadioButton)w.FindName("NavItems")).IsChecked==true&&
+                    ((TextBlock)w.FindName("LocationHint")).Text.Contains("顶部"),"display items link indicates the current status location");
+                click("EditMenu");
+                Check(nav.IsChecked==true,"display items links back to Menu Bar");
+                ((RadioButton)w.FindName("NavLook")).IsChecked=true;
+                click("DockCustom");hex.Text="#001D42";click("ColorApply");
+                Check(p.DockColor=="#001D42"&&p.MenuColor=="#AB34ED"&&dock==1,"custom dock color is independent");
+                click("DockAuto");
+                Check(p.DockColor==""&&p.MenuColor=="#AB34ED"&&dock==2,"dock follows Windows while menu stays custom");
+                click("DockSwatch2");
+                nav.IsChecked=true;
+                opacity.Value=45;height.Value=31;
+                before=menu;
+                click("ResetMenu");
+                Check(menu==before+1&&dock==3&&p.MenuHeight==20&&p.MenuOpacity==100&&p.MenuColor==""&&
+                    p.MenuBar&&!p.ShowVolume&&p.DockColor=="#C4DFFF","menu reset is atomic and preserves placement, toggles and dock color");
+                click("MenuSwatch4");
+                ((RadioButton)w.FindName("NavLook")).IsChecked=true;
+                click("ResetLook");
+                Check(p.MenuColor=="#A9E4D5"&&p.DockColor==""&&p.MenuBar,"dock reset preserves menu color and placement");
+                nav.IsChecked=true;click("MenuAuto");
+                before=menu;
+                ((Action)w.Tag)();
+                Check(menu==before&&plate()==ShellColors.Default(true,ShellColors.Dark)&&p.DockColor==""&&p.MenuColor=="",
+                    "theme refresh uses automatic colors without changing preferences");
+            }finally{w.Close();}
+            // At both display scales, none of the glyphs may touch the top or bottom edge.
+            p.MenuColor="#FFFFFF";
+            var m=new MenuBarWindow(p){Width=960};
+            try{
+                foreach(int h in new[]{18,20,34}){
+                    p.MenuHeight=h;m.ApplyPreferences();
+                    m.bar.Measure(new Size(960,h));m.bar.Arrange(new Rect(0,0,960,h));m.bar.UpdateLayout();
+                    foreach(int scale in new[]{1,2}){
+                        int width=960*scale,rows=h*scale;
+                        var bmp=new RenderTargetBitmap(width,rows,96*scale,96*scale,PixelFormats.Pbgra32);
+                        bmp.Render(m.bar);
+                        byte[] pixels=new byte[width*rows*4];bmp.CopyPixels(pixels,width*4,0);
+                        int first=rows,last=-1;
+                        for(int i=0;i<width*rows;i++){
+                            if(pixels[4*i+2]>160)continue;
+                            first=Math.Min(first,i/width);last=Math.Max(last,i/width);
+                        }
+                        Check(first>0&&last<rows-1&&last>first&&Math.Abs(first+last-rows+1)<=4,
+                            "centered menu glyphs clear both edges at "+h+" DIP and "+(100*scale)+"% scaling");
+                    }
+                }
+            }finally{m.Detach();}
+        }
+    }
+}
