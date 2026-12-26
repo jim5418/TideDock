@@ -38,22 +38,16 @@
         <StackPanel Margin="28,26,28,23">
             <DockPanel>
                 <Image x:Name="Logo" Width="50" Height="50" Margin="0,0,15,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="登录时自动启动 TideDock？" TextWrapping="Wrap"/>
-                    <TextBlock FontSize="14" Foreground="#435D81" Margin="0,3,0,0" Text="Start TideDock when you sign in?" TextWrapping="Wrap"/>
-                </StackPanel>
+                <TextBlock x:Name="Heading" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
             </DockPanel>
-            <TextBlock Margin="0,19,0,0" FontSize="14" LineHeight="23" TextWrapping="Wrap"
-                       Text="允许后，你登录此 Windows 账户时，程序坞会自动运行。随时可以在「程序坞设置 → 系统」中关闭。"/>
-            <TextBlock Margin="0,9,0,0" FontSize="13.5" LineHeight="20" Foreground="#516783" TextWrapping="Wrap"
-                       Text="This applies only to your Windows account. Turn it off in TideDock settings under System (系统)."/>
+            <TextBlock x:Name="Details" Margin="0,19,0,0" FontSize="14" LineHeight="23" TextWrapping="Wrap"/>
         </StackPanel>
         <Border Background="#F4F8FE" BorderBrush="#E4EBF4" BorderThickness="0,1,0,0" Padding="26,17">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <Button x:Name="Skip" IsCancel="True" Content="暂不开启  /  Skip" Background="White"
+                <Button x:Name="Skip" IsCancel="True" Background="White"
                         Foreground="#304966" BorderBrush="#CED9E9"/>
-                <Button x:Name="Allow" Grid.Column="2" Content="允许自启  /  Allow" Background="#1468DE"
+                <Button x:Name="Allow" Grid.Column="2" Background="#1468DE"
                         Foreground="White" BorderBrush="#1468DE"/>
             </Grid>
         </Border>

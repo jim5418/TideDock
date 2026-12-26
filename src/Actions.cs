@@ -99,10 +99,11 @@ namespace TideDock {
             if(bin){
                 bool ok=canRecycle&&(e.AllowedEffects&DragDropEffects.Move)!=0;
                 if(ok)e.Effects=DragDropEffects.Move;
-                hint=ok?"松开后确认移到回收站":"仅支持可回收的本机文件";
+                hint=ok?Ui.T("松开后确认移到回收站","Drop to confirm recycling"):
+                    Ui.T("仅支持可回收的本机文件","Only recyclable local files");
             }else if(canPin){
                 e.Effects=DragDropEffects.Link&e.AllowedEffects;
-                hint="固定到程序坞";
+                hint=Ui.T("固定到程序坞","Pin to Dock");
             }
             if(hint!=shelf.FileHint){shelf.FileHint=hint;shelf.InvalidateVisual();}
             lastActivity=Now;Frames(true);
@@ -142,8 +143,8 @@ namespace TideDock {
         void AddApp(){
             busy=true;
             try{
-                var dlg=new Microsoft.Win32.OpenFileDialog{Title="固定到程序坞",Multiselect=true,DereferenceLinks=false,
-                    Filter="应用与快捷方式|*.exe;*.lnk;*.url|所有文件|*.*"};
+                var dlg=new Microsoft.Win32.OpenFileDialog{Title=Ui.T("固定到程序坞","Pin to Dock"),Multiselect=true,DereferenceLinks=false,
+                    Filter=Ui.T("应用与快捷方式","Apps and Shortcuts")+"|*.exe;*.lnk;*.url|"+Ui.T("所有文件","All Files")+"|*.*"};
                 if(dlg.ShowDialog()==true)PinFiles(dlg.FileNames);
             }finally{busy=false;}
         }
@@ -189,7 +190,7 @@ namespace TideDock {
                     if(LocalPaths.IsShellItem(target))
                         Process.Start(new ProcessStartInfo("explorer.exe","\""+target+"\""){UseShellExecute=true});
                     else {
-                        if(!LocalPaths.IsLocal(target))throw new IOException("请固定本机的文件或快捷方式。");
+                        if(!LocalPaths.IsLocal(target))throw new IOException(Ui.T("请固定本机的文件或快捷方式。","Pin a file or shortcut stored on this PC."));
                         var start=new ProcessStartInfo(target){UseShellExecute=true};
                         if(target.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))start.WorkingDirectory=System.IO.Path.GetDirectoryName(target);
                         Process.Start(start);
@@ -197,7 +198,7 @@ namespace TideDock {
                 }
                 if(keyboard)Dismiss(false);
                 lastScan=Now-900;
-            }catch(Exception ex){tray.ShowBalloonTip(3500,"无法打开 "+icon.Pin.Name,ex.Message,Forms.ToolTipIcon.Warning);}
+            }catch(Exception ex){tray.ShowBalloonTip(3500,Ui.T("无法打开 ","Couldn't open ")+icon.DisplayName,ex.Message,Forms.ToolTipIcon.Warning);}
         }
         void WindowList(int index,List<TaskItem> windows){
             ClosePicker();busy=true;
@@ -212,7 +213,7 @@ namespace TideDock {
                 }
                 if(key=="chrome"){
                     Native.AppendMenu(menu,0x800,UIntPtr.Zero,null);
-                    Native.AppendMenu(menu,0,(UIntPtr)(uint)(windows.Count+1),"搜索标签页");
+                    Native.AppendMenu(menu,0,(UIntPtr)(uint)(windows.Count+1),Ui.T("搜索标签页","Search Tabs"));
                 }
                 Native.SetForegroundWindow(hwnd);
                 cmd=Native.TrackPopupMenuEx(menu,0x100|0x20|4,(int)(shelf.Center(index)*dpi),(int)((baseY-shelf.HitHeight)*dpi),hwnd,IntPtr.Zero);
@@ -232,7 +233,11 @@ namespace TideDock {
                 actions.Add(action);Native.AppendMenu(menu,0,(UIntPtr)(uint)actions.Count,label.Replace("&","&&"));
             };
             Action gap=delegate{Native.AppendMenu(menu,0x800,UIntPtr.Zero,null);};
-            if(item.Windows.Count>0) {
+            if(item.Key=="#settings"){
+                add(Ui.T("显示程序坞设置","Show Dock Settings"),Settings);
+                if(item.Fixed)add(Ui.T("取消固定","Unpin from Dock"),delegate{catalog.SetPin(item.Pin,-1);Updated();});
+                if(panel!=null)add(Ui.T("关闭设置窗口","Close Settings Window"),delegate{if(panel!=null)panel.Close();});
+            }else if(item.Windows.Count>0) {
                 foreach(var w in windowOrder.Ordered(item.Windows)){
                     var a=w;
                     string title=a.Title.Length>42?a.Title.Substring(0,41)+"…":a.Title;
@@ -240,17 +245,20 @@ namespace TideDock {
                 }
                 gap();
             }
-            add(item.Key=="#desktop"?"显示桌面 / 还原窗口":item.Windows.Count==0?"打开 "+item.Pin.Name:"新开窗口",delegate{Open(idx,true);});
-            if(p.Badges&&BadgeFor(item.Key)!=0)add("清除程序坞提醒",delegate{Acknowledge(item.Key);});
-            if(item.Key=="chrome"&&item.Windows.Count>0)add("搜索标签页",delegate{ChooseWindow("chrome",item.Windows[0].Handle,true);});
-            if(item.Fixed) add("取消固定",delegate{catalog.SetPin(item.Pin,-1);Updated();});
-            else if(item.Section==1&&!string.IsNullOrEmpty(item.Pin.Path))add("固定到程序坞",delegate{catalog.SetPin(item.Pin,p.Pins.Count);Updated();});
+            if(item.Key!="#settings"){
+                add(item.Key=="#desktop"?Ui.T("显示桌面 / 还原窗口","Show Desktop / Restore Windows"):
+                    item.Windows.Count==0?Ui.T("打开 ","Open ")+item.DisplayName:Ui.T("新开窗口","New Window"),delegate{Open(idx,true);});
+                if(p.Badges&&BadgeFor(item.Key)!=0)add(Ui.T("清除程序坞提醒","Clear Dock Badge"),delegate{Acknowledge(item.Key);});
+                if(item.Key=="chrome"&&item.Windows.Count>0)add(Ui.T("搜索标签页","Search Tabs"),delegate{ChooseWindow("chrome",item.Windows[0].Handle,true);});
+                if(item.Fixed) add(Ui.T("取消固定","Unpin from Dock"),delegate{catalog.SetPin(item.Pin,-1);Updated();});
+                else if(item.Section==1&&!string.IsNullOrEmpty(item.Pin.Path))add(Ui.T("固定到程序坞","Pin to Dock"),delegate{catalog.SetPin(item.Pin,p.Pins.Count);Updated();});
+            }
             gap();
-            add("添加应用或快捷方式…",AddApp);
-            add("系统托盘",ShowTray);
-            add("程序坞设置…",Settings);
+            add(Ui.T("添加应用或快捷方式…","Add App or Shortcut…"),AddApp);
+            add(Ui.T("系统托盘","System Tray"),ShowTray);
+            if(item.Key!="#settings")add(Ui.T("程序坞设置…","Dock Settings…"),Settings);
             gap();
-            add("退出并恢复 Windows 任务栏",Quit);
+            add(Ui.T("退出并恢复 Windows 任务栏","Quit and Restore Windows Taskbar"),Quit);
             uint cmd=0;
             try{
                 Native.XY pt;Native.GetCursorPos(out pt);

@@ -32,7 +32,20 @@ namespace TideDock {
                 Signals = (p.ShowNetwork ? NetworkBit : 0) | (p.ShowVolume ? VolumeBit : 0) |
                     (p.ShowBattery ? BatteryBit : 0);
                 Key = Signals | (p.ShowTray ? 8 : 0) | (p.ShowTime ? 16 : 0) |
-                    (p.ShowDate ? 32 : 0) | (Dark ? 64 : 0) | (menu ? 256 : 0);
+                    (p.ShowDate ? 32 : 0) | (Dark ? 64 : 0) | (menu ? 256 : 0) | (Ui.English ? 512 : 0);
+            }
+            // Project shared edges once in the same direction for both hit tests
+            // and highlights. Narrow menus can place an edge between two DIPs.
+            public double Edge(Rect area, int boundary) {
+                if (boundary == 0) return area.Left;
+                if (boundary == 3) return area.Right;
+                double x = boundary == 1 ? TrayEnd : QuickEnd;
+                return x == Width ? area.Right : area.Left + area.Width*x/Width;
+            }
+            public Rect Bounds(Rect area, int part) {
+                if (part < 0 || part > 2 || Width <= 0 || area.Width <= 0 || area.Height <= 0) return Rect.Empty;
+                double left = Edge(area,part), right = Edge(area,part+1);
+                return right > left ? new Rect(left,area.Top,right-left,area.Height) : Rect.Empty;
             }
         }
 
@@ -43,15 +56,17 @@ namespace TideDock {
         public static int MenuHit(Rect area, Point pt, Preferences p) {
             return Hit(area,pt,new Layout(p,true));
         }
+        internal static Rect MenuBounds(Rect area, int part, Preferences p) {
+            return new Layout(p,true).Bounds(area,part);
+        }
         internal static int Hit(Rect rect, Point pt, Preferences pref) {
             return Hit(rect,pt,new Layout(pref));
         }
         static int Hit(Rect rect, Point pt, Layout layout) {
             if (rect.Width <= 0 || rect.Height <= 0 || !rect.Contains(pt)) return -1;
             if (layout.Width <= 0) return -1;
-            double x = (pt.X - rect.X) * layout.Width / rect.Width;
-            if (layout.Width > layout.QuickEnd && x >= layout.QuickEnd) return 2;
-            if (layout.Signals != 0 && x >= layout.TrayEnd) return 1;
+            if (layout.Width > layout.QuickEnd && pt.X >= layout.Edge(rect,2)) return 2;
+            if (layout.Signals != 0 && pt.X >= layout.Edge(rect,1)) return 1;
             return 0;
         }
 
@@ -166,12 +181,13 @@ namespace TideDock {
         static void MenuClock(DrawingContext d, DateTime now, Preferences p, Layout layout, Brush ink) {
             string value = "";
             if (p.ShowDate) {
-                value = now.ToString("M月d日",CultureInfo.InvariantCulture) + " 周" + "日一二三四五六"[(int)now.DayOfWeek];
+                value = Ui.English ? now.ToString("ddd, MMM d",CultureInfo.InvariantCulture) :
+                    now.ToString("M月d日",CultureInfo.InvariantCulture) + " 周" + "日一二三四五六"[(int)now.DayOfWeek];
                 if (p.ShowTime) value += "  ";
             }
             if (p.ShowTime) value += now.ToString("HH:mm",CultureInfo.InvariantCulture);
-            var text = new FormattedText(value,CultureInfo.GetCultureInfo("zh-CN"),FlowDirection.LeftToRight,
-                MenuText,12.5,ink,Dpi);
+            var text = new FormattedText(value,CultureInfo.GetCultureInfo(Ui.T("zh-CN","en-US")),FlowDirection.LeftToRight,
+                Ui.English?Plain:MenuText,12.5,ink,Dpi);
             d.DrawText(text,new Point((layout.QuickEnd + layout.Width - text.Width) / 2,-text.Height / 2));
         }
         static DrawingGroup Build(Readings s, DateTime now, Preferences p, Layout layout, bool compact) {
@@ -236,7 +252,7 @@ namespace TideDock {
                     if (p.ShowTime)
                         Label(d,now.ToString("HH:mm",CultureInfo.InvariantCulture),center,-offset,compact ? 13.5 : 14.5,ink,true);
                     if (p.ShowDate)
-                        Label(d,now.ToString("yyyy/MM/dd",CultureInfo.InvariantCulture),center,offset,p.ShowTime ? 11.5 : 12.5,muted,!p.ShowTime);
+                        Label(d,now.ToString(Ui.T("yyyy/MM/dd","MM/dd/yyyy"),CultureInfo.InvariantCulture),center,offset,p.ShowTime ? 11.5 : 12.5,muted,!p.ShowTime);
                 }
             }
             drawing.Freeze();
@@ -271,11 +287,11 @@ namespace TideDock {
             // Keep the hover wash outside the cached drawing so moving the pointer
             // doesn't reformat the clock or rebuild any device icons.
             if (layout.Menu && hover >= 0 && hover <= 2 && rect.Height > 6) {
-                double start = hover == 0 ? 0 : hover == 1 ? layout.TrayEnd : layout.QuickEnd;
-                double end = hover == 0 ? layout.TrayEnd : hover == 1 ? layout.QuickEnd : layout.Width;
-                if (end - start > 2)
-                    d.DrawRoundedRectangle(SelectionBrushes.For(pref.Accent,layout.Dark).Hover, null,
-                        new Rect(start+1,1-rect.Height/2,end-start-2,rect.Height-2),4,4);
+                Rect bounds = layout.Bounds(new Rect(0,-rect.Height/2,layout.Width,rect.Height),hover);
+                if (bounds.Width > 2) {
+                    bounds.Inflate(-1,-1);
+                    d.DrawRoundedRectangle(SelectionBrushes.For(pref.MenuTint,layout.Dark).Hover, null,bounds,4,4);
+                }
             }
             d.DrawDrawing(graphic);
             if (rect.Width != layout.Width) d.Pop();

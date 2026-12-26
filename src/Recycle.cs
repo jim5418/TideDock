@@ -81,29 +81,34 @@ namespace TideDock {
             try { return Check(paths) != null; } catch { return false; }
         }
         public static void Move(IntPtr owner,string[] paths) {
-            const string caption = "TideDock · 移到回收站";
+            string caption = Ui.T("TideDock · 移到回收站","TideDock · Move to Recycle Bin");
             try {
                 var files = Check(paths);
                 if (files == null) {
-                    MessageBox(owner,"未移动任何文件。请只选择本机固定磁盘上的普通文件，避开同步文件夹、链接和系统文件。",caption,0x30);
+                    MessageBox(owner,Ui.T("未移动任何文件。请只选择本机固定磁盘上的普通文件，避开同步文件夹、链接和系统文件。",
+                        "No files were moved. Select regular files on a local fixed drive. Exclude synced folders, links and system files."),caption,0x30);
                     return;
                 }
-                var text = new StringBuilder("将以下 ").Append(files.Count).AppendLine(" 个文件移到 Windows 回收站？");
+                var text = new StringBuilder().AppendFormat(Ui.T("将以下 {0} 个文件移到 Windows 回收站？",
+                    files.Count==1?"Move this file to the Windows Recycle Bin?":"Move these {0} files to the Windows Recycle Bin?"),files.Count).AppendLine();
                 int shown = 0;
                 foreach (var path in files.Keys) {
                     if (shown == 6) break;
                     text.AppendLine().Append(path);
                     shown++;
                 }
-                if (files.Count > shown) text.AppendLine().Append("另有 ").Append(files.Count-shown).Append(" 个文件");
-                text.AppendLine().AppendLine().Append("无法回收时将停止，不会改为永久删除。");
+                if (files.Count > shown) text.AppendLine().AppendFormat(Ui.T("另有 {0} 个文件",
+                    files.Count-shown==1?"And 1 more file":"And {0} more files"),files.Count-shown);
+                text.AppendLine().AppendLine().Append(Ui.T("无法回收时将停止，不会改为永久删除。",
+                    "If a file can't be recycled, TideDock will stop. It will never delete files permanently."));
                 // OK / Cancel with Cancel as the default. Do not queue any work before OK.
                 if (MessageBox(owner,text.ToString(),caption,0x10000 | 0x100 | 0x20 | 1) != 1) return;
                 if (ToBin(owner,files)) return;
             } catch (COMException ex) {
                 if (Cancelled(ex.ErrorCode)) return;
             } catch { }
-            MessageBox(owner,"Windows 无法确认所有文件都已移入回收站，操作已停止。请检查原文件夹和回收站。",caption,0x30);
+            MessageBox(owner,Ui.T("Windows 无法确认所有文件都已移入回收站，操作已停止。请检查原文件夹和回收站。",
+                "Windows couldn't confirm that all files reached the Recycle Bin. TideDock stopped. Check the original folder and the Recycle Bin."),caption,0x30);
         }
         static bool Cancelled(int hr) {
             return hr == unchecked((int)0x800704C7) || hr == unchecked((int)0x80270000) || hr == 0x00270005;

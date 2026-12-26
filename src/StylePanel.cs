@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -26,6 +26,7 @@ namespace TideDock
                     if (group == "Skin") choice.Content = new StyleTile(i);
                     if (group == "Hue") {
                         choice.Background = TidePalette.Ink(TidePalette.Accent(i));
+                        choice.Foreground = ShellColors.LightInk(TidePalette.Accent(i)) ? Brushes.White : Brushes.Black;
                         choice.ToolTip = TidePalette.Name(i);
                         System.Windows.Automation.AutomationProperties.SetName(choice,TidePalette.Name(i));
                     }
@@ -58,24 +59,24 @@ namespace TideDock
                 syncing = true;
                 try {
                     option("Skin",pref.DockStyle).IsChecked = true;
-                    option("Hue",pref.Accent).IsChecked = true;
+                    for(int i=0;i<TidePalette.Count;i++) option("Hue",i).IsChecked = i==pref.Accent;
                     option("ClickFx",pref.ClickEffect).IsChecked = true;
                     option("Marker",pref.LineIndicators?1:0).IsChecked = true;
                     option("TitleAt",pref.TitlesBelow?1:0).IsChecked = true;
                     glow.IsChecked = pref.HoverGlow;
                     active.IsChecked = pref.ActiveMarker;
                     active.IsEnabled = pref.Indicators;
-                    active.ToolTip = pref.Indicators ? "在当前应用下方显示高亮短条" : "请先在「显示项目」开启运行标识";
+                    active.ToolTip = pref.Indicators ? Ui.T("在当前应用下方显示高亮短条","Highlight the active app with a short line") : Ui.T("请先在「显示项目」开启运行标识","Enable running indicators in Visible items first");
                     ToolTipService.SetShowOnDisabled(active,true);
                     marker.IsEnabled = pref.Indicators;
                     ToolTipService.SetShowOnDisabled(marker,true);
-                    marker.ToolTip = pref.Indicators ? null : "请先在「显示项目」中开启运行标识";
+                    marker.ToolTip = pref.Indicators ? null : Ui.T("请先在「显示项目」中开启运行标识","Enable running indicators in Visible items first");
                     bool saved = pref.SameStyle(pref.FavoriteStyle);
-                    saveButton.Content = saved ? "已收藏" : "收藏当前";
+                    saveButton.Content = saved ? Ui.T("已收藏","Saved") : Ui.T("收藏当前","Save favorite");
                     saveButton.IsEnabled = !saved;
                     loadButton.IsEnabled = pref.FavoriteStyle != null && !saved;
-                    loadButton.ToolTip = pref.FavoriteStyle == null ? "先收藏一套喜欢的组合" :
-                        saved ? "正在使用收藏的组合" : "切回上次收藏的风格与动效";
+                    loadButton.ToolTip = pref.FavoriteStyle == null ? Ui.T("先收藏一套喜欢的组合","Save a favorite first") :
+                        saved ? Ui.T("正在使用收藏的组合","Your favorite is active") : Ui.T("切回上次收藏的风格与动效","Restore your favorite style and effects");
                     loadButton.Opacity = loadButton.IsEnabled ? 1 : .52;
                     saveButton.Opacity = saved ? .65 : 1;
                 } finally { syncing = false; }

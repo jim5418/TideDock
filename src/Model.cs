@@ -28,7 +28,7 @@ namespace TideDock {
         public bool HoverGlow=false, LineIndicators=false, TitlesBelow=false, ActiveMarker=true;
         public void CopyStyle(StyleOptions source){
             DockStyle=source.DockStyle>=0&&source.DockStyle<=Floating?source.DockStyle:Classic;
-            Accent=source.Accent>=0&&source.Accent<TidePalette.Count?source.Accent:0;
+            Accent=TidePalette.IsValid(source.Accent)?source.Accent:0;
             ClickEffect=source.ClickEffect>=0&&source.ClickEffect<=Sparkle?source.ClickEffect:Spring;
             HoverGlow=source.HoverGlow;
             LineIndicators=source.LineIndicators;
@@ -101,7 +101,7 @@ namespace TideDock {
         }
         public void Save(){
             if(!LocalPaths.IsLocal(file)||!LocalPaths.IsLocal(file+".new"))
-                throw new IOException("无法在本机安全保存程序坞偏好。");
+                throw new IOException(Ui.T("无法在本机安全保存程序坞偏好。","TideDock couldn't save settings safely on this PC."));
             Directory.CreateDirectory(folder);
             using(var f=File.Create(file+".new"))new XmlSerializer(typeof(Preferences)).Serialize(f,this);
             if(File.Exists(file)) File.Replace(file+".new",file,null); else File.Move(file+".new",file);
@@ -110,7 +110,23 @@ namespace TideDock {
     }
     internal class Entry {
         public Pin Pin;
-        public string Key { get {return Pin.Key;} }
+        internal bool SettingsPin;
+        public string Key { get {return SettingsPin?"#settings":Pin.Key;} }
+        public string DisplayName { get {return LocalName(Key,Pin.Name);} }
+        // Translate TideDock's built-in Windows labels only. Never rewrite a
+        // saved pin, a user's shortcut name or the application's window title.
+        internal static string LocalName(string key,string name){
+            if(!Ui.English)return name;
+            switch(key){
+                case "wechat": case "weixin": if(name=="微信")return "WeChat"; break;
+                case "explorer": if(name=="文件资源管理器")return "File Explorer"; break;
+                case "systemsettings": if(name=="设置")return "Settings"; break;
+                case "notepad": if(name=="记事本")return "Notepad"; break;
+                case "windowsterminal": if(name=="终端")return "Terminal"; break;
+                case "calculatorapp": if(name=="计算器")return "Calculator"; break;
+            }
+            return name;
+        }
         public bool Fixed;
         public int Section;
         public BitmapSource Icon;
@@ -121,36 +137,58 @@ namespace TideDock {
     internal class Catalog {
         public List<Entry> Items=new List<Entry>();
         public Preferences Pref;
+        // Tasks.Scan excludes this process. Include only our settings window,
+        // never the Dock, menu bar, popups or other TideDock windows.
+        internal TaskItem SettingsWindow;
         readonly Dictionary<string,BitmapSource> images=new Dictionary<string,BitmapSource>(StringComparer.OrdinalIgnoreCase);
         List<TaskItem> current=new List<TaskItem>();
+        Pin lastShortcut;
+        string shortcutTarget;
+        bool IsSettingsPin(Pin pin){
+            if(SettingsWindow==null||String.IsNullOrEmpty(pin.Path))return false;
+            string path=pin.Path;
+            if(path.EndsWith(".lnk",StringComparison.OrdinalIgnoreCase)){
+                if(!String.Equals(pin.Key,Path.GetFileNameWithoutExtension(SettingsWindow.Path),StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if(lastShortcut!=pin){
+                    lastShortcut=pin;
+                    shortcutTarget=LocalPaths.ShortcutExe(path);
+                }
+                path=shortcutTarget;
+            }
+            return String.Equals(path,SettingsWindow.Path,StringComparison.OrdinalIgnoreCase);
+        }
         public Catalog(Preferences pref){Pref=pref;}
         public void Rebuild(List<TaskItem> list=null) {
             if(list!=null)current=list;
+            var live=SettingsWindow==null?current:new List<TaskItem>(current){SettingsWindow};
             var next=new List<Entry>();
-            if(Pref.ShowStart)next.Add(new Entry(new Pin("开始菜单","","#start"),0,false));
+            if(Pref.ShowStart)next.Add(new Entry(new Pin(Ui.T("开始菜单","Start Menu"),"","#start"),0,false));
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(var pin in Pref.Pins) {
-                if (seen.Add(pin.Key))next.Add(new Entry(pin,0,true));
+                var entry=new Entry(pin,0,true){SettingsPin=IsSettingsPin(pin)};
+                if(seen.Add(entry.Key))next.Add(entry);
             }
-            if(Pref.ShowTasks) {
+            if(Pref.ShowTasks||SettingsWindow!=null) {
                 var order=Pref.RunningOrder.Concat(Items.Where(x=>x.Section==1).Select(x=>x.Key));
-                foreach(var key in order.Concat(current.Select(x=>x.Key))){
+                foreach(var key in order.Concat(live.Select(x=>x.Key))){
+                    if(!Pref.ShowTasks&&key!="#settings")continue;
                     if(string.IsNullOrEmpty(key)||!seen.Add(key))continue;
-                    var w=current.FirstOrDefault(x=>x.Key==key); if(w==null)continue;
+                    var w=live.FirstOrDefault(x=>x.Key==key); if(w==null)continue;
                     next.Add(new Entry(new Pin(string.IsNullOrEmpty(w.Name)?key:w.Name,w.Path??"",key),1,false));
                 }
             }
-            if(Pref.ShowDownloads)next.Add(new Entry(new Pin("下载","shell:Downloads","#down"),2,false));
+            if(Pref.ShowDownloads)next.Add(new Entry(new Pin(Ui.T("下载","Downloads"),"shell:Downloads","#down"),2,false));
             if(Pref.ShowBin){
                 int place=next.Count-(Pref.BinFirst&&Pref.ShowDownloads?1:0);
-                next.Insert(place,new Entry(new Pin("回收站","shell:RecycleBinFolder","#bin"),2,false));
+                next.Insert(place,new Entry(new Pin(Ui.T("回收站","Recycle Bin"),"shell:RecycleBinFolder","#bin"),2,false));
             }
-            if(Pref.ShowDesktop)next.Add(new Entry(new Pin("显示桌面","","#desktop"),2,false));
+            if(Pref.ShowDesktop)next.Add(new Entry(new Pin(Ui.T("显示桌面","Show Desktop"),"","#desktop"),2,false));
             // Always keep a way back to settings if everything was removed.
-            if(next.Count==0)next.Add(new Entry(new Pin("程序坞设置",System.Reflection.Assembly.GetExecutingAssembly().Location,"#settings"),0,false));
+            if(next.Count==0)next.Add(new Entry(new Pin(Ui.T("程序坞设置","Dock Settings"),System.Reflection.Assembly.GetExecutingAssembly().Location,"#settings"),0,false));
             if(images.Count>180) images.Clear();
             foreach(var e in next) {
-                e.Windows=current.Where(x=>x.Key==e.Key).ToList();
+                e.Windows=live.Where(x=>x.Key==e.Key).ToList();
                 if(e.Key=="#start"||e.Key=="#desktop")continue;
                 string src=e.Pin.Path;
                 string id=string.IsNullOrEmpty(src)?e.Key:src;

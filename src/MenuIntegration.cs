@@ -22,7 +22,8 @@ namespace TideDock {
             shelf.Reset(Width);
             if(panel!=null)Panel.SyncStatusLocation(panel,p);
             saveAfter=Now+230;
-            if(failed)MenuHint("Windows 未能为菜单栏预留空间。系统状态已恢复到底部。");
+            if(failed)MenuHint(Ui.T("Windows 未能为菜单栏预留空间。系统状态已恢复到底部。",
+                "Windows couldn't reserve space for the menu bar. Status icons are back in the Dock."));
         }
         void ConfigureMenuBar(){
             if(exiting||cleaned)return;

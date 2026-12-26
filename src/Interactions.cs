@@ -63,6 +63,7 @@ namespace TideDock{
         void ChooseWindow(string key,IntPtr target,bool search){
             ClosePicker();Dismiss(false);
             if(!Native.IsWindow(target))return;
+            if(key=="#settings"){Settings();return;}
             Acknowledge(key);
             Tasks.Activate(target,false);
             if(search){
@@ -88,7 +89,8 @@ namespace TideDock{
             var task=windows.FirstOrDefault(t=>t.Handle==target);
             if(!RequestWindowClose(task)){
                 if(Native.IsWindow(target)&&tray!=null)
-                    tray.ShowBalloonTip(2600,"TideDock","无法关闭此窗口，请在应用内关闭。",Forms.ToolTipIcon.Warning);
+                    tray.ShowBalloonTip(2600,"TideDock",Ui.T("无法关闭此窗口，请在应用内关闭。",
+                        "TideDock couldn't close this window. Close it in the app."),Forms.ToolTipIcon.Warning);
                 ClosePicker();lastScan=-10000;return;
             }
             nextClose=Now+330;
@@ -131,7 +133,7 @@ namespace TideDock{
             WindowPicker w=null;
             creatingPicker=true;
             try{
-                w=new WindowPicker(windows,catalog.Items[index].Pin.Name,shelf.Center(index),y,p.Dark,
+                w=new WindowPicker(windows,catalog.Items[index].DisplayName,shelf.Center(index),y,p.Dark,
                     delegate(IntPtr target){ChooseWindow(key,target,false);},search,hwnd,catalog.Items[index].Icon,p.TitlesBelow,p.Accent);
                 w.RequestClose=delegate(IntPtr target){CloseFromPreview(w,windows,target);};
                 // Show may pump nested WPF messages. Only publish a fully created HWND.
@@ -267,7 +269,8 @@ namespace TideDock{
                     if(token!=panelRequest||exiting)return;
                     trayDeadline=0;checkAt=0;
                     if(!ok&&OverflowWindow()==IntPtr.Zero&&tray!=null)
-                        tray.ShowBalloonTip(2600,"TideDock","Windows 暂时没有提供隐藏图标菜单。",Forms.ToolTipIcon.Info);
+                tray.ShowBalloonTip(2600,"TideDock",Ui.T("Windows 暂时没有提供隐藏图标菜单。",
+                    "The Windows hidden icons menu is currently unavailable."),Forms.ToolTipIcon.Info);
                 });
             }));
             worker.IsBackground=true;worker.SetApartmentState(ApartmentState.STA);worker.Start();

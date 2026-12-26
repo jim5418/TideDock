@@ -50,7 +50,7 @@ namespace TideDock
             WindowStartupLocation = WindowStartupLocation.Manual;
             ShowActivated = ShowInTaskbar = Focusable = AllowsTransparency = false;
             Topmost = UseLayoutRounding = true;
-            Title = name + " · 窗口预览";
+            Title = name + Ui.T(" · 窗口预览"," · Window Preview");
             FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI");
             TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
             Background = Paint(dark ? 0x20242D : 0xFAFBFC);
@@ -112,7 +112,7 @@ namespace TideDock
                     if (Math.Abs(wheel) >= 120) { Turn(-Math.Sign(wheel)); wheel = 0; }
                 };
             }
-            if (pages > 1) head.Children.Add(Label(items.Count + " 个窗口", 12.5, muted));
+            if (pages > 1) head.Children.Add(Label(items.Count + Ui.T(" 个窗口"," windows"), 12.5, muted));
             RenderPage();
             SourceInitialized += delegate
             {
@@ -197,7 +197,7 @@ namespace TideDock
                             text = text.Substring(0,text.Length - suffix.Length).TrimEnd();
                     }
                 }
-                if (text.Length == 0) text = String.IsNullOrWhiteSpace(name) ? "窗口" : name;
+                if (text.Length == 0) text = String.IsNullOrWhiteSpace(name) ? Ui.T("窗口","Window") : name;
                 labels[i] = text;
                 int count;
                 counts.TryGetValue(text, out count);
@@ -246,8 +246,9 @@ namespace TideDock
             var close=Interactive(cross,delegate{ StopPeek(); if(RequestClose!=null)RequestClose(item.Handle); },true);
             close.Width=28;close.Height=26;close.Margin=new Thickness(3,0,0,0);
             close.VerticalAlignment=VerticalAlignment.Center;
-            close.ToolTip="关闭此窗口";
-            System.Windows.Automation.AutomationProperties.SetName(close,"关闭此窗口");
+            string closeLabel=Ui.T("关闭此窗口","Close window");
+            close.ToolTip=closeLabel;
+            System.Windows.Automation.AutomationProperties.SetName(close,closeLabel);
             close.MouseEnter+=delegate{cross.Stroke=Brushes.White;};
             close.MouseLeave+=delegate{cross.Stroke=muted;};
             DockPanel.SetDock(close,Dock.Right);
@@ -297,8 +298,9 @@ namespace TideDock
                         VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center
                     };
                     var find = Interactive(search, searchTabs);
-                    find.ToolTip = "搜索标签页";
-                    System.Windows.Automation.AutomationProperties.SetName(find, "搜索标签页");
+                    string searchLabel=Ui.T("搜索标签页","Search Tabs");
+                    find.ToolTip = searchLabel;
+                    System.Windows.Automation.AutomationProperties.SetName(find, searchLabel);
                     find.Width = find.Height = 26;
                     DockPanel.SetDock(find, Dock.Right);
                     rowHeader.Children.Add(find);
@@ -310,7 +312,7 @@ namespace TideDock
                 stack.Children.Add(rowHeader);
                 // The title is always visible once. Failed DWM registrations
                 // leave a simple action instead of another label or card.
-                var fallback = Label("点击打开窗口", 12, muted);
+                var fallback = Label(Ui.T("点击打开窗口","Open window"), 12, muted);
                 fallback.HorizontalAlignment = HorizontalAlignment.Center;
                 var target = new Border { Child = fallback };
                 targets.Add(target);

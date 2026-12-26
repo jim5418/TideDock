@@ -16,12 +16,13 @@ namespace TideDock {
         readonly TextBox hex;
         readonly Button apply;
         readonly List<Action> refreshers=new List<Action>();
-        Action<string> commit;
+        Action<Color> commit;
         Button opener;
         double hue,sat,val;
         bool syncing;
         static readonly string[] palette={"#FFFFFF","#212634","#C4DFFF","#CFC4F8","#A9E4D5","#FFCAB2"};
         static readonly string[] names={"雪白","午夜","晴空","薰衣草","薄荷","蜜桃"};
+        static readonly string[] englishNames={"Snow","Midnight","Sky","Lavender","Mint","Peach"};
 
         internal SurfacePicker(Window window){
             owner=window;
@@ -32,6 +33,8 @@ namespace TideDock {
             marker=(Ellipse)owner.FindName("ColorMarker");
             hueMarker=(Ellipse)owner.FindName("HueMarker");
             hex=(TextBox)owner.FindName("ColorHex");
+            hex.ToolTip=Ui.T("输入 6 位色值，如 #D5E7FF","Enter six hex digits, such as #D5E7FF");
+            AutomationProperties.SetName(hex,Ui.T("十六进制颜色","Hex color"));
             apply=(Button)owner.FindName("ColorApply");
             hex.TextChanged+=delegate{
                 if(syncing)return;
@@ -78,7 +81,7 @@ namespace TideDock {
         }
         internal void Bind(string id,Func<string> choice,Func<Color> background,Action<string> write){
             var strip=(StackPanel)owner.FindName(id+"Colors");
-            var auto=Add(strip,id+"Auto","跟随 Windows 系统浅色或深色模式");
+            var auto=Add(strip,id+"Auto",Ui.T("跟随 Windows 系统浅色或深色模式","Follow Windows light or dark mode"));
             auto.Width=86;
             auto.Margin=new Thickness(0,0,5,0);
             auto.FontSize=12.5;
@@ -86,14 +89,14 @@ namespace TideDock {
             var half=new LinearGradientBrush(Colors.White,Color.FromRgb(38,51,74),0);
             half.GradientStops[0].Offset=half.GradientStops[1].Offset=.5;
             label.Children.Add(new Ellipse{Fill=half,Stroke=Brush("#8595AD"),Width=14,Height=14,Margin=new Thickness(0,0,5,0)});
-            label.Children.Add(new TextBlock{Text="跟随系统",VerticalAlignment=VerticalAlignment.Center});
+            label.Children.Add(new TextBlock{Text=Ui.T("跟随系统","System"),VerticalAlignment=VerticalAlignment.Center});
             auto.Content=label;
             auto.Click+=delegate{if(choice()!="")write("");};
             var buttons=new Button[palette.Length];
             var marks=new TextBlock[palette.Length];
             for(int i=0;i<palette.Length;i++){
                 string value=palette[i];
-                Button b=buttons[i]=Add(strip,id+"Swatch"+i,names[i]+"  "+value);
+                Button b=buttons[i]=Add(strip,id+"Swatch"+i,Ui.T(names[i],englishNames[i])+"  "+value);
                 var color=Brush(value);
                 var circle=Circle(b,color);
                 marks[i]=new TextBlock{Text="\uE73E",FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=12,
@@ -102,26 +105,11 @@ namespace TideDock {
                 circle.Child=marks[i];
                 b.Click+=delegate{if(choice()!=value)write(value);};
             }
-            var custom=Add(strip,id+"Custom","自定义颜色");
-            var spectrum=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.9,1)};
-            string[] stops={"#0CBBE9","#527EFF","#B653EC","#FF6491","#FFB529"};
-            for(int i=0;i<stops.Length;i++)spectrum.GradientStops.Add(new GradientStop(Brush(stops[i]).Color,i*.25));
-            var customChip=Circle(custom,spectrum);
-            var plus=new Path{Data=Geometry.Parse("M0,5 H10 M5,0 V10"),StrokeThickness=1.6,
-                StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
-                HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
-            customChip.Child=plus;
-            custom.Click+=delegate{
-                opener=custom;
-                commit=write;
-                ((TextBlock)owner.FindName("ColorTitle")).Text=id=="Menu"?"菜单栏颜色":"Dock 底板颜色";
-                body.IsEnabled=false;
-                overlay.Visibility=Visibility.Visible;
-                hue=215.0/360;
-                SetColor(background(),true);
-                hex.Focus();hex.SelectAll();
-            };
-
+            BindSpectrum(id,strip,()=>id=="Menu"?Ui.T("菜单栏颜色","Menu Bar color"):Ui.T("Dock 底板颜色","Dock background"),
+                background,()=>choice()!=""&&Array.IndexOf(palette,choice())<0,c=>{
+                    var value=ShellColors.Hex(c);
+                    if(choice()!=value)write(value);
+                });
             var line=Brush("#D3DDE8");
             var text=Brush("#273C57");
             refreshers.Add(delegate{
@@ -137,12 +125,51 @@ namespace TideDock {
                     buttons[i].BorderBrush=i==selected?blue:Brushes.Transparent;
                     marks[i].Visibility=i==selected?Visibility.Visible:Visibility.Hidden;
                 }
-                bool other=!follow&&selected<0;
-                custom.BorderBrush=other?blue:Brushes.Transparent;
-                customChip.Background=other?(Brush)Brush(value):spectrum;
-                plus.Stroke=other&&!ShellColors.LightInk(background())?text:Brushes.White;
-                custom.ToolTip="自定义颜色  "+ShellColors.Hex(background());
             });
+        }
+        internal void BindCustom(string id,StackPanel strip,Func<int> read,Action<int> commit){
+            Func<Color> current=delegate{
+                int i=read();
+                if(i==-1&&owner.Resources.Contains("PaletteIndex"))i=(int)owner.Resources["PaletteIndex"];
+                return TidePalette.Accent(i);
+            };
+            BindSpectrum(id,strip,()=>id=="MenuTint"?Ui.T("菜单栏动效颜色","Menu Bar effect color"):
+                Ui.T("Dock 点缀色","Dock accent"),current,()=>TidePalette.IsCustom(read()),c=>{
+                    int value=TidePalette.Custom(c);
+                    if(read()!=value)commit(value);
+                });
+        }
+        void BindSpectrum(string id,StackPanel strip,Func<string> title,Func<Color> current,Func<bool> selected,Action<Color> write){
+            var custom=Add(strip,id+"Custom",Ui.T("自定义颜色","Custom color"));
+            var spectrum=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.9,1)};
+            string[] stops={"#0CBBE9","#527EFF","#B653EC","#FF6491","#FFB529"};
+            for(int i=0;i<stops.Length;i++)spectrum.GradientStops.Add(new GradientStop(Brush(stops[i]).Color,i*.25));
+            spectrum.Freeze();
+            var chip=Circle(custom,spectrum);
+            var plus=new Path{Data=Geometry.Parse("M0,5 H10 M5,0 V10"),StrokeThickness=1.6,
+                StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
+                HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+            chip.Child=plus;
+            Action refresh=delegate{
+                Color c=current();
+                bool active=selected();
+                custom.BorderBrush=active?(Brush)owner.Resources["Blue"]:Brushes.Transparent;
+                chip.Background=active?(Brush)TidePalette.Ink(c):spectrum;
+                plus.Stroke=active&&!ShellColors.LightInk(c)?Brushes.Black:Brushes.White;
+                custom.ToolTip=Ui.T("自定义颜色","Custom color")+"  "+ShellColors.Hex(c);
+            };
+            refreshers.Add(refresh);
+            refresh();
+            custom.Click+=delegate{
+                opener=custom;
+                commit=delegate(Color c){write(c);refresh();};
+                ((TextBlock)owner.FindName("ColorTitle")).Text=title();
+                body.IsEnabled=false;
+                overlay.Visibility=Visibility.Visible;
+                hue=215.0/360;
+                SetColor(current(),true);
+                hex.Focus();hex.SelectAll();
+            };
         }
         internal void Refresh(){foreach(var refresh in refreshers)refresh();}
         internal bool HandleKey(Key key){
@@ -162,11 +189,11 @@ namespace TideDock {
             overlay.Visibility=Visibility.Collapsed;
             body.IsEnabled=true;
             opener.Focus();
-            if(accept)save(ShellColors.Hex(c));
+            if(accept)save(c);
         }
         void Validate(bool valid){
             apply.IsEnabled=valid;
-            ((TextBlock)owner.FindName("ColorError")).Text=valid?"":"输入 6 位十六进制色值，如 #20304A";
+            ((TextBlock)owner.FindName("ColorError")).Text=valid?"":Ui.T("输入 6 位十六进制色值，如 #20304A","Enter six hex digits, such as #20304A");
             ((Border)owner.FindName("HexOutline")).BorderBrush=Brush(valid?"#D3DDE8":"#E3737B");
         }
         void SetColor(Color c,bool rewrite){

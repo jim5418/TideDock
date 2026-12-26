@@ -227,13 +227,21 @@ namespace TideDock {
             }
         }
         FormattedText Text(string text,double size,Brush brush){
-            return new FormattedText(text,CultureInfo.GetCultureInfo("zh-CN"),FlowDirection.LeftToRight,
+            return new FormattedText(text,CultureInfo.GetCultureInfo(Ui.T("zh-CN","en-US")),FlowDirection.LeftToRight,
                 new Typeface(new FontFamily("Segoe UI, Microsoft YaHei UI"),FontStyles.Normal,FontWeights.Medium,FontStretches.Normal),size,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip);
         }
         // Cache each static icon face once. Motion draws one textured rectangle;
         // indicators and badges stay live and independent of the base texture.
         sealed class Face { public BitmapSource Source, Image; }
         readonly Dictionary<string,Face> faces=new Dictionary<string,Face>();
+        internal void RefreshLabels(){
+            cachedLabel=null;
+            // Only a missing icon can have a localized initial baked into its face.
+            foreach(var item in catalog.Items)
+                if(item.Icon==null&&item.Key!="#start"&&item.Key!="#desktop")faces.Remove(item.Key);
+            PrepareFaces();
+            InvalidateVisual();
+        }
         void PrepareFaces(){
             if(faces.Count>90)faces.Clear();
             foreach(var item in catalog.Items){
@@ -319,7 +327,7 @@ namespace TideDock {
                 d.DrawImage(b,new Rect(rect.X+(s-w)*.5,rect.Y+(s-h)*.5,w,h));
                 if(full)d.Pop();
             } else {
-                var t=Text(item.Pin.Name.Substring(0,1).ToUpperInvariant(),s*.52,B("2464CD"));
+                    var t=Text(item.DisplayName.Substring(0,1).ToUpperInvariant(),s*.52,B("2464CD"));
                 d.DrawText(t,new Point(rect.X+(s-t.Width)*.5,rect.Y+(s-t.Height)*.5));
             }
             if(tile)Round(d,Grow(rect,-.4,0),radius-.4,null,"88FFFFFF/11FFFFFF/1A223556",.8);
@@ -385,7 +393,7 @@ namespace TideDock {
                 }
             }else if((FileHint!=null||P.Labels)&&hot>=0&&hot<Count&&reveal>.73&&!Compact&&!NoLabel) {
                 var item=catalog.Items[hot];
-                string label=FileHint??item.Pin.Name;
+                string label=FileHint??item.DisplayName;
                 if(label.Length>34)label=label.Substring(0,32)+"…";
                 if(cachedLabel==null||previousLabel!=label){
                     previousLabel=label;cachedLabel=Text(label,13,B("FFFFFF"));

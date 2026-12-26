@@ -15,7 +15,7 @@ using System.Diagnostics;
 [assembly: AssemblyTitle("TideDock")]
 [assembly: AssemblyProduct("TideDock")]
 [assembly: AssemblyDescription("潮汐程序坞")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
 
 namespace TideDock {
     static class Native {
@@ -101,12 +101,13 @@ namespace TideDock {
                     app.Exit+=delegate{main.Cleanup();};
                     main.Begin(args);
                     app.Run();
-                }catch(Exception ex){Error(ex);Taskbar.Stop();MessageBox.Show("潮汐程序坞启动失败。"+Environment.NewLine+ex.Message,"TideDock");}
+                }catch(Exception ex){Error(ex);Taskbar.Stop();MessageBox.Show(Ui.T("潮汐程序坞启动失败。","TideDock couldn't start.")+Environment.NewLine+ex.Message,"TideDock");}
                 finally{Taskbar.Stop();single.ReleaseMutex();}
             }
         }
         static void Preview(string path){
             var p=Preferences.Read();
+            Ui.Initialize(p);
             var c=new Catalog(p);c.Rebuild(Tasks.Scan());
             var s=new Shelf(c);
             StatusArea.PreparePreview(p);

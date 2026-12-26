@@ -20,7 +20,7 @@ namespace TideDock {
                 "older preferences keep existing values and start with classic styling");
 
             // Exercise the two in-place normalizations used by Preferences.Read, entirely in memory.
-            var invalid=parse("<Preferences><DockStyle>-1</DockStyle><Accent>10</Accent>"+
+            var invalid=parse("<Preferences><DockStyle>-1</DockStyle><Accent>12</Accent>"+
                 "<ClickEffect>-1</ClickEffect><HoverGlow>true</HoverGlow><FavoriteStyle>"+
                 "<DockStyle>4</DockStyle><Accent>-1</Accent><ClickEffect>4</ClickEffect>"+
                 "<TitlesBelow>true</TitlesBelow></FavoriteStyle></Preferences>");
@@ -52,7 +52,7 @@ namespace TideDock {
                         find("ResetLook").Visibility==(page=="Look"?Visibility.Visible:Visibility.Collapsed)&&
                         find("ResetMenu").Visibility==(page=="Menu"?Visibility.Visible:Visibility.Collapsed)&&
                         find("StyleTools").Visibility==(page=="Styles"?Visibility.Visible:Visibility.Collapsed)&&
-                        find("TryHint").Visibility==find("StyleTools").Visibility,
+                        w.FindName("TryHint")==null&&w.FindName("ThemeHint")==null,
                         "settings navigation shows only "+page+" and its actions without saving");
                 };
                 // Check what the apply callback actually received, including unrelated preferences.

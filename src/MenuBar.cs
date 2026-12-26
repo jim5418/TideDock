@@ -28,6 +28,8 @@ namespace TideDock {
         SelectionBrushes(int index,bool dark){
             this.index=index;
             Color hue=TidePalette.Accent(index);
+            if(!dark&&Math.Min(hue.R,Math.Min(hue.B,hue.G))>212)hue=Color.FromRgb(100,106,118);
+            if(dark&&Math.Max(hue.R,Math.Max(hue.B,hue.G))<46)hue=Color.FromRgb(152,158,170);
             Hover=Brush(hue,dark?58:32);
             Pressed=Brush(hue,dark?86:50);
             // Keep small strokes readable even with gold or violet selected.
@@ -42,9 +44,21 @@ namespace TideDock {
 
     internal sealed class MenuSignals : FrameworkElement {
         static readonly Pen darkSearch=SearchPen("FFFFFF"),lightSearch=SearchPen("101928");
+        string[] tips;
+        internal void ReloadLanguage(){
+            tips=Ui.English?new[]{"Hidden icons","Quick settings","Notifications and calendar","Search Windows"}
+                           :new[]{"隐藏的图标","快捷设置","通知与日历","搜索 Windows"};
+            ResetHover();
+        }
+        const double SearchWidth=30;
         readonly Preferences pref;
         readonly Action<int> invoke;
         int hover=-1;
+        Action<Rect,bool> interaction;
+        internal event Action<Rect,bool> Interaction {
+            add {interaction+=value;if(hover>=0)InvalidateVisual();}
+            remove {interaction-=value;if(hover>=0)InvalidateVisual();}
+        }
         public const int Search=3;
         static Pen SearchPen(string hex){
             var pen=new Pen(MenuBarWindow.BrushOf(hex),1.4){EndLineCap=PenLineCap.Round};
@@ -52,37 +66,55 @@ namespace TideDock {
             return pen;
         }
         public MenuSignals(Preferences p,Action<int> onClick){
-            pref=p; invoke=onClick;
+            pref=p; invoke=onClick; ReloadLanguage();
             HorizontalAlignment=HorizontalAlignment.Right;
             Margin=new Thickness(0,0,9,0);
-            MouseMove+=delegate(object sender,MouseEventArgs e){Highlight(Hit(e.GetPosition(this)));};
-            MouseLeave+=delegate{Highlight(-1);};
+            MouseEnter+=TrackPointer;
+            MouseMove+=TrackPointer;
+            MouseLeave+=delegate{ResetHover();};
             MouseLeftButtonDown+=delegate(object sender,MouseButtonEventArgs e){
                 int part=Hit(e.GetPosition(this));
-                if(part>=0){e.Handled=true; invoke(part);}
+                if(part<0)return;
+                e.Handled=true;
+                Highlight(part,true);
+                invoke(part);
             };
         }
-        public Rect Area {get{return new Rect(30,0,Math.Max(0,ActualWidth-30),ActualHeight);}}
-        public int Hit(Point pt){
-            if(!new Rect(RenderSize).Contains(pt))return -1;
-            return pt.X<30 ? Search : StatusArea.MenuHit(Area,pt,pref);
+        public Rect Area {get{return new Rect(SearchWidth,0,Math.Max(0,ActualWidth-SearchWidth),ActualHeight);}}
+        internal Rect BoundsFor(int part){
+            if(ActualWidth<=0||ActualHeight<=0)return Rect.Empty;
+            if(part==Search)return new Rect(0,0,Math.Min(SearchWidth,ActualWidth),ActualHeight);
+            return StatusArea.MenuBounds(Area,part,pref);
         }
-        void Highlight(int part){
-            if(hover==part)return;
-            hover=part;
-            ToolTip=part<0?null:new[]{"隐藏的图标","快捷设置","通知与日历","搜索 Windows"}[part];
-            InvalidateVisual();
+        public int Hit(Point pt){
+            if(ActualWidth<=0||ActualHeight<=0||!new Rect(RenderSize).Contains(pt))return -1;
+            return pt.X<SearchWidth||ActualWidth<=SearchWidth ? Search : StatusArea.MenuHit(Area,pt,pref);
+        }
+        void TrackPointer(object sender,MouseEventArgs e){Highlight(Hit(e.GetPosition(this)),false);}
+        internal void ResetHover(){Highlight(-1,false);}
+        void Highlight(int part,bool click){
+            if(hover==part&&!click)return;
+            if(hover!=part){
+                hover=part;
+                ToolTip=part<0?null:tips[part];
+                if(interaction==null)InvalidateVisual();
+            }
+            if(interaction!=null)interaction(part<0?Rect.Empty:BoundsFor(part),click);
         }
         protected override void OnRender(DrawingContext d){
             d.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
             if(ActualHeight<=4)return;
             double y=ActualHeight*.5;
-            if(hover==Search)d.DrawRoundedRectangle(SelectionBrushes.For(pref.Accent,pref.MenuDark).Hover,
-                null,new Rect(1,1,28,ActualHeight-2),4,4);
+            int localHover=interaction==null?hover:-1;
+            if(localHover==Search&&ActualWidth>2){
+                var box=BoundsFor(Search);
+                box.Inflate(-1,-1);
+                d.DrawRoundedRectangle(SelectionBrushes.For(pref.MenuTint,pref.MenuDark).Hover,null,box,4,4);
+            }
             var line=pref.MenuDark?darkSearch:lightSearch;
             d.DrawEllipse(null,line,new Point(13.65,y-1.35),5,5);
             d.DrawLine(line,new Point(17.25,y+2.25),new Point(21.25,y+6.25));
-            StatusArea.DrawMenu(d,Area,pref,hover);
+            StatusArea.DrawMenu(d,Area,pref,localHover);
         }
     }
 
@@ -90,6 +122,7 @@ namespace TideDock {
         readonly Preferences pref;
         internal readonly Grid bar;
         internal readonly MenuSignals signals;
+        internal readonly MenuMotion motion;
         readonly Menu headings;
         readonly TextBlock title;
         readonly MenuItem system,app,file,edit,places,windows,help;
@@ -108,14 +141,16 @@ namespace TideDock {
         internal MenuBarWindow(Preferences p,WindowOrder order=null){
             pref=p;
             ordering=order??new WindowOrder();
-            Title="TideDock · 菜单栏";
             ShowInTaskbar=false; WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize;
             ShowActivated=false; Topmost=true; AllowsTransparency=true; Background=Brushes.Transparent;
             WindowStartupLocation=WindowStartupLocation.Manual;
             Left=Top=0; Height=pref.MenuHeight;Width=SystemParameters.PrimaryScreenWidth;
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("MenuBar.xaml"))
                 Content=bar=(Grid)XamlReader.Load(stream);
-            signals=new MenuSignals(p,i=>Status(i));
+            motion=new MenuMotion(p);
+            bar.Children.Insert(0,motion);
+            signals=new MenuSignals(p,i=>{if(Status!=null)Status(i);});
+            signals.Interaction+=(bounds,pulse)=>motion.Aim(SignalBounds(bounds),pulse);
             bar.Children.Add(signals);
             headings=(Menu)bar.FindName("Headings");
             title=(TextBlock)bar.FindName("ApplicationName");
@@ -133,19 +168,72 @@ namespace TideDock {
                 if(e.Key==Key.Escape)ReturnWhenClosed();
             };
             ApplyPreferences();
-            SetContext(null,"桌面",new List<TaskItem>());
+            ReloadLanguage();
+        }
+        internal void ReloadLanguage(){
+            Title=Ui.T("TideDock · 菜单栏","TideDock · Menu Bar");
+            signals.ReloadLanguage();
+            signals.InvalidateVisual();
+            motion.Reset();
+            system.Items.Clear();places.Items.Clear();help.Items.Clear();app.Items.Clear();
+            file.Header=Ui.T("文件","File");edit.Header=Ui.T("编辑","Edit");
+            places.Header=Ui.T("前往","Go");windows.Header=Ui.T("窗口","Window");help.Header=Ui.T("帮助","Help");
+            prior=IntPtr.Zero;priorPid=0;lastSnapshot=null;
+            SetContext(null,Ui.T("桌面","Desktop"),new List<TaskItem>());
+        }
+        Rect SignalBounds(Rect r){
+            if(!r.IsEmpty)r.Location=signals.TranslatePoint(r.Location,bar);
+            return r;
+        }
+        Rect HeadingBounds(MenuItem item){
+            if(item.Visibility!=Visibility.Visible||item.ActualWidth<1||item.ActualHeight<1)return Rect.Empty;
+            return new Rect(item.TranslatePoint(new Point(),bar),item.RenderSize);
+        }
+        internal Rect PreviewBounds(Point pt,out bool heading){
+            heading=false;
+            int part=signals.Hit(bar.TranslatePoint(pt,signals));
+            if(part>=0)return SignalBounds(signals.BoundsFor(part));
+            foreach(MenuItem item in headings.Items){
+                Rect r=HeadingBounds(item);
+                if(r.Contains(pt)){heading=true;return r;}
+            }
+            return Rect.Empty;
+        }
+        internal void AnimateSheet(UIElement sheet){
+            if(!pref.AnimateMenu||pref.MenuOpenEffect==2)return;
+            var length=TimeSpan.FromMilliseconds(110);
+            if(pref.MenuOpenEffect==0){
+                var shift=new TranslateTransform();
+                sheet.RenderTransform=shift;
+                shift.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(-4,0,length){
+                    EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop
+                });
+            }
+            sheet.BeginAnimation(OpacityProperty,new DoubleAnimation(.66,1,length){FillBehavior=FillBehavior.Stop});
         }
         MenuItem Heading(string id){
             var item=(MenuItem)bar.FindName(id+"Menu");
-            item.SubmenuOpened+=delegate{
-                if(!SystemParameters.ClientAreaAnimation||pref.ClickEffect==StyleOptions.Still||item.Template==null)return;
-                var popup=item.Template.FindName("PART_Popup",item) as System.Windows.Controls.Primitives.Popup;
-                if(popup!=null&&popup.Child!=null)
-                    popup.Child.BeginAnimation(OpacityProperty,new DoubleAnimation(.84,1,TimeSpan.FromMilliseconds(70)){
-                        FillBehavior=FillBehavior.Stop
-                    });
+            Action highlight=delegate{
+                if(!disposing)motion.Aim(HeadingBounds(item),false,item.IsSubmenuOpen);
             };
-            item.SubmenuClosed+=delegate{ReturnWhenClosed();};
+            Action leave=delegate{
+                if(!disposing&&!item.IsSubmenuOpen&&!item.IsMouseOver&&!item.IsKeyboardFocused&&!MenuOpen)
+                    motion.Aim(Rect.Empty);
+            };
+            item.MouseEnter+=delegate{highlight();};
+            item.MouseLeave+=delegate{leave();};
+            item.GotKeyboardFocus+=delegate{if(item.IsKeyboardFocused)highlight();};
+            item.LostKeyboardFocus+=delegate{leave();};
+            item.SubmenuOpened+=delegate{
+                motion.Aim(HeadingBounds(item),true,true);
+                if(item.Template==null)return;
+                var popup=item.Template.FindName("PART_Popup",item) as System.Windows.Controls.Primitives.Popup;
+                if(popup!=null&&popup.Child!=null)AnimateSheet(popup.Child);
+            };
+            item.SubmenuClosed+=delegate{
+                if(item.IsMouseOver)highlight();else leave();
+                ReturnWhenClosed();
+            };
             return item;
         }
         public bool MenuOpen {get{return headings.Items.OfType<MenuItem>().Any(m=>m.IsSubmenuOpen);}}
@@ -173,7 +261,7 @@ namespace TideDock {
                 if(active!=null)list=fresh;
             }
             prior=fg; priorPid=pid;
-            SetContext(active,ownPanel?"TideDock":desktop?"桌面":active!=null?active.Name:"Windows",list);
+            SetContext(active,ownPanel?"TideDock":desktop?Ui.T("桌面","Desktop"):active!=null?active.Name:"Windows",list);
         }
         IntPtr OnMessage(IntPtr hwnd,int msg,IntPtr w,IntPtr l,ref bool handled){
             if(msg==0x21){ // WM_MOUSEACTIVATE: allow keyboard traversal of menus, not status clicks.
@@ -202,8 +290,10 @@ namespace TideDock {
             // bounds, while a detached preview can size itself immediately.
             if(reservation==null)Height=pref.MenuHeight;
             bar.Resources["BarHeight"]=pref.MenuHeight;
+            signals.ResetHover();
+            motion.Configure();
             bool dark=pref.MenuDark;
-            var selected=SelectionBrushes.For(pref.Accent,dark);
+            var selected=SelectionBrushes.For(pref.MenuTint,dark);
             bar.Resources["Ink"]=BrushOf(dark?"FFFFFF":"101928");
             bar.Resources["Hover"]=selected.Hover;
             bar.Resources["ActiveWash"]=selected.Pressed;
@@ -225,14 +315,19 @@ namespace TideDock {
             signals.InvalidateVisual();
             double space=Math.Max(0,width-signals.Width-22);
             headings.MaxWidth=space;
-            title.MaxWidth=Math.Min(178,Math.Max(36,space-306));
+
             // Remove optional headings before the two groups could overlap.
             bool shortcuts=target!=null&&SupportsFiles(target.Key);
             file.Visibility=edit.Visibility=shortcuts&&space>=366?Visibility.Visible:Visibility.Collapsed;
             help.Visibility=space>=(shortcuts&&space>=366?366:265)?Visibility.Visible:Visibility.Collapsed;
             places.Visibility=space>=210?Visibility.Visible:Visibility.Collapsed;
             windows.Visibility=space>=158?Visibility.Visible:Visibility.Collapsed;
-            app.Visibility=space>=99?Visibility.Visible:Visibility.Collapsed;
+            app.Visibility=space>=98?Visibility.Visible:Visibility.Collapsed;
+            // Save room for the headings actually present, including narrow preview strips.
+            double reserved=50+(file.Visibility==Visibility.Visible?88:0)
+                +(help.Visibility==Visibility.Visible?47:0)+(places.Visibility==Visibility.Visible?44:0)
+                +(windows.Visibility==Visibility.Visible?(Ui.English?65:44):0);
+            title.MaxWidth=Math.Min(178,Math.Max(36,space-reserved));
         }
         public bool Attach(double dpi){
             if(reservation==null){
@@ -269,6 +364,7 @@ namespace TideDock {
         public void Detach(){
             if(disposing)return;
             disposing=true;
+            motion.Reset();
             if(reservation!=null)reservation.Dispose();
             Close();
         }

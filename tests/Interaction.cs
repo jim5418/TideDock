@@ -88,7 +88,7 @@ namespace TideDock {
             finally{w.Cleanup();app.Shutdown();}
         }
         static int CountCloseButtons(DependencyObject parent){
-            int count=System.Windows.Automation.AutomationProperties.GetName(parent)=="关闭此窗口"?1:0;
+            int count=System.Windows.Automation.AutomationProperties.GetName(parent)==Ui.T("关闭此窗口","Close window")?1:0;
             for(int i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++)count+=CountCloseButtons(VisualTreeHelper.GetChild(parent,i));
             return count;
         }
@@ -314,9 +314,13 @@ namespace TideDock {
             TestValueReset();
             TestWindowOrder();
             TestSectionOrder();
+            TestSettingsEntry();
             TestStyles();
             TestActiveMarker();
             TestGallery();
+            TestThemeSwitch();
+            TestMenuSignalBounds();
+            TestPersonalization();
             TestMenuStatus();
             TestSurfaceColors();
             TestColorPanel();

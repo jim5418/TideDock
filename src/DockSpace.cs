@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
@@ -37,11 +37,12 @@ namespace TideDock
         }
 
         internal static bool Clear(IntPtr foreground, IntPtr dock, List<TaskItem> windows,
-            double screen, double bottom, double dpi, double width, double height)
+            double screen, double bottom, double dpi, double width, double height, TaskItem settings=null)
         {
             var area = Footprint(screen, bottom, dpi, width, height);
             // The focused window can be newer than the last catalog refresh.
             if (foreground != dock && Covers(foreground, area)) return false;
+            if (settings!=null && settings.Handle!=foreground && Covers(settings.Handle, area)) return false;
             for (int i = 0; i < windows.Count; i++)
             {
                 var h = windows[i].Handle;

@@ -27,8 +27,10 @@ namespace TideDock {
         bool redrawNotices;
         readonly DispatcherTimer timer=new DispatcherTimer(DispatcherPriority.Input);
         Forms.NotifyIcon tray;
+        Forms.ToolStripItem traySettings,trayReveal,trayQuit;
         Drawing.Icon trayIcon;
         Window panel;
+        WindowState panelRestoreState;
         IntPtr hwnd,previous;
         double dpi,baseY,until,block,lastTime,edgeSince=-1,leaveAt=-1000,lastScan,checkAt;
         double Now {get{return clock.Elapsed.TotalMilliseconds;}}
@@ -40,7 +42,7 @@ namespace TideDock {
         public DockWindow(){
             WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;ShowInTaskbar=false;
             AllowsTransparency=true;Background=Brushes.Transparent;ShowActivated=false;
-            Topmost=true;Title="TideDock · 程序坞";Width=SystemParameters.PrimaryScreenWidth;Height=242;
+            Topmost=true;Title="TideDock";Width=SystemParameters.PrimaryScreenWidth;Height=242;
             Left=0;Top=SystemParameters.PrimaryScreenHeight-Height;
             catalog=new Catalog(p);shelf=new Shelf(catalog);
             Content=shelf;AllowDrop=true;
@@ -56,6 +58,7 @@ namespace TideDock {
             Closing+=delegate { Cleanup();if(!exiting)Application.Current.Shutdown(); };
         }
         public void Begin(string[] args) {
+            Ui.Initialize(p);
             LoginStartup.OnLaunch(p,args);
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             Native.SetWindowLong(hwnd,-20,(Native.GetWindowLong(hwnd,-20)|0x80)&~0x40000);
@@ -64,13 +67,15 @@ namespace TideDock {
             hotkey=Native.RegisterHotKey(hwnd,1,0x4003,0x20);
             Native.RegisterHotKey(hwnd,2,0x4003,0x7B);
             trayIcon=Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            tray=new Forms.NotifyIcon{Icon=trayIcon,Text="TideDock  ·  潮汐程序坞",Visible=true};
+            tray=new Forms.NotifyIcon{Icon=trayIcon};
             var menu=new Forms.ContextMenuStrip(){ShowImageMargin=false,Font=new Drawing.Font("Microsoft YaHei UI",10)};
-            menu.Items.Add("程序坞设置…",null,delegate{Settings();});
-            menu.Items.Add("显示程序坞",null,delegate{Reveal();});
+            traySettings=menu.Items.Add("",null,delegate{Settings();});
+            trayReveal=menu.Items.Add("",null,delegate{Reveal();});
             menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("退出并恢复 Windows 任务栏",null,delegate{Quit();});
+            trayQuit=menu.Items.Add("",null,delegate{Quit();});
             tray.ContextMenuStrip=menu;
+            RefreshLanguage();
+            tray.Visible=true;
             tray.MouseClick+=delegate(object o,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)Settings();};
             notices=new Attention(hwnd);
             shelf.Badge=BadgeFor;
@@ -85,6 +90,20 @@ namespace TideDock {
             if(args.Contains("--settings"))Dispatcher.BeginInvoke((Action)Settings);
             if(args.Contains("--show"))Dispatcher.BeginInvoke((Action)Reveal);
             UpdateFrame();
+        }
+        private void RefreshLanguage(){
+            Title=Ui.T("TideDock · 程序坞","TideDock · Dock");
+            if(tray!=null){
+                tray.Text=Ui.T("TideDock  ·  潮汐程序坞","TideDock");
+                traySettings.Text=Ui.T("程序坞设置…","Dock Settings…");
+                trayReveal.Text=Ui.T("显示程序坞","Show Dock");
+                trayQuit.Text=Ui.T("退出并恢复 Windows 任务栏","Quit and Restore Windows Taskbar");
+            }
+            if(catalog.Items.Count>0){
+                ClosePicker();
+                catalog.Rebuild();
+                shelf.RefreshLabels();
+            }
         }
         void LayoutScreen() {
             if(pressed>=0)EndDrag();
@@ -104,11 +123,31 @@ namespace TideDock {
                     taken=Taskbar.Start();
                     if(!taken) {
                         p.Manage=false;
-                        tray.ShowBalloonTip(4000,"TideDock","Windows 任务栏保持原设置。程序坞已切换为并存模式。",Forms.ToolTipIcon.Info);
+                        tray.ShowBalloonTip(4000,"TideDock",Ui.T("Windows 任务栏保持原设置。程序坞已切换为并存模式。",
+                            "TideDock will run alongside the Windows taskbar. Your taskbar settings have not changed."),Forms.ToolTipIcon.Info);
                     }
                 }else{Taskbar.Stop();taken=false;}
             }
             LayoutScreen();
+        }
+        void TrackSettingsWindow(){
+            if(exiting||cleaned)return;
+            if(pressed>=0)EndDrag();
+            ClosePicker();
+            selected=-1;shelf.Peek=-1;
+            if(panel==null)catalog.SettingsWindow=null;
+            else{
+                var handle=new WindowInteropHelper(panel).Handle;
+                uint pid;
+                Native.GetWindowThreadProcessId(handle,out pid);
+                catalog.SettingsWindow=new TaskItem{
+                    Handle=handle,ProcessId=pid,Key="#settings",Title=panel.Title,
+                    Name=Ui.T("程序坞设置","Dock Settings"),Path=System.Reflection.Assembly.GetExecutingAssembly().Location
+                };
+            }
+            catalog.Rebuild();
+            shelf.Reset(Width);
+            checkAt=0;
         }
         void Settings(){
             if(exiting)return;
@@ -121,11 +160,18 @@ namespace TideDock {
                     catalog.Rebuild();
                     Configure();saveAfter=Now+230;
                     until=Now+1200;checkAt=0;block=0;waitAway=false;
-                },Quit,hotkey,delegate{ConfigureMenuBar();saveAfter=Now+230;});
-                panel.Closed+=delegate{panel=null;until=0;FlushChanges();};
+                },Quit,hotkey,delegate{ConfigureMenuBar();saveAfter=Now+230;},SwitchLanguage);
+                panelRestoreState=WindowState.Normal;
+                panel.StateChanged+=delegate{
+                    if(panel!=null&&panel.WindowState!=WindowState.Minimized)panelRestoreState=panel.WindowState;
+                };
+                panel.Closed+=delegate{panel=null;TrackSettingsWindow();until=0;FlushChanges();};
                 panel.Show();
+                if(panel==null)return;
+                TrackSettingsWindow();
             }
-            if(panel.WindowState==WindowState.Minimized)panel.WindowState=WindowState.Normal;
+            if(!panel.IsVisible)panel.Show();
+            if(panel.WindowState==WindowState.Minimized)panel.WindowState=panelRestoreState;
             panel.Activate();
             until=Now+1500;
         }
@@ -135,7 +181,8 @@ namespace TideDock {
             try{p.Save();}
             catch(Exception ex){
                 Program.Error(ex);
-                MessageBox.Show("无法保存偏好。当前会话的修改仍然有效。","TideDock",MessageBoxButton.OK,MessageBoxImage.Warning);
+                MessageBox.Show(Ui.T("无法保存偏好。当前会话的修改仍然有效。",
+                    "TideDock couldn't save your settings. Your changes will last until you quit."),"TideDock",MessageBoxButton.OK,MessageBoxImage.Warning);
             }
         }
         void Arrived(string key){
@@ -230,6 +277,7 @@ namespace TideDock {
                         if(Native.GetWindowThreadProcessId(fg,out pid)!=0&&pid==task.ProcessId)key=task.Key;
                         break;
                     }
+                    if(catalog.SettingsWindow!=null&&catalog.SettingsWindow.Handle==fg)key="#settings";
                     shelf.SetActive(key);
                 }
                 if(menuBar!=null)ObserveMenu(fg,next,pt,now);
@@ -243,7 +291,7 @@ namespace TideDock {
                 }
                 fullscreen=p.Quiet&&!desktop&&Native.FullScreen(fg);
                 clearBelow=!desktop&&!startOpen&&p.DesktopRow&&p.Hide&&p.FreeSpace&&
-                    DockSpace.Clear(fg,hwnd,layoutWindows,Width,baseY,dpi,shelf.BaseWidth,shelf.BaseHeight);
+                    DockSpace.Clear(fg,hwnd,layoutWindows,Width,baseY,dpi,shelf.BaseWidth,shelf.BaseHeight,catalog.SettingsWindow);
             }
             bool parked=(desktop?p.DesktopRow:!p.Hide||clearBelow)||startOpen;
             double range=Math.Min(Width*.5-16,Math.Max(Width*.25,shelf.BaseWidth*.5+55));

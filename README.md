@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.8.0/TideDock-1.8.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.8.0">v1.8.0 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.0/TideDock-1.9.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.0">v1.9.0 · Release notes</a>
 </p>
 
 <p align="center">
@@ -26,17 +26,23 @@
   <img src="docs/Themes.png" width="680" alt="六套主题与程序坞预览 · TideDock theme gallery and dock preview">
 </p>
 
-打开「程序坞设置」，首页可试选 **晴海、暮樱、薄荷湾、流萤、橘子洲、极夜**。点卡片只在设置中预览，插画不会替换桌面壁纸。想让顶部菜单栏一起换色，勾选「同步菜单栏颜色」，再点 **应用主题**。点 **撤销主题** 可恢复上次应用前的外观，重启后仍可撤销一次。
+打开「程序坞设置」，在 **晴海、暮樱、薄荷湾、流萤、橘子洲、极夜** 中选一套预览。插画不会替换桌面壁纸。勾选「同步菜单栏颜色」可让顶部菜单栏一同换色，点 **应用主题** 后生效。
 
-Open **程序坞设置** (Dock settings) to preview six themes. Selecting a card changes only the preview. The illustrations leave your desktop wallpaper untouched. To include the menu bar, select **同步菜单栏颜色** (Match menu bar color) before choosing **应用主题** (Apply theme). **撤销主题** (Undo theme) restores the previous look once, even after a restart.
+- **Dock 主题**　关闭画廊右上角的开关可切回普通 Dock，重新开启可恢复主题。菜单栏底色和布局保持不变。
+- **撤销主题**　恢复上次应用主题前的外观。重启后仍可撤销一次。
+
+Open **程序坞设置** (Dock settings) to preview six themes. The illustrations leave your wallpaper untouched. To include the menu bar background, select **同步菜单栏颜色** (Match menu bar color) before choosing **应用主题** (Apply theme).
+
+- **Dock 主题** (Dock theme) at the top right switches between the regular dock and your theme. The menu bar background and layout stay the same.
+- **撤销主题** (Undo theme) restores the previous look once, even after a restart.
 
 ![TideDock hovering over sample apps and sliding out of view](docs/TideDock.gif)
 
 ## Menu Bar · 顶部菜单栏
 
-在 **程序坞设置 → Menu Bar → 系统状态位置** 选择 **顶部菜单栏**，把系统状态移到主屏顶端。应用图标留在底部。在「显示项目」里分别开关托盘、网络、音量、电量、日期和时间。首次使用默认选「底部程序坞」，升级时保留原布局。
+在 **程序坞设置 → Menu Bar → 外观 → 系统状态位置** 选择 **顶部菜单栏**，把系统状态移到主屏顶端。应用图标留在底部。在「显示项目」里分别开关托盘、网络、音量、电量、日期和时间。首次使用默认选「底部程序坞」，升级时保留原布局。
 
-Under **程序坞设置 → Menu Bar → 系统状态位置** (Settings → Menu Bar → System status location), choose **顶部菜单栏** (Top menu bar) to move system status to the top of the primary screen. App icons stay at the bottom. Use **显示项目** (Visible items) to toggle the tray, network, volume, battery, date and time. New installations default to the bottom dock. Upgrades preserve your layout.
+Under **程序坞设置 → Menu Bar → 外观 → 系统状态位置** (Settings → Menu Bar → Appearance → System status location), choose **顶部菜单栏** (Top menu bar) to move system status to the top of the primary screen. App icons stay at the bottom. Use **显示项目** (Visible items) to toggle the tray, network, volume, battery, date and time. New installations default to the bottom dock. Upgrades preserve your layout.
 
 ![顶部菜单栏 · TideDock menu bar with the active app, window menus, search and system status](docs/MenuBar.png)
 
@@ -58,18 +64,47 @@ Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each
   <img src="docs/MenuSettings.png" width="680" alt="Menu Bar 设置 · Status location, color, opacity and height">
 </p>
 
+### 菜单栏动效 · Menu bar effects
+
+![菜单栏悬停、点击与展开动效 · Menu bar hover, click and opening effects](docs/MenuEffects.gif)
+
+**Menu Bar** 默认打开「外观」。切到「动效」，在示例栏里悬停、点击，或点「演示动效」即可试用，不会启动应用。动效支持离线使用，关闭总开关或 Windows 动画后显示静态效果。
+
+**Menu Bar** opens on **外观** (Appearance). Switch to **动效** (Effects) and hover or click in the sample bar, or choose **演示动效** (Try effects) to preview the animation without launching apps. Effects work offline and stay static when you turn off the master switch or Windows animations.
+
+| 设置 · Setting | 可选项 · Options | 默认 · Default |
+| --- | --- | --- |
+| 悬停样式 · Hover | 滑块、光轨、柔光 · Slide, light trail, soft glow | 滑块 · Slide |
+| 点击反馈 · Click | 涟漪、星芒、无 · Ripple, sparkle, none | 涟漪 · Ripple |
+| 菜单展开 · Open | 轻落、淡入、无 · Glide down, fade in, none | 轻落 · Glide down |
+| 动效颜色 · Accent | 跟随 Dock、12 种预设色或自定义 · Follow Dock, 12 presets or a custom color | 跟随 Dock · Follow Dock |
+| 动效强度 · Intensity | 20–100% | 75% |
+
+**风格与动效 → 点缀色** 和 **Menu Bar → 动效 → 动效颜色** 都有 12 种预设色，含纯黑和纯白。点 **＋** 可调色相、饱和度、明暗，或输入 HEX 色值。选「跟随 Dock」时，切换 Dock 主题也会同步菜单栏动效颜色。
+
+Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Bar → 动效 → 动效颜色** (Effects → Accent) offer 12 presets including pure black and white. Click **＋** to adjust hue, saturation and brightness or enter a hex code. With **跟随 Dock** (Follow Dock), the menu bar effects track the Dock accent when you switch themes.
+
+<details>
+<summary>菜单栏动效设置 · Menu bar effects settings</summary>
+
+<p align="center">
+  <img src="docs/MenuEffects.png" width="680" alt="菜单栏动效设置与示例栏 · Menu bar effects settings and interactive preview">
+</p>
+</details>
+
 ## 快速开始
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.8.0)下载 **`TideDock-1.8.0-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.0)下载 **`TideDock-1.9.0-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
-3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启 / Allow」即可开启。选择「暂不开启 / Skip」、关闭弹窗或按 Esc 都不会开启。
+3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启」即可开启。选择「暂不开启」、关闭弹窗或按 Esc 都不会开启。
 
-再次双击程序打开设置，在「系统」中随时切换登录自启或保留原任务栏。自启只对当前 Windows 账号生效，无需管理员权限。已注册的程序不会重复询问，登录时静默启动。如果你曾在 Windows 中手动禁用 TideDock 自启，程序会保留该选择。若登录后没有自动启动，请在「Windows 设置 → 应用 → 启动」中检查 TideDock。
+再次双击程序打开设置。在 **系统 → 界面语言** 可切换中文或 English。首次启动跟随 Windows 显示语言，之后记住你的选择。「系统」也可以切换登录自启或保留原任务栏。自启只对当前 Windows 账号生效，无需管理员权限。已注册的程序不会重复询问，登录时静默启动。如果你曾在 Windows 中手动禁用 TideDock 自启，程序会保留该选择。若登录后没有自动启动，请在「Windows 设置 → 应用 → 启动」中检查 TideDock。
 
 | 想做什么 | 操作 |
 | --- | --- |
+| 设置窗口 | 拖动边框调整大小，双击标题栏切换最大化和还原。右上角可最小化，单击程序坞中的 TideDock 图标即可还原。 |
 | 显示与隐藏 | 在「交互」中关闭「底部有空位时保持显示」，即可在使用应用时始终自动隐藏。此选项需要同时开启「在桌面上保留一排小图标」和「使用应用时自动隐藏程序坞」。 |
 | 切换窗口 | 横向移动鼠标放大图标，悬停应用图标时显示缩略图。再悬停缩略图可在主屏预览大窗口。移开鼠标恢复原画面，单击缩略图才切换窗口。单击标题行右侧的 **×** 可请求关闭该窗口。 |
 | 预览大小 | 缩略图画面参照 Windows 原生预览，最大为 200 × 110 逻辑像素。大窗口预览尽量保留原尺寸和位置，过大时按比例缩小到主屏范围内。 |
@@ -92,15 +127,16 @@ Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.8.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.8.0).
+1. Download **`TideDock-1.9.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.0).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
-3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **允许自启 / Allow** to enable it. **暂不开启 / Skip**, closing the prompt, or pressing Esc leaves it off.
+3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 
-Double-click the executable again and open **系统** (System) to change startup or keep the taskbar visible. Startup applies only to your Windows account and needs no administrator rights. Registered copies skip the prompt and start silently at sign-in. If you manually disabled startup in Windows, TideDock respects that choice. If the dock does not start at sign-in, check TideDock in **Windows Settings → Apps → Startup**.
+Double-click the executable again and open **System → Language** (系统 → 界面语言) to choose **English** or **中文**. TideDock starts with the Windows display language and remembers your selection. **System** also lets you change startup or keep the taskbar visible. Startup applies only to your Windows account and needs no administrator rights. Registered copies skip the prompt and start silently at sign-in. If you manually disabled startup in Windows, TideDock respects that choice. If the dock does not start at sign-in, check TideDock in **Windows Settings → Apps → Startup**.
 
 | Task | Action |
 | --- | --- |
-| Dock visibility | To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep the dock on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide in apps). |
+| Settings window | Drag an edge to resize. Double-click the title bar to maximize or restore. After minimizing, click the TideDock icon in the Dock to bring settings back. |
+| Dock visibility | To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep small icons on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide the Dock in apps). |
 | Switch windows | Move across icons to magnify them. Hover over an icon to see thumbnails, then over a thumbnail for a larger preview. Move away to restore the previous view. Click the thumbnail to switch, or click **×** on the right of the title row to request a close. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
@@ -110,13 +146,13 @@ Double-click the executable again and open **系统** (System) to change startup
 | Dock sections | Reorder pinned items and running apps within their own sections. On the right, you can swap Downloads and Recycle Bin. The desktop button stays at the far right of the dock. Status items move together through settings. |
 | Running apps | Dragging a running app leaves it unpinned. Its icon disappears when you close it. Reopened apps follow your saved order, with new apps at the end. |
 | Use system controls | Click the tray arrow for hidden icons, volume or battery for Quick Settings, and the time for the calendar. The monitor icon at the far right of the dock toggles the desktop. |
-| Customize | Right-click an app and choose **程序坞设置…** to adjust opacity, wheel navigation, badges, or the clock. Under **交互** (Interaction), turn off **悬停缩略图时预览大窗口** to keep thumbnails without the larger preview. |
+| Customize | Right-click an app and choose **Dock Settings…** to adjust opacity, wheel navigation, badges, or the clock. Under **交互** (Interaction), turn off **Preview full windows when hovering over thumbnails** to keep thumbnails without the larger preview. |
 | Reset a slider | Hover over **恢复默认** (Reset) beside a slider to see its default. The button is gray at the default value. Clicking it resets only that slider and leaves switches and pinned apps unchanged. |
 | Navigate by keyboard | Press **Ctrl + Alt + Space**, select with the arrow keys, then press Enter to open or Esc to dismiss. |
 
 **Exit and restore the taskbar** with **Ctrl + Alt + F12** or double-click `Restore-Taskbar.cmd` in the extracted folder. Verify that the taskbar is back before moving or deleting the folder.
 
-[Read the English guide for recycling files, updates, removal, privacy, and Chinese menu labels](User-Guide.md)
+[Read the English guide for recycling files, updates, removal and privacy](User-Guide.md)
 
 ## 设置预览 · Settings
 
@@ -124,14 +160,14 @@ Double-click the executable again and open **系统** (System) to change startup
   <img src="docs/Settings.png" width="680" alt="Dock 外观 · Dock appearance, color, opacity, icon size and magnification">
 </p>
 
-### 风格与动效 · Style and motion
+### 风格与动效 · Style & motion
 
 ![四种风格下的悬停和点击效果 · Hover and click effects in all four styles](docs/Styles.gif)
 
 默认沿用「经典玻璃」和点击时的「轻弹」。在「风格与动效」页顶部横向移过示例图标，查看高亮与放大效果。单击图标可试用动效，不会打开应用。
 
 - 底板可选「经典玻璃」「分段胶囊」「极光渐变」「悬浮图标」。选择「悬浮图标」时，留在程序坞的系统状态有独立的小底板。
-- 十种点缀色也用于窗口预览的悬停高亮和菜单选中项。「悬停柔光」可单独开关。点击动效有轻弹、涟漪、星芒，也可关闭。
+- 点缀色也用于窗口预览的悬停高亮和菜单选中项。「悬停柔光」可单独开关。点击动效有轻弹、涟漪、星芒，也可关闭。
 - 在「显示项目」开启「运行标识」后，可选圆点或短线。「突出当前应用」默认开启，当前应用的标识会变成较长的渐变条，多个窗口时分为两段。缩略图标题可放在上方或下方。
 
 「收藏当前」将此页的组合保存到本机唯一的收藏位，再次收藏会覆盖旧组合。用「应用收藏」重新套用。底部的「恢复默认风格」只重置此页，保留收藏、「Dock 外观」和「Menu Bar」设置。
@@ -140,10 +176,10 @@ Double-click the executable again and open **系统** (System) to change startup
   <img src="docs/Styles.png" width="680" alt="TideDock 风格与动效 · Interactive dock preview, backgrounds, accent colors and click effects">
 </p>
 
-TideDock keeps the classic glass background and gentle bounce on click by default. Open **风格与动效** (Style and motion) and move across the sample icons at the top to preview highlights and magnification. Click an icon to try the effect without launching an app.
+TideDock keeps the classic glass background and gentle bounce on click by default. Open **风格与动效** (Style & motion) and move across the sample icons at the top to preview highlights and magnification. Click an icon to try the effect without launching an app.
 
-- Choose Classic glass, Segmented capsules, Aurora gradient, or Floating icons. With floating icons, status items get a small background if you keep them in the dock.
-- Choose from ten accents for hover highlights in window previews and selected menu items. Toggle hover glow separately. For clicks, choose Bounce, Ripple, Sparkle or no effect.
+- Choose Classic glass, Capsules, Aurora, or Floating icons. With floating icons, status items get a small background if you keep them in the dock.
+- The accent also highlights hovered window previews and selected menu items. Toggle hover glow separately. For clicks, choose Bounce, Ripple, Sparkle or no effect.
 - Enable running indicators under **显示项目** (Visible items) to use dots or short lines. **突出当前应用** (Highlight active app) is on by default. It replaces the active app’s indicator with a longer gradient line, split in two for multiple windows. Place thumbnail titles above or below previews.
 
 **收藏当前** saves the settings on this page as one local favorite, replacing any previous favorite. **应用收藏** reapplies it. **恢复默认风格** at the bottom resets only this page, keeping your favorite, Dock appearance and Menu Bar settings intact.
@@ -153,6 +189,14 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 
 <p align="center">
   <img src="docs/Interaction.png" width="680" alt="收起延迟与预览等待时间 · Reset hide and preview delays independently">
+</p>
+</details>
+
+<details>
+<summary>语言选择 · Language settings</summary>
+
+<p align="center">
+  <img src="docs/Language.png" width="725" alt="系统 → 界面语言 · System → Language">
 </p>
 </details>
 
@@ -167,7 +211,7 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 ## 兼容性与隐私 · Compatibility and privacy
 
 - **环境 / Platform**　Windows 11 x64，主显示器，.NET Framework 4.8 或更高版本。Windows 11 x64, primary display, .NET Framework 4.8 or later.
-- **语言 / Language**　主界面为简体中文，自启确认框为中英双语。The main interface is in Simplified Chinese. The startup prompt is in Chinese and English.
+- **语言 / Language**　首次启动跟随 Windows 显示语言，在「系统 → 界面语言」选择中文或 English。TideDock follows the Windows display language on first launch and remembers your choice under **System → Language**.
 - **离线 / Offline**　窗口预览和设置均留在本机，无需账号。Previews and preferences stay on your PC. Apps you launch may use the network.
 - **范围 / Limits**　角标取决于应用提供的提醒。独占全屏可能限制预览。受保护或最小化的窗口可能只显示最后一帧，或无法预览。Badges depend on app signals. Exclusive full-screen mode can restrict previews. Protected or minimized windows may show only the last frame or no preview.
 - **发行 / Release**　当前可执行文件未进行代码签名。The executable is unsigned. Each release includes a SHA-256 checksum for the portable archive.

@@ -41,9 +41,10 @@ namespace TideDock {
         internal void SetEnabled(bool enable){
             if(Registered==enable)return;
             if(enable&&command.Length>260)
-                throw new PathTooLongException("请将 TideDock 移到路径较短的本机文件夹。");
+                throw new PathTooLongException(Ui.T("请将 TideDock 移到路径较短的本机文件夹。",
+                    "Move TideDock to a local folder with a shorter path."));
             write(enable?command:null);
-            if(Registered!=enable)throw new IOException("Windows 未保存启动项更改。");
+            if(Registered!=enable)throw new IOException(Ui.T("Windows 未保存启动项更改。","Windows couldn't save the startup setting."));
         }
 
         // Only the user's explicit Allow action can add a startup entry.
@@ -70,6 +71,12 @@ namespace TideDock {
             dialog.MaxWidth=SystemParameters.WorkArea.Width;
             var skip=(Button)dialog.FindName("Skip");
             var allow=(Button)dialog.FindName("Allow");
+            ((TextBlock)dialog.FindName("Heading")).Text=Ui.T("登录时自动启动 TideDock？","Start TideDock when you sign in?");
+            ((TextBlock)dialog.FindName("Details")).Text=Ui.T(
+                "允许后，你登录此 Windows 账户时，程序坞会自动运行。随时可以在「程序坞设置 → 系统」中关闭。",
+                "TideDock will start automatically when you sign in to this Windows account. You can turn this off anytime in Dock Settings → System.");
+            skip.Content=Ui.T("暂不开启","Not Now");
+            allow.Content=Ui.T("允许自启","Allow");
             dialog.Loaded+=delegate{skip.Focus();};
             allow.Click+=delegate{dialog.DialogResult=true;};
             return dialog;
@@ -79,8 +86,8 @@ namespace TideDock {
                 Current.Offer(pref,args,delegate{return CreatePrompt().ShowDialog()==true;},pref.Save);
             } catch(Exception ex) {
                 Program.Error(ex);
-                MessageBox.Show("无法确认自启选择已保存。请在「程序坞设置 → 系统」中检查。"+
-                    Environment.NewLine+"Check your sign-in preference in TideDock settings under System.",
+                MessageBox.Show(Ui.T("无法确认自启选择已保存。请在「程序坞设置 → 系统」中检查。",
+                    "TideDock couldn't confirm your startup choice. Check Dock Settings → System."),
                     "TideDock",MessageBoxButton.OK,MessageBoxImage.Warning);
             }
         }

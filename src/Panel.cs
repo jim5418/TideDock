@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Reflection;
 using System.Windows;
@@ -10,37 +10,34 @@ using System.Windows.Media;
 
 namespace TideDock
 {
-    internal static class Panel
+    internal static partial class Panel
     {
         public static Window Create(Preferences pref, Action apply, Action quit, bool hotkey)
         {
             return CreateWithMenu(pref, apply, quit, hotkey, apply);
         }
 
-        internal static Window CreateWithMenu(Preferences pref, Action apply, Action quit, bool hotkey, Action updateMenu)
+        internal static Window CreateWithMenu(Preferences pref, Action apply, Action quit, bool hotkey, Action updateMenu, Action languageChanged=null)
         {
             var assembly = Assembly.GetExecutingAssembly();
             Window w;
             using (var source = assembly.GetManifestResourceStream("Panel.xaml"))
-                w = (Window)XamlReader.Load(source);
-            w.Icon = AppIcons.Load(assembly.Location, IntPtr.Zero);
-            var area = SystemParameters.WorkArea;
-            w.Width = Math.Min(w.Width, area.Width);
-            w.Height = Math.Min(w.Height, area.Height);
-            if (w.Width < 765) ((ColumnDefinition)w.FindName("SidebarWidth")).Width = new GridLength(180);
-            if (w.Height < 624) ((StackPanel)w.FindName("KeyHint")).Visibility = Visibility.Collapsed;
-            if (w.Width < 680)
             {
-                // Use all available space on a small or portrait display.
-                double scale = w.Width / 680;
-                ((Grid)w.Content).LayoutTransform = new ScaleTransform(scale, scale);
+                if (Ui.English) {
+                    using (var reader = new System.IO.StreamReader(source))
+                        w = (Window)XamlReader.Parse(EnglishPanel.Translate(reader.ReadToEnd()));
+                } else w = (Window)XamlReader.Load(source);
             }
-            foreach (string id in new [] { "Brand", "Header" })
-                ((Grid)w.FindName(id)).MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e)
-                {
-                    if (e.LeftButton == MouseButtonState.Pressed) w.DragMove();
-                };
-            ((Button)w.FindName("Dismiss")).Click += delegate { w.Close(); };
+            w.Icon = AppIcons.Load(assembly.Location, IntPtr.Zero);
+            var chinese=(RadioButton)w.FindName("Chinese");
+            var english=(RadioButton)w.FindName("English");
+            (Ui.English ? english : chinese).IsChecked=true;
+            RoutedEventHandler setLanguage=delegate(object sender,RoutedEventArgs e){
+                pref.Language=sender==english?"en":"zh";
+                Ui.Initialize(pref);
+                if(languageChanged!=null)languageChanged();else apply();
+            };
+            chinese.Checked+=setLanguage;english.Checked+=setLanguage;
             ((Button)w.FindName("Done")).Click += delegate { w.Close(); };
             ((Button)w.FindName("Exit")).Click += delegate { quit(); };
             var picker = new SurfacePicker(w);
@@ -52,30 +49,29 @@ namespace TideDock
             ((Button)w.FindName("EditMenu")).Click += delegate { ((RadioButton)w.FindName("NavMenu")).IsChecked = true; };
             if (!hotkey)
             {
-                ((TextBlock)w.FindName("Keys")).Text = "移到屏幕底边中央";
-                ((TextBlock)w.FindName("Shortcut")).Text = "Ctrl + Alt + 空格 暂不可用";
+                ((TextBlock)w.FindName("Keys")).Text = Ui.T("移到屏幕底边中央","Move to the bottom edge");
+                ((TextBlock)w.FindName("Shortcut")).Text = Ui.T("Ctrl + Alt + 空格 暂不可用","Shortcut unavailable");
             }
             string[] pages = { "Themes", "Look", "Menu", "Styles", "Input", "Items", "System" };
             var reset = (Button)w.FindName("ResetLook");
             var resetMenu = (Button)w.FindName("ResetMenu");
             var scroll = (ScrollViewer)w.FindName("Scroll");
+            Action tabs=BindMenuTabs(w,scroll);
             foreach (string page in pages)
             {
                 var nav = (RadioButton)w.FindName("Nav" + page);
-                if (w.Height < 565) nav.Height = Math.Max(26, (w.Height - 210) / pages.Length);
                 nav.Checked += delegate {
                     foreach (string p in pages)
                         ((StackPanel)w.FindName(p + "Page")).Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
                     ((TextBlock)w.FindName("Heading")).Text = nav.Content.ToString();
                     reset.Visibility = page == "Look" ? Visibility.Visible : Visibility.Collapsed;
-                    resetMenu.Visibility = page == "Menu" ? Visibility.Visible : Visibility.Collapsed;
+                    tabs();
                     bool themes = page == "Themes";
                     ((Grid)w.FindName("ThemeTools")).Visibility = themes ? Visibility.Visible : Visibility.Collapsed;
-                    ((TextBlock)w.FindName("ThemeHint")).Visibility = themes ? Visibility.Visible : Visibility.Collapsed;
+                    ((CheckBox)w.FindName("DockThemeSwitch")).Visibility = themes ? Visibility.Visible : Visibility.Collapsed;
                     ((Button)w.FindName("Done")).Visibility = themes ? Visibility.Collapsed : Visibility.Visible;
                     var styleVisibility = page == "Styles" ? Visibility.Visible : Visibility.Collapsed;
                     ((StackPanel)w.FindName("StyleTools")).Visibility = styleVisibility;
-                    ((TextBlock)w.FindName("TryHint")).Visibility = styleVisibility;
                     scroll.ScrollToTop();
                 };
             }
@@ -160,6 +156,9 @@ namespace TideDock
             };
             picker.Bind("Dock", () => pref.DockColor, () => pref.DockBackground, hex => { pref.DockColor = hex; save(); });
             picker.Bind("Menu", () => pref.MenuColor, () => pref.MenuBackground, hex => { pref.MenuColor = hex; saveMenu(); });
+            picker.BindCustom("Hue",(StackPanel)w.FindName("HueStrip"),()=>pref.Accent,v=>{pref.Accent=v;save();});
+            BindMotion(w,pref,saveMenu,picker,menuStrip);
+            WindowControls(w);
             SliderFor(w, "MenuOpacity", pref.MenuOpacity, defaults.MenuOpacity, "0'%'", v => { pref.MenuOpacity = v; saveMenu(); });
             // Resizing an appbar reflows every maximized window. During a drag,
             // update the scene only, then reserve the final height on release.
@@ -248,7 +247,7 @@ namespace TideDock
             try { startup.IsChecked = LoginStartup.Current.Registered; }
             catch (Exception) {
                 startup.IsEnabled = false;
-                startup.Content = "当前无法读取登录启动设置";
+                startup.Content = Ui.T("当前无法读取登录启动设置","Startup settings unavailable");
             }
             startup.Click += delegate {
                 bool next = startup.IsChecked == true;
@@ -259,7 +258,7 @@ namespace TideDock
                 catch (Exception ex) {
                     try { startup.IsChecked = LoginStartup.Current.Registered; }
                     catch { startup.IsChecked = !next; startup.IsEnabled=false; }
-                    string hint=ex is System.IO.PathTooLongException ? ex.Message : "无法更改登录启动设置，请检查当前用户的权限。";
+                    string hint=ex is System.IO.PathTooLongException ? ex.Message : Ui.T("无法更改登录启动设置，请检查当前用户的权限。","Could not change startup settings. Check your account permissions.");
                     MessageBox.Show(w, hint, "TideDock",
                                     MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
@@ -274,7 +273,7 @@ namespace TideDock
         // placement without a second apply or changing the individual switches.
         internal static void SyncStatusLocation(Window w, Preferences pref)
         {
-            ((TextBlock)w.FindName("LocationHint")).Text = pref.MenuBar ? "系统状态显示在顶部菜单栏" : "系统状态显示在底部程序坞";
+            ((TextBlock)w.FindName("LocationHint")).Text = pref.MenuBar ? Ui.T("系统状态显示在顶部菜单栏","Status icons appear in the menu bar") : Ui.T("系统状态显示在底部程序坞","Status icons appear in the Dock");
             ((RadioButton)w.FindName(pref.MenuBar ? "StatusTop" : "StatusBottom")).IsChecked = true;
         }
 
@@ -292,7 +291,7 @@ namespace TideDock
             var reset = (Button)window.FindName("Reset" + id);
             string label = System.Windows.Automation.AutomationProperties.GetName(control);
             string target = standard.ToString(format, CultureInfo.InvariantCulture);
-            reset.ToolTip = "将" + label + "恢复为 " + target;
+            reset.ToolTip = Ui.T("将" + label + "恢复为 " + target, "Reset " + label + " to " + target);
             System.Windows.Automation.AutomationProperties.SetName(reset, (string)reset.ToolTip);
             Action<double> display = number => {
                 value.Text = number.ToString(format, CultureInfo.InvariantCulture);

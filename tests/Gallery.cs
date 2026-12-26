@@ -97,10 +97,11 @@ namespace TideDock {
                 for(int i=0;i<TidePalette.Count;i++){
                     ((RadioButton)w.FindName("Hue"+i)).IsChecked=true;
                     if(!ShellColors.LightInk(ink())||p.Accent!=i||
-                        SelectionBrushes.For(i,true).Hover.Color.R!=TidePalette.Accent(i).R)
+                        (i==10?SelectionBrushes.For(i,true).Hover.Color.R==0:
+                        SelectionBrushes.For(i,true).Hover.Color.R!=TidePalette.Accent(i).R))
                         throw new Exception("incorrect accent "+i);
                 }
-                Check(TidePalette.Count==10,"ten accents coordinate selection feedback and readable settings controls");
+                Check(TidePalette.Count==12,"twelve accents coordinate selection feedback and readable settings controls");
             }finally{w.Close();}
         }
     }

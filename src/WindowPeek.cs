@@ -83,7 +83,7 @@ namespace TideDock
             const int NoActivate = 0x08000000, TopmostStyle = 8;
             const uint Popup = 0x80000000;
             previewHost = CreateWindowEx(Layered | Transparent | ToolWindow | NoActivate | TopmostStyle,
-                "STATIC", "TideDock · 窗口速览", Popup, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                "STATIC", Ui.T("TideDock · 窗口速览","TideDock · Window Peek"), Popup, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
             if (previewHost == IntPtr.Zero || !SetLayeredWindowAttributes(previewHost, 0, 255, 2)) return false;
             if (DwmRegisterThumbnail(previewHost, source, out largeThumbnail) != 0) return false;
             NativeSize size;

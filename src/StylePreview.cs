@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows;
@@ -73,21 +73,21 @@ namespace TideDock
                 var icon = AppIcons.Load(pin.Path, IntPtr.Zero);
                 if (icon == null) continue;
                 keys.Add(pin.Key);
-                string name = String.IsNullOrWhiteSpace(pin.Name) ? "应用" : pin.Name;
+                string name = String.IsNullOrWhiteSpace(pin.Name) ? Ui.T("应用","App") : pin.Name;
                 entries.Add(new Entry(new Pin(name, "", pin.Key), 0, true) { Icon = icon });
             }
             if (entries.Count < 3 && !keys.Contains("explorer"))
             {
                 var icon = AppIcons.Load(Environment.ExpandEnvironmentVariables(@"%windir%\explorer.exe"), IntPtr.Zero);
-                entries.Add(new Entry(new Pin("文件资源管理器", "", "explorer"), 0, true) { Icon = icon });
+                entries.Add(new Entry(new Pin(Ui.T("文件资源管理器","File Explorer"), "", "explorer"), 0, true) { Icon = icon });
             }
-            if (entries.Count < 3) entries.Insert(0, new Entry(new Pin("开始菜单", "", "#start"), 0, false));
-            if (entries.Count < 3) entries.Add(new Entry(new Pin("显示桌面", "", "#desktop"), 0, false));
+            if (entries.Count < 3) entries.Insert(0, new Entry(new Pin(Ui.T("开始菜单","Start Menu"), "", "#start"), 0, false));
+            if (entries.Count < 3) entries.Add(new Entry(new Pin(Ui.T("显示桌面","Show Desktop"), "", "#desktop"), 0, false));
 
             entries.Insert(Middle, new Entry(new Pin("TideDock", "", "#sample"), 1, false) { Icon = Bitmap(logo) });
             entries[3].Fixed = false;
             entries[3].Section = 1;
-            entries.Add(new Entry(new Pin("下载", "", "#down"), 2, false) {
+            entries.Add(new Entry(new Pin(Ui.T("下载","Downloads"), "", "#down"), 2, false) {
                 Icon = AppIcons.Load("shell:Downloads", IntPtr.Zero)
             });
             entries[1].Windows.Add(new TaskItem());
