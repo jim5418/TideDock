@@ -78,6 +78,7 @@ namespace TideDock
             { "点击反馈", "Click" },
             { "涟漪", "Ripple" },
             { "星芒", "Sparkle" },
+            { "流星", "Comet" },
             { "无", "None" },
             { "菜单展开", "Open menu" },
             { "轻落", "Glide down" },

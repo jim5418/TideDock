@@ -20,6 +20,16 @@
   <a href="docs/Build.md">源码构建 · Build from source</a>
 </p>
 
+## 流星 · Comet
+
+<p align="center">
+  <img src="docs/Comet.gif" width="620" alt="流星从菜单文字下方和图标上方掠过 · A comet sweeps below a menu title and above a Dock icon">
+</p>
+
+在「风格与动效 → 点击动效」或「Menu Bar → 动效 → 点击反馈」选择 **流星**。两处可以分别设置。光尾跟随各自的点缀色，点击后只播放一次，关闭 Windows 动画时停用。
+
+Choose **Comet** under **Style & motion → Click effect** or **Menu Bar → Effects → Click**. Each bar uses its own accent and plays the effect once per click. Turning off Windows animations disables the effect.
+
 ## 主题画廊 · Theme gallery
 
 <p align="center">
@@ -90,7 +100,7 @@ Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each
 | 设置 · Setting | 可选项 · Options | 默认 · Default |
 | --- | --- | --- |
 | 悬停样式 · Hover | 滑块、光轨、柔光 · Slide, light trail, soft glow | 滑块 · Slide |
-| 点击反馈 · Click | 涟漪、星芒、无 · Ripple, sparkle, none | 涟漪 · Ripple |
+| 点击反馈 · Click | 涟漪、星芒、流星、无 · Ripple, Sparkle, Comet, None | 涟漪 · Ripple |
 | 菜单展开 · Open | 轻落、淡入、无 · Glide down, fade in, none | 轻落 · Glide down |
 | 动效颜色 · Accent | 跟随 Dock、12 种预设色或自定义 · Follow Dock, 12 presets or a custom color | 跟随 Dock · Follow Dock |
 | 动效强度 · Intensity | 20–100% | 75% |
@@ -182,7 +192,7 @@ Double-click the executable again and open **System → Language** (系统 → �
 默认沿用「经典玻璃」和点击时的「轻弹」。在「风格与动效」页顶部横向移过示例图标，查看高亮与放大效果。单击图标可试用动效，不会打开应用。
 
 - 底板可选「经典玻璃」「分段胶囊」「极光渐变」「悬浮图标」。选择「悬浮图标」时，留在程序坞的系统状态有独立的小底板。
-- 点缀色也用于窗口预览的悬停高亮和菜单选中项。「悬停柔光」可单独开关。点击动效有轻弹、涟漪、星芒，也可关闭。
+- 点缀色也用于窗口预览的悬停高亮和菜单选中项。「悬停柔光」可单独开关。点击动效有轻弹、涟漪、星芒、流星，也可关闭。
 - 在「显示项目」开启「运行标识」后，可选圆点或短线。「突出当前应用」默认开启，当前应用的标识会变成较长的渐变条，多个窗口时分为两段。缩略图标题可放在上方或下方。
 
 「收藏当前」将此页的组合保存到本机唯一的收藏位，再次收藏会覆盖旧组合。用「应用收藏」重新套用。底部的「恢复默认风格」只重置此页，保留收藏、「Dock 外观」和「Menu Bar」设置。
@@ -194,7 +204,7 @@ Double-click the executable again and open **System → Language** (系统 → �
 TideDock keeps the classic glass background and gentle bounce on click by default. Open **风格与动效** (Style & motion) and move across the sample icons at the top to preview highlights and magnification. Click an icon to try the effect without launching an app.
 
 - Choose Classic glass, Capsules, Aurora, or Floating icons. With floating icons, status items get a small background if you keep them in the dock.
-- The accent also highlights hovered window previews and selected menu items. Toggle hover glow separately. For clicks, choose Bounce, Ripple, Sparkle or no effect.
+- The accent also highlights hovered window previews and selected menu items. Toggle hover glow separately. For clicks, choose Bounce, Ripple, Sparkle, Comet or no effect.
 - Enable running indicators under **显示项目** (Visible items) to use dots or short lines. **突出当前应用** (Highlight active app) is on by default. It replaces the active app’s indicator with a longer gradient line, split in two for multiple windows. Place thumbnail titles above or below previews.
 
 **收藏当前** saves the settings on this page as one local favorite, replacing any previous favorite. **应用收藏** reapplies it. **恢复默认风格** at the bottom resets only this page, keeping your favorite, Dock appearance and Menu Bar settings intact.

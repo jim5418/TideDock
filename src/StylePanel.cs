@@ -39,7 +39,7 @@ namespace TideDock
             };
             choices("Skin",4,i=>pref.DockStyle=i);
             choices("Hue",TidePalette.Count,i=>pref.Accent=i);
-            choices("ClickFx",4,i=>pref.ClickEffect=i);
+            choices("ClickFx",TideThemes.Clicks.Length,i=>pref.ClickEffect=i);
             choices("Marker",2,i=>pref.LineIndicators=i==1);
             choices("TitleAt",2,i=>pref.TitlesBelow=i==1);
             active.Click += delegate { pref.ActiveMarker = active.IsChecked == true; save(); };

@@ -110,6 +110,14 @@ namespace TideDock {
                 Check(changed==motion&&stars==motion&&interior.SequenceEqual(rows(top+5,6)),
                     mode+" sparkle draws above the icon only when animations are enabled");
                 Check(idle()&&sky.SequenceEqual(rows(top-16,16)),mode+" sparkle leaves no pixels or scheduled frames");
+                pref.ClickEffect=StyleOptions.Comet;
+                shelf.Bounce(first,now);
+                step(120);
+                var arc=rows(top-16,16);
+                step(80);
+                Check((!sky.SequenceEqual(arc))==motion&&(!arc.SequenceEqual(rows(top-16,16)))==motion,
+                    mode+" comet travels above the icon with system animations enabled");
+                Check(idle()&&sky.SequenceEqual(rows(top-16,16)),mode+" comet ends cleanly without a background loop");
             }
         }
     }

@@ -241,6 +241,13 @@ namespace TideDock
         void DrawClick(DrawingContext d, Rect icon)
         {
             if (clickPhase < 0 || Drag >= 0) return;
+            if (P.ClickEffect == StyleOptions.Comet)
+            {
+                double r = Math.Min(3.6, icon.Width*.08);
+                CometTrail.Draw(d,icon.Left-r,icon.Right-r,icon.Top-r*.3,r*2,
+                    r,clickPhase,1,marker,halo);
+                return;
+            }
             if (P.ClickEffect == StyleOptions.Sparkle)
             {
                 // Draw underneath the icon and away from its top-right badge.

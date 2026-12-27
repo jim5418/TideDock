@@ -23,13 +23,13 @@ namespace TideDock {
     // Only visual choices on the Styles page belong to a saved combination.
     public class StyleOptions {
         public const int Classic=0, Islands=1, Aurora=2, Floating=3;
-        public const int Spring=0, Ripple=1, Still=2, Sparkle=3;
+        public const int Spring=0, Ripple=1, Still=2, Sparkle=3, Comet=4;
         public int DockStyle=Classic, Accent=0, ClickEffect=Spring;
         public bool HoverGlow=false, LineIndicators=false, TitlesBelow=false, ActiveMarker=true;
         public void CopyStyle(StyleOptions source){
             DockStyle=source.DockStyle>=0&&source.DockStyle<=Floating?source.DockStyle:Classic;
             Accent=TidePalette.IsValid(source.Accent)?source.Accent:0;
-            ClickEffect=source.ClickEffect>=0&&source.ClickEffect<=Sparkle?source.ClickEffect:Spring;
+            ClickEffect=source.ClickEffect>=0&&source.ClickEffect<=Comet?source.ClickEffect:Spring;
             HoverGlow=source.HoverGlow;
             LineIndicators=source.LineIndicators;
             TitlesBelow=source.TitlesBelow;

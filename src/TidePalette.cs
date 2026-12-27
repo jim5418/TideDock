@@ -96,8 +96,8 @@ namespace TideDock {
         static readonly string[] EnNames={"Sunny sea","Cherry dusk","Mint bay","Fireflies","Orange isle","Polar night"};
         static readonly string[] ZhStyles={"经典玻璃","分段胶囊","极光渐变","悬浮图标"};
         static readonly string[] EnStyles={"Classic glass","Segmented capsules","Aurora gradient","Floating icons"};
-        static readonly string[] ZhClicks={"轻弹","涟漪","无动效","星芒"};
-        static readonly string[] EnClicks={"Bounce","Ripple","None","Sparkle"};
+        static readonly string[] ZhClicks={"轻弹","涟漪","无动效","星芒","流星"};
+        static readonly string[] EnClicks={"Bounce","Ripple","None","Sparkle","Comet"};
         internal static string[] Names {get{return Ui.English?EnNames:ZhNames;}}
         internal static string[] Styles {get{return Ui.English?EnStyles:ZhStyles;}}
         internal static string[] Clicks {get{return Ui.English?EnClicks:ZhClicks;}}

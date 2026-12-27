@@ -77,7 +77,7 @@ namespace TideDock {
             }
             picker.BindCustom("MenuTint",colors,()=>p.MenuAccent,v=>{p.MenuAccent=v;commit();});
             bind("MenuHover",3,v=>p.MenuHover=v);
-            bind("MenuClick",3,v=>p.MenuClick=v);
+            bind("MenuClick",4,v=>p.MenuClick=v);
             bind("MenuOpenEffect",3,v=>p.MenuOpenEffect=v);
             bind("MenuTint",TidePalette.Count,v=>p.MenuAccent=v);
             follow.Checked+=delegate{if(!syncing){p.MenuAccent=-1;commit();}};

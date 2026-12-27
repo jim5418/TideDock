@@ -17,8 +17,8 @@ namespace TideDock {
                 "invalid menu properties fall back to defaults");
             var a=new Rect(60,0,40,20);var b=new Rect(110,0,72,20);
             var layer=new MenuMotion(p);
-            for(int i=0;i<3;i++){
-                p.MenuClick=p.MenuHover=i;
+            for(int i=0;i<=MenuMotion.Comet;i++){
+                p.MenuClick=i;p.MenuHover=i%3;
                 layer.Configure();
                 layer.Target(a,false,false,0);
                 Check(!layer.Advance(190)&&layer.Current==a,"menu hover settles for style "+i);
@@ -65,13 +65,19 @@ namespace TideDock {
                     "menu appearance and custom color are independent of Dock effects");
                 press("ResetMenuStrength");
                 Check(p.MenuStrength==75&&p.MenuHover==2,"intensity resets independently");
+                select("MenuClick3");
+                Check(p.MenuClick==MenuMotion.Comet&&p.ClickEffect==StyleOptions.Spring,
+                    "menu comet can be selected independently of dock clicks");
+                select("NavStyles");select("ClickFx4");press("SaveStyle");select("ClickFx1");press("LoadStyle");
+                Check(p.ClickEffect==StyleOptions.Comet&&p.MenuClick==MenuMotion.Comet,"comet survives favorite restore");
                 select("NavSystem");select("English");
                 Check(languages==1&&p.Language=="en"&&Ui.English,"language selection notifies the shell once");
                 var xml=new XmlSerializer(typeof(Preferences));
                 using(var input=new StringReader(Snapshot(p))){
                     var copy=(Preferences)xml.Deserialize(input);
-                    Check(copy.Language=="en"&&copy.MenuTint==p.MenuTint&&copy.Accent==p.Accent&&copy.MenuClick==1,
-                        "language and both RGB accents survive XML round trip");
+                    Check(copy.Language=="en"&&copy.MenuTint==p.MenuTint&&copy.Accent==p.Accent&&
+                        copy.MenuClick==MenuMotion.Comet&&copy.ClickEffect==StyleOptions.Comet,
+                        "language, both RGB accents and independent comet effects survive XML round trip");
                 }
             }finally{w.Close();}
             w=Panel.CreateWithMenu(p,delegate{saves++;},delegate{},true,delegate{menus++;},delegate{languages++;});
@@ -79,6 +85,8 @@ namespace TideDock {
                 Check(option("NavSystem").Content.ToString()=="System"&&option("English").IsChecked==true&&
                     w.FindName("TryHint")==null&&w.FindName("ThemeHint")==null&&w.FindName("MotionNote")==null,
                     "English settings omit redundant hints");
+                Check((string)option("MenuClick3").Content=="Comet"&&(string)option("ClickFx4").Content=="Comet",
+                    "both comet options use the active language");
                 var prompt=LoginStartup.CreatePrompt();
                 Check((string)((Button)prompt.FindName("Skip")).Content=="Not Now","startup uses just the chosen language");
                 prompt.Close();

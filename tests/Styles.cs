@@ -22,7 +22,7 @@ namespace TideDock {
             // Exercise the two in-place normalizations used by Preferences.Read, entirely in memory.
             var invalid=parse("<Preferences><DockStyle>-1</DockStyle><Accent>12</Accent>"+
                 "<ClickEffect>-1</ClickEffect><HoverGlow>true</HoverGlow><FavoriteStyle>"+
-                "<DockStyle>4</DockStyle><Accent>-1</Accent><ClickEffect>4</ClickEffect>"+
+                "<DockStyle>4</DockStyle><Accent>-1</Accent><ClickEffect>5</ClickEffect>"+
                 "<TitlesBelow>true</TitlesBelow></FavoriteStyle></Preferences>");
             invalid.CopyStyle(invalid);
             invalid.FavoriteStyle.CopyStyle(invalid.FavoriteStyle);
@@ -81,7 +81,7 @@ namespace TideDock {
                     "initial style controls reflect defaults and an empty favorite");
                 foreach(int i in new[]{1,2,3,0,2}){expected.DockStyle=i;edit("Skin"+i);}
                 foreach(int i in new[]{1,2,3,4,5,6,7,8,9,0,4}){expected.Accent=i;edit("Hue"+i);}
-                foreach(int i in new[]{1,2,3,0,1}){expected.ClickEffect=i;edit("ClickFx"+i);}
+                foreach(int i in new[]{1,2,3,4,0,1}){expected.ClickEffect=i;edit("ClickFx"+i);}
                 expected.HoverGlow=true;edit("HoverGlow");
                 expected.LineIndicators=true;edit("Marker1");
                 expected.TitlesBelow=true;edit("TitleAt1");

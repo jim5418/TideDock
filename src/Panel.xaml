@@ -737,9 +737,10 @@
                     <Grid Height="44">
                       <TextBlock Text="点击反馈" VerticalAlignment="Center"/>
                       <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="235" Padding="3" Background="#ECF1F8">
-                        <UniformGrid Columns="3">
+                        <UniformGrid Columns="4">
                           <RadioButton x:Name="MenuClick0" GroupName="MenuClick" Style="{StaticResource Choice}" Content="涟漪"/>
                           <RadioButton x:Name="MenuClick1" GroupName="MenuClick" Style="{StaticResource Choice}" Content="星芒"/>
+                          <RadioButton x:Name="MenuClick3" GroupName="MenuClick" Style="{StaticResource Choice}" Content="流星"/>
                           <RadioButton x:Name="MenuClick2" GroupName="MenuClick" Style="{StaticResource Choice}" Content="无"/>
                         </UniformGrid>
                       </Border>
@@ -816,11 +817,12 @@
                   <Border Style="{StaticResource Rule}"/>
                   <Grid Height="41">
                     <TextBlock Text="点击动效" VerticalAlignment="Center"/>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="246" Padding="3" Background="#ECF1F8">
-                      <UniformGrid Columns="4" x:Name="ClickFxGroup">
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9" Width="305" Padding="3" Background="#ECF1F8">
+                      <UniformGrid Columns="5" x:Name="ClickFxGroup">
                         <RadioButton x:Name="ClickFx0" GroupName="ClickFx" Style="{StaticResource Choice}" Content="轻弹"/>
                         <RadioButton x:Name="ClickFx1" GroupName="ClickFx" Style="{StaticResource Choice}" Content="涟漪"/>
                         <RadioButton x:Name="ClickFx3" GroupName="ClickFx" Style="{StaticResource Choice}" Content="星芒"/>
+                        <RadioButton x:Name="ClickFx4" GroupName="ClickFx" Style="{StaticResource Choice}" Content="流星"/>
                         <RadioButton x:Name="ClickFx2" GroupName="ClickFx" Style="{StaticResource Choice}" Content="无"/>
                       </UniformGrid>
                     </Border>

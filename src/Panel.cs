@@ -149,7 +149,7 @@ namespace TideDock
             };
             gallery = new ThemeGallery(w, pref, save);
             syncStyles = StylePanel.Bind(w, pref, save);
-            for (int i=0; i<4; ++i) {
+            for (int i=0; i<TideThemes.Clicks.Length; ++i) {
                 var effect = (RadioButton)w.FindName("ClickFx"+i);
                 effect.Click += delegate { styleDemo.PlayEffect(); };
             }

@@ -63,7 +63,7 @@ namespace TideDock {
                 var status=shelf.StatusRect;
                 Check(!status.IsEmpty&&shelf.StatusAt(new Point(status.X+8,230-status.Y-status.Height/2))>=0,
                     "style "+style+" retains status target after rendering");
-                for(int effect=0;effect<=StyleOptions.Sparkle;effect++){
+                for(int effect=0;effect<=StyleOptions.Comet;effect++){
                     pref.ClickEffect=effect;
                     shelf.Bounce(shelf.Selected,now);
                     active=shelf.Step(now+=16,16,true,500,-1,true);

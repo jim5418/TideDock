@@ -11,7 +11,7 @@ namespace TideDock {
         double strength=75;
         static int Choice(int v){return v>=0&&v<=2?v:0;}
         public int MenuHover {get{return hover;}set{hover=Choice(value);}}
-        public int MenuClick {get{return press;}set{press=Choice(value);}}
+        public int MenuClick {get{return press;}set{press=value==MenuMotion.Comet?value:Choice(value);}}
         public int MenuOpenEffect {get{return open;}set{open=Choice(value);}}
         public int MenuAccent {get{return accent;}set{accent=TidePalette.IsValid(value)?value:-1;}}
         public double MenuStrength {
@@ -28,6 +28,7 @@ namespace TideDock {
 
     // A single non-interactive layer below the live glyphs. Never moves a hit target.
     internal sealed class MenuMotion : FrameworkElement {
+        internal const int Comet=3;
         readonly Preferences p;
         Rect from=Rect.Empty,goal=Rect.Empty,shown=Rect.Empty,click=Rect.Empty;
         double started,pressed,opacity,initial,phase=-1;
@@ -170,6 +171,9 @@ namespace TideDock {
                 d.PushOpacity(strength*(1-phase)*.88);
                 d.DrawEllipse(glow,stroke,new Point(x,y),r,click.Height*(.14+.48*t));
                 d.Pop();
+            }else if(p.MenuClick==Comet){
+                CometTrail.Draw(d,click.Left+3,click.Right-3,click.Bottom-2.6,1.1,
+                    1.75,phase,strength,gradient,glow);
             }else{
                 Star(d,click.Left+3,y+2,phase,1,strength);
                 Star(d,click.Right-4,y-2,phase-.12,-1,strength);

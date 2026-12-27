@@ -80,7 +80,7 @@ Open **Menu Bar → 动效** (Effects). Hover over the sample bar, click a sampl
 | Setting | Options | Default |
 | --- | --- | --- |
 | 悬停样式 · Hover | 滑块 (Slide), 光轨 (Light trail), 柔光 (Soft glow) | Slide |
-| 点击反馈 · Click | 涟漪 (Ripple), 星芒 (Sparkle), 无 (None) | Ripple |
+| 点击反馈 · Click | 涟漪 (Ripple), 星芒 (Sparkle), 流星 (Comet), 无 (None) | Ripple |
 | 菜单展开 · Open | 轻落 (Glide down), 淡入 (Fade in), 无 (None) | Glide down |
 | 动效颜色 · Accent | 跟随 Dock (Follow Dock), 12 presets or a custom color | Follow Dock |
 | 动效强度 · Intensity | 20–100% | 75% |
@@ -161,7 +161,7 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 | --- | --- |
 | 底板 · Background | Choose 经典玻璃 (Classic glass), 分段胶囊 (Capsules), 极光渐变 (Aurora), or 悬浮图标 (Floating icons). With floating icons, status items get a small background if you keep them in the dock. |
 | 点缀色 · Accent color | Choose from 12 presets including pure black and white, or click **＋** for a custom color. Hover highlights in window previews and selected menu items use this accent too. Toggle **悬停柔光** (Hover glow) independently. |
-| 点击动效 · Click effect | Choose 轻弹 (Bounce), 涟漪 (Ripple), 星芒 (Sparkle) or 无 (None). |
+| 点击动效 · Click effect | Choose 轻弹 (Bounce), 涟漪 (Ripple), 星芒 (Sparkle), 流星 (Comet) or 无 (None). Comet traces a short arc above the icon in your accent color. |
 | 运行标识 · Running indicators | Choose 圆点 (Dots) or 短线 (Lines). These appear only when running indicators are enabled under **显示项目** (Visible items). |
 | 突出当前应用 · Highlight active app | The active app gets a longer gradient line, split in two for multiple windows. Enabled by default. Requires **显示项目 → 运行标识** (Visible items → Running indicators). |
 | 缩略图标题 · Thumbnail titles | Place the title row 上方 (Above) or 下方 (Below) the preview. |
