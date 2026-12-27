@@ -6,6 +6,13 @@ namespace TideDock
 {
     internal static class DockSpace
     {
+        internal static double Bottom(double screenHeight, double workBottom, bool manage, bool fullscreen)
+        {
+            // Keep the edge at the actual last pixel over video, including
+            // when Windows normally reserves its own taskbar at the bottom.
+            return manage || fullscreen ? screenHeight : Math.Min(screenHeight, workBottom);
+        }
+
         // Test the resting plate, never the larger hover shape. Otherwise the
         // same pointer could repeatedly make the dock appear and disappear.
         internal static Native.Box Footprint(double screen, double bottom, double dpi, double width, double height)

@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.0/TideDock-1.9.0-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.0">v1.9.0 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.1/TideDock-1.9.1-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.1">v1.9.1 · Release notes</a>
 </p>
 
 <p align="center">
@@ -48,11 +48,26 @@ Under **程序坞设置 → Menu Bar → 外观 → 系统状态位置** (Settin
 
 - **左侧**　打开 TideDock 图标菜单可进入设置或将状态移回底部。当前应用名称旁有「前往」和「窗口」菜单。部分常用应用还提供「文件」「编辑」快捷操作，内容限于 TideDock 支持的命令。
 - **右侧**　放大镜打开 Windows 搜索。单击网络、音量或电量打开 Windows 快捷设置，单击日期或时间打开通知与日历。
-- **窗口与全屏**　普通窗口最大化时会避开菜单栏。全屏时菜单栏隐藏，将鼠标移到顶边即可唤出，除非你在「交互」中停用了全屏边缘唤出。底部程序坞沿用原有显示规则。
 
 - **Left**　Open settings from the TideDock icon. The active app name appears beside **前往** (Go) and **窗口** (Window). For some apps, **文件** (File) and **编辑** (Edit) offer selected shortcuts. TideDock does not mirror every native app menu.
 - **Right**　The magnifying glass opens Windows Search. Click network, volume or battery for Windows Quick Settings, or the date or time for notifications and the calendar.
-- **Windows and full screen**　Regular maximized windows fit below the menu bar. In full screen, the bar hides. Move to the top edge to reveal it unless you disabled full-screen edge activation in **交互** (Interaction). Dock visibility rules stay the same.
+
+### 自动隐藏 · Auto-hide
+
+想让菜单栏只在桌面常驻，选 **Menu Bar → 外观 → 自动隐藏 → 使用应用时**。打开应用后，将指针移到主屏顶边并稍停即可唤出。移开后菜单栏收起。
+
+To keep the bar visible only on the desktop, select **Menu Bar → Appearance → Auto-hide → In apps**. In an app, pause at the top edge of the primary display to reveal the bar. Move away to hide it.
+
+| 模式 · Mode | 菜单栏行为 | Menu bar behavior |
+| --- | --- | --- |
+| 仅全屏时 · Full screen | 默认。普通窗口和最大化窗口保留菜单栏，全屏时收起。 | Default. Stays visible above normal and maximized windows. Hides in full screen. |
+| 使用应用时 · In apps | 桌面常驻，使用应用时收起，不预留顶部空间。 | Visible on the desktop. Hides in apps without reserving space. |
+| 始终 · Always | 桌面和应用内都自动隐藏，不预留顶部空间。 | Hides everywhere without reserving space. |
+| 从不 · Never | 全屏时也保持显示。 | Stays visible even in full screen. |
+
+全屏时，程序坞即使平时常驻也会收起。将指针移到主屏底边中央即可唤出。开启 **交互 → 全屏时停用屏幕边缘唤出** 会停用上下边缘唤出，菜单栏的「从不」仍然有效。
+
+In full screen the Dock hides even if you normally keep it visible. Move to the bottom center to reveal it. **Interaction → Disable edge activation in full screen** disables both edge gestures. **Never** still keeps the menu bar visible.
 
 ### 颜色与不透明度 · Colors and opacity
 
@@ -61,7 +76,7 @@ Under **程序坞设置 → Menu Bar → 外观 → 系统状态位置** (Settin
 Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each follows the Windows light or dark theme by default. Pick a swatch, use the color picker or enter a hex code. The menu bar defaults to **20 logical pixels** (18–34) and **100% opacity** (0–100%). Dock opacity defaults to **42%** (10–95%).
 
 <p align="center">
-  <img src="docs/MenuSettings.png" width="680" alt="Menu Bar 设置 · Status location, color, opacity and height">
+  <img src="docs/MenuSettings.png" width="680" alt="Menu Bar 设置 · Status location, auto-hide, color, opacity and height">
 </p>
 
 ### 菜单栏动效 · Menu bar effects
@@ -96,7 +111,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.0)下载 **`TideDock-1.9.0-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.1)下载 **`TideDock-1.9.1-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启」即可开启。选择「暂不开启」、关闭弹窗或按 Esc 都不会开启。
 
@@ -127,7 +142,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.9.0-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.0).
+1. Download **`TideDock-1.9.1-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.1).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 
@@ -213,5 +228,6 @@ TideDock keeps the classic glass background and gentle bounce on click by defaul
 - **环境 / Platform**　Windows 11 x64，主显示器，.NET Framework 4.8 或更高版本。Windows 11 x64, primary display, .NET Framework 4.8 or later.
 - **语言 / Language**　首次启动跟随 Windows 显示语言，在「系统 → 界面语言」选择中文或 English。TideDock follows the Windows display language on first launch and remembers your choice under **System → Language**.
 - **离线 / Offline**　窗口预览和设置均留在本机，无需账号。Previews and preferences stay on your PC. Apps you launch may use the network.
-- **范围 / Limits**　角标取决于应用提供的提醒。独占全屏可能限制预览。受保护或最小化的窗口可能只显示最后一帧，或无法预览。Badges depend on app signals. Exclusive full-screen mode can restrict previews. Protected or minimized windows may show only the last frame or no preview.
+- **显示限制 / Display limits**　独占全屏应用可能阻止两栏显示。Windows 安全桌面不提供两栏。Exclusive full-screen apps may block both bars. Neither bar appears on the Windows secure desktop.
+- **预览与角标 / Previews and badges**　角标取决于应用提供的提醒。受保护或最小化的窗口可能只显示最后一帧，或无法预览。Badges depend on app signals. Protected or minimized windows may show only the last frame or no preview.
 - **发行 / Release**　当前可执行文件未进行代码签名。The executable is unsigned. Each release includes a SHA-256 checksum for the portable archive.

@@ -15,7 +15,7 @@ using System.Diagnostics;
 [assembly: AssemblyTitle("TideDock")]
 [assembly: AssemblyProduct("TideDock")]
 [assembly: AssemblyDescription("潮汐程序坞")]
-[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.9.1.0")]
 
 namespace TideDock {
     static class Native {
@@ -57,12 +57,7 @@ namespace TideDock {
         [DllImport("user32.dll")] public static extern bool DestroyMenu(IntPtr menu);
         public static string Class(IntPtr h){var s=new StringBuilder(192); GetClassName(h,s,s.Capacity);return s.ToString();}
         public static bool FullScreen(IntPtr h){
-            Box b;
-            if(h==IntPtr.Zero||!GetWindowRect(h,out b)||b.Left>0||b.Top>0||b.Right<GetSystemMetrics(0)||b.Bottom<GetSystemMetrics(1))return false;
-            string cls=Class(h);
-            if(cls=="Progman"||cls=="WorkerW"||cls=="Shell_TrayWnd"||cls=="Windows.UI.Core.CoreWindow"||cls=="Windows.UI.Composition.DesktopWindowContentBridge")return false;
-            if(IsZoomed(h)&&(GetWindowLong(h,-16)&0xc00000)!=0)return false;
-            return true;
+            return Fullscreen.OnPrimary(h);
         }
     }
     static class Program {

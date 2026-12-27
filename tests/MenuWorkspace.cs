@@ -55,6 +55,21 @@ namespace TideDock{
        }
        top.IsChecked=true;MenuWorkspace.UntilTop(expected);
        MenuWorkspace.Assert(MenuWorkspace.Top()==expected&&menuBar!=null,"top on");
+       foreach(int mode in new[]{1,2,0,1,3}){
+            ((RadioButton)panel.FindName("MenuAutoHide"+mode)).IsChecked=true;
+            int topY=mode==1||mode==2?y:expected;
+            MenuWorkspace.UntilTop(topY);
+            MenuWorkspace.Assert(p.MenuAutoHide==mode&&menuBar!=null&&MenuWorkspace.Top()==topY,
+                "switching menu policy adjusts the work area once, mode "+mode);
+            if(mode==1){
+                var windows=new List<TaskItem>();
+                var cursor=new Point(80,140);
+                menuBar.Observe(IntPtr.Zero,windows,false,false,false,false,cursor,100);
+                MenuWorkspace.Assert(!menuBar.IsVisible,"overlay hides on application focus");
+                menuBar.Observe(IntPtr.Zero,windows,true,false,false,false,cursor,200);
+                MenuWorkspace.Assert(menuBar.IsVisible&&MenuWorkspace.Top()==y,"desktop overlay does not move app windows");
+            }
+       }
     }finally{
        saveAfter=0;
        if(panel!=null)panel.Close();

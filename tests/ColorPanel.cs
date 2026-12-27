@@ -74,7 +74,14 @@ namespace TideDock {
                 nav.IsChecked=true;
                 opacity.Value=45;height.Value=31;
                 before=menu;
+                var inApps=(RadioButton)w.FindName("MenuAutoHide1");
+                Check(((RadioButton)w.FindName("MenuAutoHide0")).IsChecked==true,"only full screen is selected by default");
+                inApps.IsChecked=true;
+                Check(p.MenuAutoHide==Preferences.InApps&&!p.ReserveTop&&menu==before+1&&dock==3,
+                    "choosing overlay mode updates only the menu once");
+                before=menu;
                 click("ResetMenu");
+                Check(inApps.IsChecked==true&&p.MenuAutoHide==Preferences.InApps,"appearance reset preserves menu visibility policy");
                 Check(menu==before+1&&dock==3&&p.MenuHeight==20&&p.MenuOpacity==100&&p.MenuColor==""&&
                     p.MenuBar&&!p.ShowVolume&&p.DockColor=="#C4DFFF","menu reset is atomic and preserves placement, toggles and dock color");
                 click("MenuSwatch4");

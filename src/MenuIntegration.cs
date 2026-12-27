@@ -40,15 +40,16 @@ namespace TideDock {
                 }
                 menuBar.ApplyPreferences();
                 if(!menuBar.Attach(dpi))ReturnStatus(true);
+                checkAt=0;
             }catch(Exception ex){
                 Program.Error(ex);
                 ReturnStatus(true);
             }
         }
-        void ObserveMenu(IntPtr fg,bool onDesktop,Point pt,double now){
+        void ObserveMenu(IntPtr fg,bool onDesktop,bool hold,Point pt,double now){
             bool ownPanel=panel!=null&&new WindowInteropHelper(panel).Handle==fg;
-            menuBar.Observe(fg,layoutWindows,onDesktop,ownPanel,statusOpen||startOpen||fg==hwnd,
-                !onDesktop&&Native.FullScreen(fg),new Point(pt.X,baseY-pt.Y),now);
+            menuBar.Observe(fg,layoutWindows,onDesktop,ownPanel,hold,
+                fullscreen,new Point(pt.X,baseY-pt.Y),now,(Native.GetAsyncKeyState(1)&0x8000)!=0);
         }
     }
 }

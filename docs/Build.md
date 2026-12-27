@@ -1,4 +1,4 @@
-# TideDock 1.9.0 · 从源码构建 · Build from source
+# TideDock 1.9.1 · 从源码构建 · Build from source
 
 [项目主页 · Home](../README.md) · [中文使用说明](../使用说明.md) · [English guide](../User-Guide.md)
 
@@ -8,7 +8,7 @@
 
 - 运行 `.\build.ps1` 在仓库根目录生成 `TideDock.exe`。如果正在使用同名文件，可选用 `.\build.ps1 -Output TideDock.local.exe`。
 - 运行 `.\tests\run.ps1` 在交互式 Windows 桌面测试悬停、键盘、窗口预览、关闭请求、面板切换与偏好保存格式。测试会短暂显示测试窗口，使用模拟应用和窗口，不接管系统任务栏。
-- 运行 `.\package.ps1` 重新构建程序，并在 `dist` 中生成免安装压缩包 `TideDock-1.9.0-Windows-x64.zip` 和对应的 SHA-256 校验文件。打包只收录程序、恢复脚本和两份使用指南。
+- 运行 `.\package.ps1` 重新构建程序，并在 `dist` 中生成免安装压缩包 `TideDock-1.9.1-Windows-x64.zip` 和对应的 SHA-256 校验文件。打包只收录程序、恢复脚本和两份使用指南。
 - 运行 `.\tests\render-menu.ps1 -Mode Image` 生成静态菜单栏预览，使用 `-Mode Effects` 可通过 FFmpeg 生成动效 GIF。静态预览使用示例窗口和当前系统状态。可选的 `.\tests\check-workspace.ps1` 会短暂在主屏显示菜单栏，检查最大化窗口、布局切换与工作区恢复，不修改用户偏好。
 - 可选的 `.\tests\render.ps1` 和 `.\tests\render-styles.ps1` 需要本机 PATH 中有 FFmpeg。前者生成程序坞演示，后者生成四种风格的对比动图。图标取决于本机安装的应用，演示不读取真实窗口列表。
 
@@ -18,14 +18,14 @@ Use a 64-bit PowerShell session on Windows 11 x64. The project uses C#, WPF and 
 
 - Run `.\build.ps1` to produce `TideDock.exe` in the project root. If the executable is already running, use `.\build.ps1 -Output TideDock.local.exe`.
 - Run `.\tests\run.ps1` on an interactive Windows desktop. It briefly displays test windows and checks hover, keyboard navigation, previews, close requests, panel switching and preference serialization. The tests use sample apps and windows and leave the taskbar in place.
-- Run `.\package.ps1` to produce `TideDock-1.9.0-Windows-x64.zip` and its SHA-256 checksum in `dist`. The archive includes only the application, the recovery script and the two user guides.
+- Run `.\package.ps1` to produce `TideDock-1.9.1-Windows-x64.zip` and its SHA-256 checksum in `dist`. The archive includes only the application, the recovery script and the two user guides.
 - Run `.\tests\render-menu.ps1 -Mode Image` to render the menu preview with sample windows and local system indicators. Use `-Mode Effects` with FFmpeg to render the effects GIF. The optional `.\tests\check-workspace.ps1` briefly shows the top menu on the primary screen to verify maximized windows, layout switching and cleanup. It does not write preferences.
 - With FFmpeg on PATH, run `.\tests\render.ps1` for the main demonstration or `.\tests\render-styles.ps1` for the four-style comparison. Both use sample layouts and local icons without enumerating your open windows.
 
 ## PowerShell
 
 ```powershell
-git clone --branch v1.9.0 https://github.com/jim5418/TideDock.git
+git clone --branch v1.9.1 https://github.com/jim5418/TideDock.git
 Set-Location -LiteralPath .\TideDock
 .\build.ps1
 .\tests\run.ps1
@@ -50,4 +50,5 @@ Set-Location -LiteralPath .\TideDock
 | [src/Appearance.cs](../src/Appearance.cs) · [src/SurfacePicker.cs](../src/SurfacePicker.cs) | 系统配色、取色器与菜单栏高度 · System colors, color picker and menu height |
 | [src/MenuMotion.cs](../src/MenuMotion.cs) | 菜单栏动效、颜色与强度 · Menu bar effects, accent and intensity |
 | [src/MenuBarReservation.cs](../src/MenuBarReservation.cs) · [src/MenuIntegration.cs](../src/MenuIntegration.cs) | 屏幕工作区与布局切换 · Work area and layout switching |
+| [src/Fullscreen.cs](../src/Fullscreen.cs) · [src/MenuVisibility.cs](../src/MenuVisibility.cs) | 主屏全屏检测、菜单栏自动隐藏与顶边唤出 · Primary-display full-screen detection, menu bar auto-hide and top-edge activation |
 | [tests](../tests) | 交互测试与演示渲染 · Interaction tests and demo rendering |

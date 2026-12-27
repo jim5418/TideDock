@@ -31,7 +31,9 @@ namespace TideDock {
         Drawing.Icon trayIcon;
         Window panel;
         WindowState panelRestoreState;
-        IntPtr hwnd,previous;
+        IntPtr hwnd,previous,lastContext;
+        double scanAfter;
+        bool retracting;
         double dpi,baseY,until,block,lastTime,edgeSince=-1,leaveAt=-1000,lastScan,checkAt;
         double Now {get{return clock.Elapsed.TotalMilliseconds;}}
         int selected=-1,pressed=-1,wheel;
@@ -111,11 +113,14 @@ namespace TideDock {
             var src=HwndSource.FromHwnd(hwnd);
             dpi=src.CompositionTarget.TransformToDevice.M11;
             Width=Native.GetSystemMetrics(0)/dpi;
-            double h=Native.GetSystemMetrics(1)/dpi;
-            baseY=taken?h:Math.Min(h,SystemParameters.WorkArea.Bottom);
-            Left=0; Top=baseY-Height;
+            Left=0;
+            AlignDock();
             ConfigureMenuBar();
             shelf.Reset(Width);
+        }
+        void AlignDock(){
+            baseY=DockSpace.Bottom(Native.GetSystemMetrics(1)/dpi,SystemParameters.WorkArea.Bottom,taken,fullscreen);
+            Top=baseY-Height;
         }
         void Configure(){
             if(p.Manage!=taken){
@@ -197,7 +202,7 @@ namespace TideDock {
             var windows=Tasks.Scan();
             layoutWindows=windows;
             windowOrder.Observe(windows);
-            catalog.Rebuild(windows);lastScan=Now;
+            catalog.Rebuild(windows);lastScan=Now;scanAfter=0;
             if(notices!=null&&(p.Badges||p.PeekAlerts)){
                 IntPtr fg=Tasks.Foreground();
                 notices.Update(windows,fg);
@@ -224,9 +229,10 @@ namespace TideDock {
             ReadCounts();
             if(IsVisible&&!shelf.StatusRect.IsEmpty&&Now>=nextStatus){nextStatus=Now+2600;shelf.InvalidateVisual();}
             if(redrawNotices&&IsVisible){shelf.InvalidateVisual();redrawNotices=false;}
-            if(pressed<0&&!fileDrag&&(!rendering||Now-lastActivity>300)&&Now-lastScan>(IsVisible?1800:4300)&&!visibleByKey&&selected<0)Refresh();
+            bool due=Now-lastScan>(IsVisible?1800:4300)||(scanAfter>0&&Now>=scanAfter);
+            if(due&&pressed<0&&!fileDrag&&(!rendering||Now-lastActivity>300)&&!visibleByKey&&selected<0)Refresh();
             if(!rendering||Now-lastTime>=58)UpdateFrame();
-            int pace=rendering||(edgeSince>=0&&!IsVisible)||picker!=null&&Now-lastActivity<400?30:(Now-lastActivity>1800?90:48);
+            int pace=rendering||(menuBar!=null&&menuBar.PendingReveal)||(edgeSince>=0&&!IsVisible)||picker!=null&&Now-lastActivity<400?30:(Now-lastActivity>1800?90:48);
             if(timer.Interval.TotalMilliseconds!=pace)timer.Interval=TimeSpan.FromMilliseconds(pace);
         }
         void Animate(object sender,EventArgs args){
@@ -241,14 +247,37 @@ namespace TideDock {
             else CompositionTarget.Rendering-=Animate;
         }
         Point CursorPoint(){
-            Native.XY pt;Native.GetCursorPos(out pt);return new Point(pt.X/dpi,baseY-pt.Y/dpi);
-        }
-        bool OnDesktop(IntPtr fg){
-            if(fg==hwnd||fg==IntPtr.Zero)return desktop;
-            string cls=Native.Class(fg);
-            return cls=="Progman"||cls=="WorkerW"||cls=="SHELLDLL_DefView"||cls=="SysListView32";
+            Native.XY pt;
+            if(!Native.GetCursorPos(out pt))return new Point(-1,-1);
+            return new Point(pt.X/dpi,baseY-pt.Y/dpi);
         }
         void UpdateFrame(){UpdateFrame(CursorPoint(),Now);}
+        void ChangeContext(IntPtr fg,bool next,bool full,ref Point pt,double now){
+            bool switched=fg!=lastContext;
+            lastContext=fg;
+            if(switched){
+                // A newly opened app should not wait for the idle catalog scan.
+                bool unknown=!next&&(catalog.SettingsWindow==null||catalog.SettingsWindow.Handle!=fg)
+                    &&!layoutWindows.Any(w=>w.Handle==fg);
+                scanAfter=unknown?now+160:0;
+            }
+            if(full==fullscreen&&!(full&&switched))return;
+            if(full!=fullscreen){
+                double bottom=baseY;
+                fullscreen=full;
+                AlignDock();
+                pt.Y+=baseY-bottom;
+            }
+            if(pressed<0&&!visibleByKey){
+                ClosePicker();
+                edgeSince=-1;leaveAt=-1000;until=0;selected=-1;
+                retracting=full&&IsVisible;
+                block=full?now+120:0;
+                waitAway=full&&pt.Y>=0&&pt.Y<=2;
+                motionPoint=pt;
+            }
+            peekKey=null;peekUntil=0;
+        }
         void UpdateFrame(Point pt,double now){
             double dt=Math.Max(.01,Math.Min(45,now-lastTime));lastTime=now;
             if(now>=checkAt) {
@@ -265,11 +294,16 @@ namespace TideDock {
                     }else{leaveAt=-1000;}
                 }
                 if(statusOpen)AlignOverflow();
-                bool next=OnDesktop(fg);
+                string surface=fg==IntPtr.Zero?"":Native.Class(fg);
+                bool hold=fg==hwnd||menuActive||statusOpen||Fullscreen.Transient(surface);
+                bool transient=hold||(menuBar!=null&&menuBar.OwnsFocus(fg));
+                bool next=transient?desktop:Fullscreen.Desktop(surface);
+                // Keep the application context while our own menus, keyboard
+                // switcher and Windows flyouts temporarily own the foreground.
+                if(!transient)ChangeContext(fg,next,!next&&Native.FullScreen(fg),ref pt,now);
                 // Shell panels and keyboard navigation temporarily take focus.
                 // Keep the last application until a real window or the desktop wins.
-                if(p.ActiveMarker&&p.Indicators&&fg!=IntPtr.Zero&&fg!=hwnd&&!menuActive&&!statusOpen&&
-                    (menuBar==null||!menuBar.IsActive)){
+                if(p.ActiveMarker&&p.Indicators&&!transient){
                     string key=null;
                     if(!next)foreach(var task in layoutWindows){
                         if(task.Handle!=fg)continue;
@@ -280,20 +314,22 @@ namespace TideDock {
                     if(catalog.SettingsWindow!=null&&catalog.SettingsWindow.Handle==fg)key="#settings";
                     shelf.SetActive(key);
                 }
-                if(menuBar!=null)ObserveMenu(fg,next,pt,now);
+                if(menuBar!=null){
+                    ObserveMenu(fg,next,hold,pt,now);
+                    if(menuBar.PendingReveal)checkAt=now+30;
+                }
                 if(desktop!=next&&pressed<0){
                     desktop=next;
-                    if(!visibleByKey&&pressed<0){
+                    if(!visibleByKey&&!fullscreen){
                         until=0;leaveAt=-1000;edgeSince=-1;selected=-1;
                         if(!desktop&&!startOpen&&shelf.Progress<.12)block=now+170;
                         else{block=0;waitAway=false;}
                     }
                 }
-                fullscreen=p.Quiet&&!desktop&&Native.FullScreen(fg);
-                clearBelow=!desktop&&!startOpen&&p.DesktopRow&&p.Hide&&p.FreeSpace&&
+                if(!transient)clearBelow=!desktop&&!fullscreen&&p.DesktopRow&&p.Hide&&p.FreeSpace&&
                     DockSpace.Clear(fg,hwnd,layoutWindows,Width,baseY,dpi,shelf.BaseWidth,shelf.BaseHeight,catalog.SettingsWindow);
             }
-            bool parked=(desktop?p.DesktopRow:!p.Hide||clearBelow)||startOpen;
+            bool parked=startOpen||(!fullscreen&&(desktop?p.DesktopRow:!p.Hide||clearBelow));
             double range=Math.Min(Width*.5-16,Math.Max(Width*.25,shelf.BaseWidth*.5+55));
             double x=Math.Abs(pt.X-Width/2);
             bool edge=x<range&&pt.Y>=0&&pt.Y<=2;
@@ -301,12 +337,13 @@ namespace TideDock {
             if(!edge||moved)waitAway=false;
             if(moved||pressed>=0){lastActivity=now;motionPoint=pt;}
             bool win=(Native.GetAsyncKeyState(0x5B)&0x8000)!=0||(Native.GetAsyncKeyState(0x5C)&0x8000)!=0;
-            bool blocked=!startOpen&&(now<block||win||waitAway||(fullscreen&&now>until));
+            if(!IsVisible||!fullscreen||visibleByKey||startOpen||fileDrag)retracting=false;
+            bool blocked=!startOpen&&(now<block||win||waitAway||retracting||(fullscreen&&p.Quiet));
             if(edge&&!blocked){
                 if(edgeSince<0)edgeSince=now;
             }else edgeSince=-1;
             bool over=shelf.Peek<0&&shelf.Progress>.12&&pt.X>=shelf.LeftEdge-7&&pt.X<=shelf.LeftEdge+shelf.Total+7&&pt.Y>=-2&&pt.Y<shelf.HitHeight;
-            TrackPicker(pt,now,over);
+            if(!blocked||picker!=null)TrackPicker(pt,now,over);
             if(pressed>=0){
                 TrackReorder(pt);
                 // Give WPF the pending mouse-up even after a long drag.
@@ -316,12 +353,12 @@ namespace TideDock {
             }
             if(visibleByKey&&over&&(pt-anchor).Length>6){visibleByKey=false;selected=-1;}
             if(!visibleByKey&&selected>=0&&((pt-anchor).Length>5||!over))selected=-1;
-            if((over||edgeSince>=0&&now-edgeSince>=32)&&!blocked)leaveAt=now;
+            if((over||edgeSince>=0&&now-edgeSince>=(fullscreen?105:32))&&!blocked)leaveAt=now;
             bool want=fileDrag||picker!=null||visibleByKey||pressed>=0||(!blocked&&(parked||now<until||now-leaveAt<=p.Delay));
             if(pressed>=0&&shelf.Peek>=0)want=false;
             if(want){peekUntil=0;peekKey=null;}
             int peek=-1;
-            if(!want&&p.PeekAlerts&&peekKey!=null&&now<peekUntil&&notices!=null&&BadgeFor(peekKey)!=0)
+            if(!want&&!fullscreen&&p.PeekAlerts&&peekKey!=null&&now<peekUntil&&notices!=null&&BadgeFor(peekKey)!=0)
                 peek=catalog.Items.FindIndex(i=>i.Key==peekKey);
             if(peek>=0)want=true;
             if(want&&shelf.Peek!=peek){shelf.Peek=peek;shelf.InvalidateVisual();}

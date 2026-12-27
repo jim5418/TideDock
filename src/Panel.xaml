@@ -674,6 +674,27 @@
               <Grid x:Name="MenuScene" Height="92" Margin="0,0,0,10" ClipToBounds="True" Background="Transparent"/>
               <Border x:Name="MenuAppearance" Style="{StaticResource Group}">
                 <StackPanel>
+                  <Grid Height="48">
+                    <TextBlock Text="自动隐藏" VerticalAlignment="Center"/>
+                    <Border x:Name="MenuHideModes" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            CornerRadius="9" Width="302" Padding="3" Background="#ECF1F8">
+                      <Grid KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="28*"/><ColumnDefinition Width="30*"/>
+                          <ColumnDefinition Width="21*"/><ColumnDefinition Width="21*"/>
+                        </Grid.ColumnDefinitions>
+                        <RadioButton x:Name="MenuAutoHide0" GroupName="MenuAutoHide" Style="{StaticResource Choice}"
+                                     Content="仅全屏时" ToolTip="全屏时自动隐藏，普通窗口和最大化窗口保留菜单栏"/>
+                        <RadioButton x:Name="MenuAutoHide1" Grid.Column="1" GroupName="MenuAutoHide" Style="{StaticResource Choice}"
+                                     Content="使用应用时" ToolTip="只在桌面上常驻，使用应用时移到屏幕顶边唤出"/>
+                        <RadioButton x:Name="MenuAutoHide2" Grid.Column="2" GroupName="MenuAutoHide" Style="{StaticResource Choice}"
+                                     Content="始终" ToolTip="始终自动隐藏，移到屏幕顶边唤出"/>
+                        <RadioButton x:Name="MenuAutoHide3" Grid.Column="3" GroupName="MenuAutoHide" Style="{StaticResource Choice}"
+                                     Content="从不" ToolTip="即使在全屏时也显示菜单栏"/>
+                      </Grid>
+                    </Border>
+                  </Grid>
+                  <Border Style="{StaticResource Rule}"/>
                   <DockPanel Height="50">
                     <TextBlock Text="背景颜色" VerticalAlignment="Center"/>
                     <StackPanel x:Name="MenuColors" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -958,7 +979,7 @@
                     Foreground="White" BorderBrush="{DynamicResource Blue}" MinWidth="103"/>
           </Grid>
           <Button x:Name="ResetMotion" Content="恢复默认动效" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="只重置菜单栏动效"/>
-          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="恢复跟随系统、100% 不透明度和默认高度，保留显示位置"/>
+          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="恢复跟随系统、100% 不透明度和默认高度，保留显示位置和自动隐藏设置"/>
           <Button x:Name="ResetLook" Content="恢复默认外观" HorizontalAlignment="Left" ToolTip="只重置外观页中的设置"/>
           <StackPanel x:Name="StyleTools" Orientation="Horizontal" HorizontalAlignment="Left" Visibility="Collapsed">
             <Button x:Name="ResetStyle" Content="恢复默认风格" Padding="8,0" Width="103" ToolTip="只重置本页，保留收藏和其他设置"/>

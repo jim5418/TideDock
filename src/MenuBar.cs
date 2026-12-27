@@ -134,7 +134,13 @@ namespace TideDock {
         List<TaskItem> lastSnapshot;
         List<TaskItem> tasks=new List<TaskItem>();
         bool disposing,positioning;
-        double topSince=-1,keepUntil,lastClock;
+        double lastClock;
+        readonly MenuVisibility reveal=new MenuVisibility();
+        bool observed,wasFull,wasDesktop;
+        int observedMode=-1;
+        IntPtr lastApp;
+        internal bool PendingReveal {get{return reveal.Pending;}}
+        internal bool OwnsFocus(IntPtr fg){return fg==handle&&handle!=IntPtr.Zero||MenuOpen;}
         public Action Settings, QuitDock, RevealDock, MoveToDock, Failed;
         public Action<string> Report;
         public Action<int> Status;
@@ -330,8 +336,17 @@ namespace TideDock {
             title.MaxWidth=Math.Min(178,Math.Max(36,space-reserved));
         }
         public bool Attach(double dpi){
+            if(!pref.ReserveTop){
+                // Overlay modes never resize other applications, even when the
+                // desktop is active. Give back any work area reserved previously.
+                if(reservation!=null){reservation.Dispose();reservation=null;}
+                if(handle==IntPtr.Zero)new WindowInteropHelper(this).EnsureHandle();
+                Left=Top=0;Height=pref.MenuHeight;Width=Native.GetSystemMetrics(0)/dpi;
+                Fit(Width);
+                return true;
+            }
             if(reservation==null){
-                Show();
+                if(!IsVisible)Show();
                 reservation=new MenuBarReservation(this,delegate{
                     if(disposing)return;
                     if(reservation.Bounds.IsEmpty)Failed();
@@ -368,32 +383,47 @@ namespace TideDock {
             if(reservation!=null)reservation.Dispose();
             Close();
         }
-        internal bool ShouldShow(bool fullScreen,bool holding,Point cursor,double now){
-            if(!fullScreen||holding){topSince=-1;keepUntil=0;return true;}
-            if(pref.Quiet){topSince=-1;keepUntil=0;return false;}
-            bool here=cursor.X>=Left&&cursor.X<Left+Width&&cursor.Y>=Top;
-            if(here&&cursor.Y<Top+2){
-                if(topSince<0)topSince=now;
-                if(now-topSince>=110)keepUntil=now+350;
-            }else topSince=-1;
-            if(keepUntil>now&&here&&cursor.Y<Top+Height+3)keepUntil=now+320;
-            return keepUntil>now;
-        }
-        public void Observe(IntPtr fg,List<TaskItem> list,bool desktop,bool ownPanel,bool hold,bool fullScreen,Point cursor,double now){
-            if(disposing)return;
-            bool own=fg==handle||MenuOpen;
-            bool want=ShouldShow(fullScreen,hold||own,cursor,now);
-            if(!want){if(IsVisible)Hide();return;}
+        void Display(bool animate){
             if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
             if(!IsVisible){
+                if(animate&&pref.AnimateMenu){
+                    var slide=new TranslateTransform();
+                    bar.RenderTransform=slide;
+                    slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(-Height,0,
+                        TimeSpan.FromMilliseconds(125)){
+                        EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop
+                    });
+                }
                 Show();
-                Native.SetWindowPos(handle,new IntPtr(-1),0,0,0,0,0x13);
             }
-            if(!own&&!hold&&fg!=IntPtr.Zero&&(fg!=prior||list!=lastSnapshot||
+            Native.SetWindowPos(handle,new IntPtr(-1),0,0,0,0,0x13);
+        }
+        public void Observe(IntPtr fg,List<TaskItem> list,bool desktop,bool ownPanel,bool hold,bool fullScreen,Point cursor,double now,bool dragging=false){
+            if(disposing)return;
+            bool own=OwnsFocus(fg);
+            bool context=fg!=IntPtr.Zero&&!hold&&!own;
+            bool transition=observed&&(fullScreen!=wasFull||desktop!=wasDesktop||pref.MenuAutoHide!=observedMode||
+                (context&&fg!=lastApp&&lastApp!=IntPtr.Zero));
+            if(transition)reveal.Reset(true);
+            if(context)lastApp=fg;
+            bool restore=wasFull&&!fullScreen;
+            wasFull=fullScreen;wasDesktop=desktop;observedMode=pref.MenuAutoHide;observed=true;
+            // If the previous app closed while a command ran, focus can remain
+            // on this HWND. Only an open menu or flyout should keep it pinned.
+            bool show=reveal.Show(pref,desktop,fullScreen,MenuOpen||hold&&IsVisible,dragging,
+                cursor,new Rect(Left,Top,Width,Height),now);
+            if(!show){
+                if(IsVisible){signals.ResetHover();motion.Reset();Hide();}
+                return;
+            }
+            if(context&&(fg!=prior||list!=lastSnapshot||
                 (target!=null&&Native.IsZoomed(fg)!=lastMaximized))){
                 lastSnapshot=list;
                 SyncTarget(fg,list,desktop,ownPanel);
             }
+            if(!IsVisible||restore||WindowState==WindowState.Minimized||
+                (transition&&fullScreen&&pref.MenuAutoHide==Preferences.NeverHide))
+                Display(pref.HideTop(desktop,fullScreen));
             if(now>=lastClock){signals.InvalidateVisual();lastClock=now+2200;}
         }
     }

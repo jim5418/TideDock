@@ -157,6 +157,16 @@ namespace TideDock
             picker.Bind("Dock", () => pref.DockColor, () => pref.DockBackground, hex => { pref.DockColor = hex; save(); });
             picker.Bind("Menu", () => pref.MenuColor, () => pref.MenuBackground, hex => { pref.MenuColor = hex; saveMenu(); });
             picker.BindCustom("Hue",(StackPanel)w.FindName("HueStrip"),()=>pref.Accent,v=>{pref.Accent=v;save();});
+            for(int i=0;i<4;i++){
+                int mode=i;
+                var choice=(RadioButton)w.FindName("MenuAutoHide"+mode);
+                choice.IsChecked=pref.MenuAutoHide==mode;
+                choice.Checked+=delegate{
+                    if(pref.MenuAutoHide==mode)return;
+                    pref.MenuAutoHide=mode;
+                    saveMenu();
+                };
+            }
             BindMotion(w,pref,saveMenu,picker,menuStrip);
             WindowControls(w);
             SliderFor(w, "MenuOpacity", pref.MenuOpacity, defaults.MenuOpacity, "0'%'", v => { pref.MenuOpacity = v; saveMenu(); });

@@ -54,13 +54,22 @@ namespace TideDock
             { "顶部菜单栏", "Top menu bar" },
             { "顶部菜单栏 · Menu Bar", "Show system status in the top menu bar" },
             { "菜单栏外观", "Menu bar appearance" },
+            { "自动隐藏", "Auto-hide" },
+            { "仅全屏时", "Full screen" },
+            { "使用应用时", "In apps" },
+            { "始终", "Always" },
+            { "从不", "Never" },
+            { "全屏时自动隐藏，普通窗口和最大化窗口保留菜单栏", "Hide in full screen. Keep the menu bar visible over ordinary and maximized windows." },
+            { "只在桌面上常驻，使用应用时移到屏幕顶边唤出", "Keep the menu bar on the desktop. In apps, move to the top edge to show it." },
+            { "始终自动隐藏，移到屏幕顶边唤出", "Always hide the menu bar until you move to the top edge." },
+            { "即使在全屏时也显示菜单栏", "Keep the menu bar visible even in full screen." },
             { "背景颜色", "Background" },
             { "不透明度", "Opacity" },
             { "菜单栏不透明度", "Menu bar opacity" },
             { "菜单栏高度", "Menu bar height" },
             { "调整文字和图标的上下间距，松开后应用高度", "Adjust vertical spacing around text and icons. Release to apply." },
             { "恢复菜单栏外观", "Reset appearance" },
-            { "恢复跟随系统、100% 不透明度和默认高度，保留显示位置", "Restore system color, 100% opacity and default height. Keep the status location." },
+            { "恢复跟随系统、100% 不透明度和默认高度，保留显示位置和自动隐藏设置", "Restore system color, 100% opacity and default height. Keep the status location and auto-hide settings." },
             { "菜单栏动效", "Menu bar effects" },
             { "悬停样式", "Hover" },
             { "滑块", "Slide" },
@@ -191,6 +200,7 @@ namespace TideDock
                     case "Exit": element.SetAttribute("FontSize", "13"); break;
                     case "DockThemeSwitch": element.SetAttribute("Width", "150"); break;
                     case "MenuTabs": element.SetAttribute("Width", "200"); break;
+                    case "MenuHideModes": element.SetAttribute("Width", "336"); break;
                     case "ThemeMenu": element.SetAttribute("Width", "216"); break;
                     // The compact cards keep their full accessible names.
                     case "Skin1": element.SetAttribute("Tag", "Capsules"); break;

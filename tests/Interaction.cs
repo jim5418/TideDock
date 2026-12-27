@@ -243,6 +243,8 @@ namespace TideDock {
             }finally{w.Close();}
         }
         static void TestDockSpace(){
+            Check(DockSpace.Bottom(900,852,false,false)==852&&DockSpace.Bottom(900,852,false,true)==900&&
+                DockSpace.Bottom(900,852,true,false)==900,"full screen edge uses physical bottom in coexist mode");
             var area=DockSpace.Footprint(1440,900,2,1120,71);
             Check(area.Left==320&&area.Right==2560&&area.Top==1658&&area.Bottom==1800,"dock footprint respects primary display scaling");
             var explorer=new Native.Box{Left=270,Top=305,Right=2636,Bottom=1493};
@@ -310,6 +312,8 @@ namespace TideDock {
         }
         void RunTests(){
             TestDockSpace();
+            TestFullscreen();
+            TestMenuVisibility();
             TestLoginStartup();
             TestValueReset();
             TestWindowOrder();
@@ -403,10 +407,26 @@ namespace TideDock {
             step(Width/2,250,170);Check(IsVisible&&shelf.Progress==1&&shelf.HitHeight<=50,"compact row under Start");
             startOpen=shelf.Compact=false;shelf.Reset(Width);step(Width/2,250,50);
             step(Width/2,0,25);Check(IsVisible,"app edge enabled");
-            fullscreen=true;
+            var atEdge=new Point(Width/2,0);
+            IntPtr appA=new IntPtr(501),appB=new IntPtr(502);
+            ChangeContext(appA,false,true,ref atEdge,now);
+            step(Width/2,0,45);Check(!IsVisible,"entering video clears a visible Dock even under an idle pointer");
+            step(nearX,40,8);step(nearX,0,40);
+            Check(IsVisible,"approaching the edge again reveals Dock over video");
+            atEdge=new Point(nearX,0);
+            ChangeContext(appB,false,true,ref atEdge,now);
+            step(nearX,0,45);Check(!IsVisible,"switching between full screen windows dismisses the previous Dock");
+            p.Quiet=true;
             step(Width/2,0,45);Check(!IsVisible,"optional fullscreen suppression");
-            fullscreen=false;
+            p.Quiet=false;p.Hide=false;clearBelow=true;
+            step(Width/2,200,45);Check(!IsVisible,"full screen clears the normally permanent Dock");
+            step(nearX,0,4);Check(!IsVisible,"brushing the full screen edge does not interrupt playback");
             step(nearX,0,32);Check(IsVisible,"fullscreen edge allowed by default");
+            step(nearX,18,70);Check(IsVisible,"stationary in full screen Dock stays open");
+            step(Width/2,200,45);Check(!IsVisible,"full screen hides Dock on leave even when normally permanent");
+            fullscreen=false;
+            step(Width/2,200,35);Check(IsVisible,"exiting full screen restores a permanent Dock");
+            p.Hide=true;clearBelow=false;
             visibleByKey=true;selected=0;anchor=CursorPoint();
             int start=selected;
             var source=HwndSource.FromHwnd(hwnd);

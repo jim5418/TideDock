@@ -44,15 +44,6 @@ namespace TideDock {
                 Check(heading("File").Visibility==Visibility.Collapsed&&heading("Edit").Visibility==Visibility.Collapsed&&
                     heading("Windows").Items.Count==4,"desktop menu hides inapp shortcuts, retains window list");
                 Check(m.signals.Hit(new Point(15,pref.MenuHeight/2))==MenuSignals.Search,"search has its own hit area");
-                var pt=new Point(330,0);
-                Check(m.ShouldShow(false,false,pt,1)&&!m.ShouldShow(true,false,pt,10)&&m.ShouldShow(true,false,pt,130),
-                    "full screen menu waits at top edge");
-                Check(m.ShouldShow(true,false,new Point(330,pref.MenuHeight-1),350)&&!m.ShouldShow(true,false,new Point(330,350),750),
-                    "full screen menu stays under pointer then hides");
-                pref.Quiet=true;
-                Check(!m.ShouldShow(true,false,pt,800)&&!m.ShouldShow(true,false,pt,1000)&&m.ShouldShow(true,true,pt,1100),
-                    "quiet full screen never wakes on edge alone");
-                Check(m.ShouldShow(false,false,pt,1200),"leaving full screen restores bar");
                 var scene=new Catalog(pref);
                 scene.Rebuild(SampleWindows());
                 var view=new Shelf(scene);
