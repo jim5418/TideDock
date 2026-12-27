@@ -189,7 +189,7 @@
           <ControlTemplate TargetType="RadioButton">
             <Border x:Name="Surface" Background="Transparent" CornerRadius="10">
               <Grid>
-                <Border x:Name="Active" Width="3" Height="18" HorizontalAlignment="Left" CornerRadius="2" Background="Transparent"/>
+                <Border x:Name="Active" Width="3" Height="18" HorizontalAlignment="Left" CornerRadius="2" Background="Transparent" IsHitTestVisible="False"/>
                 <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Left"
                       VerticalAlignment="Center" Margin="17,0,0,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.55"
                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
@@ -203,6 +203,7 @@
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Surface" Property="Background" Value="#FCFFFFFF"/>
                 <Setter TargetName="Active" Property="Background" Value="{DynamicResource Blue}"/>
+                <Setter Property="Panel.ZIndex" Value="1"/>
                 <Setter Property="Foreground" Value="{DynamicResource Blue}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
@@ -468,14 +469,16 @@
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
             <Grid Background="Transparent">
-              <Border x:Name="Frame" CornerRadius="12" BorderBrush="#D9E2EE" BorderThickness="1" Background="White" Padding="4">
-                <ContentPresenter/>
-              </Border>
-              <Border x:Name="Tick" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Width="20" Height="20"
-                      Margin="0,9,9,0" BorderBrush="White" BorderThickness="1.5" Background="{DynamicResource Blue}" Visibility="Collapsed">
-                <Path Data="M0,4 L3,7 L9,1" Stroke="White" StrokeThickness="1.7" StrokeStartLineCap="Round"
-                      StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-              </Border>
+              <Grid x:Name="LiftSurface" IsHitTestVisible="False">
+                <Border x:Name="Frame" CornerRadius="12" BorderBrush="#D9E2EE" BorderThickness="1" Background="White" Padding="4">
+                  <ContentPresenter/>
+                </Border>
+                <Border x:Name="Tick" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Width="20" Height="20"
+                        Margin="0,9,9,0" BorderBrush="White" BorderThickness="1.5" Background="{DynamicResource Blue}" Visibility="Collapsed">
+                  <Path Data="M0,4 L3,7 L9,1" Stroke="White" StrokeThickness="1.7" StrokeStartLineCap="Round"
+                        StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </Grid>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
@@ -581,7 +584,7 @@
           <RowDefinition Height="73"/><RowDefinition Height="*"/><RowDefinition Height="71"/>
         </Grid.RowDefinitions>
         <Grid Background="Transparent" x:Name="Header">
-          <TextBlock x:Name="Heading" Margin="29,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="24" Text="Dock 外观"/>
+          <TextBlock x:Name="Heading" Margin="28,0,28,0" MaxWidth="940" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="24" Text="Dock 外观"/>
           <CheckBox x:Name="DockThemeSwitch" Content="Dock 主题" Width="134" Margin="0,0,150,0" HorizontalAlignment="Right"
                     ToolTipService.ShowOnDisabled="True" Visibility="Collapsed"/>
           <Border x:Name="MenuTabs" Visibility="Collapsed" HorizontalAlignment="Right" Margin="0,0,150,0"
@@ -972,7 +975,7 @@
             </StackPanel>
           </Grid>
         </ScrollViewer>
-        <Grid Grid.Row="2" Margin="28,0,28,0">
+        <Grid Grid.Row="2" Margin="28,0,28,0" MaxWidth="940">
           <Grid x:Name="ThemeTools" Visibility="Collapsed">
             <Button x:Name="UndoTheme" Content="撤销主题" ToolTipService.ShowOnDisabled="True" HorizontalAlignment="Left"/>
             <Button x:Name="ApplyTheme" Content="应用主题" HorizontalAlignment="Right" Background="{DynamicResource Blue}"

@@ -7,6 +7,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace TideDock
 {
@@ -56,13 +57,23 @@ namespace TideDock
             var reset = (Button)w.FindName("ResetLook");
             var resetMenu = (Button)w.FindName("ResetMenu");
             var scroll = (ScrollViewer)w.FindName("Scroll");
+            var pageHost = (Grid)scroll.Content;
+            RadioButton previousPage = null;
             Action tabs=BindMenuTabs(w,scroll);
             foreach (string page in pages)
             {
                 var nav = (RadioButton)w.FindName("Nav" + page);
                 nav.Checked += delegate {
-                    foreach (string p in pages)
-                        ((StackPanel)w.FindName(p + "Page")).Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+                    MovePageMarker(previousPage,nav);
+                    previousPage=nav;
+                    // Reuse each page and its bindings, but keep inactive controls
+                    // out of layout, keyboard traversal and UI Automation queries.
+                    var next = (StackPanel)w.FindName(page + "Page");
+                    foreach (UIElement child in pageHost.Children)
+                        child.Visibility = Visibility.Collapsed;
+                    pageHost.Children.Clear();
+                    pageHost.Children.Add(next);
+                    next.Visibility = Visibility.Visible;
                     ((TextBlock)w.FindName("Heading")).Text = nav.Content.ToString();
                     reset.Visibility = page == "Look" ? Visibility.Visible : Visibility.Collapsed;
                     tabs();
@@ -277,6 +288,24 @@ namespace TideDock
             };
             ((RadioButton)w.FindName("NavThemes")).IsChecked = true;
             return w;
+        }
+
+        static void MovePageMarker(RadioButton previous, RadioButton next)
+        {
+            if (previous == null || !next.IsLoaded || !previous.IsLoaded ||
+                !SystemParameters.ClientAreaAnimation) return;
+            var marker = next.Template.FindName("Active", next) as Border;
+            if (marker == null) return;
+            double offset = previous.TranslatePoint(new Point(), next).Y;
+            var old = previous.Template.FindName("Active", previous) as Border;
+            if (old != null) offset += old.RenderTransform.Value.OffsetY;
+            var slide = new TranslateTransform();
+            marker.RenderTransform = slide;
+            slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(
+                offset, 0, TimeSpan.FromMilliseconds(140)) {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
         }
 
         // The shell may decline a top edge reservation. Reflect the effective

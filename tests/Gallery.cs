@@ -10,6 +10,19 @@ using System.Xml.Serialization;
 namespace TideDock {
     internal sealed partial class DockWindow {
         static void TestGallery(){
+            var sunset=new ThemeScenery{Theme=4};
+            foreach(int width in new[]{560,940}){
+                sunset.Measure(new Size(width,168));
+                sunset.Arrange(new Rect(0,0,width,168));
+                sunset.UpdateLayout();
+                var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap(width,168,96,96,PixelFormats.Pbgra32);
+                bitmap.Render(sunset);
+                int[] horizon=new int[width];
+                bitmap.CopyPixels(new Int32Rect(0,84,width,1),horizon,width*4,0);
+                // The warm foreground glow slightly tints the solar disc.
+                int diameter=horizon.Count(pixel=>((pixel>>8)&255)>220);
+                Check(Math.Abs(diameter-58)<=2,"sun keeps its diameter at preview width "+width+" ("+diameter+" px)");
+            }
             var p=SamplePreferences();
             p.MenuBar=true;
             p.MenuOpacity=68;
@@ -28,6 +41,16 @@ namespace TideDock {
                 Action<int> pick=i=>((RadioButton)w.FindName("Theme"+i)).IsChecked=true;
                 var root=(Grid)w.Content;
                 var scroll=(ScrollViewer)w.FindName("Scroll");
+                var host=(Grid)scroll.Content;
+                var previewDelay=(Slider)w.FindName("PreviewDelay");
+                foreach(string page in new[]{"Input","Menu","Styles","Look","System","Items","Input","Themes"}){
+                    ((RadioButton)w.FindName("Nav"+page)).IsChecked=true;
+                    Check(host.Children.Count==1&&host.Children[0]==w.FindName(page+"Page")&&
+                        host.Children[0].Visibility==Visibility.Visible,
+                        "only the selected settings page is mounted: "+page);
+                }
+                Check(previewDelay==w.FindName("PreviewDelay")&&previewDelay.Value==p.PreviewDelay&&
+                    saves==0&&initial==Snapshot(p),"page switches preserve slider state without saving");
                 var match=(CheckBox)w.FindName("ThemeMenu");
                 var scene=(Grid)w.FindName("ThemeScene");
                 var art=scene.Children.OfType<ThemeScenery>().Single();
@@ -43,6 +66,24 @@ namespace TideDock {
                     Check(scroll.ExtentHeight<=scroll.ViewportHeight&&
                         ((RadioButton)w.FindName("Theme0")).ActualWidth>120,"all six themes fit without a scrollbar at "+width);
                 }
+                var card=(RadioButton)w.FindName("Theme0");
+                var surface=(Grid)card.Template.FindName("LiftSurface",card);
+                var edge=new Point(card.ActualWidth/2,card.ActualHeight-1);
+                var hitArea=(Grid)VisualTreeHelper.GetChild(card,0);
+                surface.RenderTransform=new TranslateTransform(0,-2);
+                Check(hitArea.Background!=null&&hitArea.IsHitTestVisible&&
+                    new Rect(hitArea.RenderSize).Contains(card.TranslatePoint(edge,hitArea))&&
+                    card.RenderTransform.Value.IsIdentity&&!surface.IsHitTestVisible,
+                    "hover lift keeps the bottom edge of the theme card clickable");
+                surface.RenderTransform=Transform.Identity;
+                var wide=new Size(1440,900);
+                root.Measure(wide);root.Arrange(new Rect(wide));root.UpdateLayout();
+                var heading=(TextBlock)w.FindName("Heading");
+                var apply=(Button)w.FindName("ApplyTheme");
+                double left=scene.TranslatePoint(new Point(),root).X;
+                Check(Math.Abs(heading.TranslatePoint(new Point(),root).X-left)<2&&
+                    Math.Abs(apply.TranslatePoint(new Point(apply.ActualWidth,0),root).X-left-scene.ActualWidth)<2,
+                    "wide settings align the title and action row with the preview");
                 for(int i=0;i<TideThemes.All.Length;i++){
                     pick(i);root.UpdateLayout();
                     var theme=TideThemes.All[i];

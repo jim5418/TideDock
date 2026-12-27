@@ -58,6 +58,27 @@ namespace TideDock
             order.Observe(empty);
             Check(order.Ordered(empty).Count == 0 && order.Ordered(new List<TaskItem> { d, reused })
                 .SequenceEqual(new[] { reused, d }), "empty scan expires all prior window positions");
+
+            var model = new Catalog(SamplePreferences());
+            var scan = SampleWindows();
+            model.Rebuild(scan);
+            var slots = model.Items;
+            int slot = slots.FindIndex(entry => entry.Key == "running-b");
+            var second = window(32, 300, "running-b", "New window");
+            scan.RemoveAll(task => task.Key == "running-a");
+            scan.Add(second);
+            scan.Add(new TaskItem { Key = "browser", Path = FixtureIcon });
+            model.Rebuild(scan, slot);
+            Check(model.Items == slots && slots[slot].Windows.Last() == second &&
+                slots.Single(entry => entry.Key == "running-a").Windows.Count == 0,
+                "an unrelated app swap preserves preview targets and refreshes live windows");
+            model.Rebuild();
+            Check(model.Items.Any(entry => entry.Key == "browser") && model.Items.All(entry => entry.Key != "running-a"),
+                "releasing the preview applies pending layout changes");
+            slot = model.Items.FindIndex(entry => entry.Key == "running-b");
+            scan.RemoveAll(task => task.Key == "running-b");
+            model.Rebuild(scan, slot);
+            Check(model.Items.All(entry => entry.Key != "running-b"), "the last previewed window closing releases its slot");
         }
     }
 }

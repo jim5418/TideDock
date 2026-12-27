@@ -8,7 +8,7 @@ namespace TideDock
     internal sealed class ThemeScenery : FrameworkElement
     {
         const double WidthUnits = 560, HeightUnits = 168;
-        static readonly DrawingGroup[] prints = new DrawingGroup[6];
+        static readonly Landscape[] prints = new Landscape[6];
         int theme;
 
         public ThemeScenery()
@@ -32,27 +32,52 @@ namespace TideDock
         protected override void OnRender(DrawingContext dc)
         {
             if (RenderSize.Width <= 0 || RenderSize.Height <= 0) return;
-            if (prints[theme] == null)
-            {
-                var group = new DrawingGroup();
-                using (var drawing = group.Open()) new Landscape(drawing).Paint(theme);
-                group.Freeze();
-                prints[theme] = group;
-            }
-            dc.PushTransform(new ScaleTransform(RenderSize.Width / WidthUnits, RenderSize.Height / HeightUnits));
-            dc.DrawDrawing(prints[theme]);
+            if (prints[theme] == null) prints[theme] = new Landscape(theme);
+            double sx = RenderSize.Width / WidthUnits, sy = RenderSize.Height / HeightUnits;
+            dc.PushTransform(new ScaleTransform(sx, sy));
+            prints[theme].Draw(dc, sy / sx);
             dc.Pop();
         }
 
         // Coordinates leave the top 20 units for the menu and the lower centre for the Dock.
         sealed class Landscape
         {
-            readonly DrawingContext dc;
+            DrawingContext dc;
+            readonly System.Collections.Generic.List<DrawingGroup> layers = new System.Collections.Generic.List<DrawingGroup>();
+            readonly System.Collections.Generic.List<double> anchors = new System.Collections.Generic.List<double>();
             readonly Random random = new Random(1703);
 
-            public Landscape(DrawingContext context) { dc = context; }
+            public Landscape(int index)
+            {
+                StartLayer(-1);
+                Paint(index);
+                dc.Close();
+                foreach (var layer in layers) layer.Freeze();
+                dc = null;
+            }
 
-            public void Paint(int index)
+            // The horizon fills the preview. Give small landmarks their own
+            // layers so the sun stays round even in a very wide settings pane.
+            void StartLayer(double x)
+            {
+                if (dc != null) dc.Close();
+                var group = new DrawingGroup();
+                layers.Add(group);
+                anchors.Add(x);
+                dc = group.Open();
+            }
+
+            public void Draw(DrawingContext target, double correction)
+            {
+                for (int i = 0; i < layers.Count; i++)
+                {
+                    if (anchors[i] >= 0) target.PushTransform(new ScaleTransform(correction, 1, anchors[i], 0));
+                    target.DrawDrawing(layers[i]);
+                    if (anchors[i] >= 0) target.Pop();
+                }
+            }
+
+            void Paint(int index)
             {
                 switch (index)
                 {
@@ -131,6 +156,7 @@ namespace TideDock
 
             void Boat(double x, double y, double k)
             {
+                StartLayer(x);
                 Place(x, y, k);
                 Path(0x608ce8fb, "M-13 3 L14 3 7 6 13 7 2 8 7 9 0 19 -2 12 -8 11 -4 9 -14 8 -5 7 Z");
                 Path(0x143679, "M-18 -3 L18 -4 12 1 -12 1 Z M-1 -4 L-1 -51 0 -51 0 -4 Z");
@@ -138,6 +164,7 @@ namespace TideDock
                 Path(0xffffff, "M1 -43 Q13 -31 17 -8 L1 -7 Z");
                 Path(0xff795d, "M-1 -51 L-10 -48 -1 -47 Z M-16 -3 L17 -4 15 -2 -14 -1 Z");
                 dc.Pop();
+                StartLayer(-1);
             }
 
             void Sailing()
@@ -174,7 +201,9 @@ namespace TideDock
             {
                 Band(0, 112, 0x9765c8, 0xee95b5, 0xffc4ae, 0xffebcc);
                 Glow(0xffffd599, 318, 72, 155, 104);
+                StartLayer(318);
                 Dot(0xfff9df, 318, 74, 26);
+                StartLayer(-1);
                 Path(0x84fff4d9, "M50 72 Q135 67 246 73 L185 76 Z M248 81 L333 79 353 81 321 83 Z M412 55 Q498 48 560 47 V52 Z");
                 Path(Wash(0x9575aa, 0x72639b), "M195 110 Q309 94 365 47 L382 46 Q447 95 560 101 V113 Z");
                 Path(0xc693b8, "M195 110 Q309 94 365 47 L382 46 355 64 360 63 322 90 339 72 305 96 Z");
@@ -240,7 +269,9 @@ namespace TideDock
             {
                 Band(0, 108, 0x28b5cb, 0x94e9e1, 0xfff6cf);
                 Glow(0xfffaffd4, 134, 59, 107, 77);
+                StartLayer(134);
                 Dot(0xfffff2, 134, 58, 20);
+                StartLayer(-1);
                 Path(0x94ffffff, "M40 65 L106 62 184 66 113 68 Z M196 51 Q286 45 312 47 L358 50 Z M359 69 L489 64 543 66 Z");
                 Birds(0x167f93, 196, 45, .82);
                 Path(0x68c5c0, "M0 71 L50 59 106 76 147 73 204 85 253 80 294 88 329 65 354 63 381 51 414 63 443 54 560 78 V103 H0 Z");
@@ -288,7 +319,9 @@ namespace TideDock
                 Glow(0x68caaaed, 164, 98, 222, 84);
                 Stars(97);
                 Glow(0x9aa5eeff, 446, 52, 51, 48);
+                StartLayer(446);
                 Path(Wash(0xfffcda, 0xfffdaa), "M447 32 C435 46 449 68 466 54 C460 78 424 72 427 49 Q429 35 447 32 Z");
+                StartLayer(-1);
                 Path(0xa4dddfff, "M327 29 L258 54 256 52 Z M163 52 L121 69 120 67 Z");
                 Path(0x396759b3, "M263 91 Q322 75 359 83 Q413 68 523 78 L423 87 Z M12 65 Q76 52 157 68 Z");
                 Path(0x594ca7, "M0 88 L65 68 90 76 121 69 184 96 242 81 306 101 373 82 391 85 446 75 483 88 524 65 560 82 V133 H0 Z");
@@ -322,7 +355,9 @@ namespace TideDock
             {
                 Band(0, 109, 0x993f77, 0xeb6469, 0xff9e56, 0xffdc85);
                 Glow(0xffffb83f, 429, 87, 140, 118);
+                StartLayer(429);
                 Dot(0xfff8c2, 429, 84, 29);
+                StartLayer(-1);
                 Path(0x65ffac56, "M308 79 L411 76 444 79 413 80 Z M422 90 L492 85 560 88 560 90 Z");
                 Path(0x5effcb7d, "M0 42 Q79 39 144 54 L0 47 Z M198 59 L243 55 310 59 Z M303 44 L405 41 388 44 Z M454 52 L560 34 V43 Z");
                 Birds(0x7a2545, 330, 51, .89);

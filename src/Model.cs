@@ -159,9 +159,16 @@ namespace TideDock {
             return String.Equals(path,SettingsWindow.Path,StringComparison.OrdinalIgnoreCase);
         }
         public Catalog(Preferences pref){Pref=pref;}
-        public void Rebuild(List<TaskItem> list=null) {
+        public void Rebuild(List<TaskItem> list=null,int previewIndex=-1) {
             if(list!=null)current=list;
             var live=SettingsWindow==null?current:new List<TaskItem>(current){SettingsWindow};
+            // Keep the pointer over the same icon while crossing into a preview.
+            // Window lists stay live. The next ordinary scan can move the slots.
+            if(previewIndex>=0&&previewIndex<Items.Count&&live.Any(w=>w.Key==Items[previewIndex].Key)){
+                var byApp=live.ToLookup(w=>w.Key);
+                foreach(var entry in Items)entry.Windows=byApp[entry.Key].ToList();
+                return;
+            }
             var next=new List<Entry>();
             if(Pref.ShowStart)next.Add(new Entry(new Pin(Ui.T("开始菜单","Start Menu"),"","#start"),0,false));
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

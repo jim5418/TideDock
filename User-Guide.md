@@ -1,4 +1,4 @@
-# TideDock 1.9.1 User Guide
+# TideDock 1.9.2 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The inter
 
 ## First launch
 
-1. Download [`TideDock-1.9.1-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.1/TideDock-1.9.1-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.1).
+1. Download [`TideDock-1.9.2-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.2/TideDock-1.9.2-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.2).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -92,7 +92,7 @@ Both **动效颜色** and **风格与动效 → 点缀色** (Style & motion → 
 | Goal | How to do it |
 | --- | --- |
 | Open or switch apps | Point at an icon or use the mouse wheel over the dock to select one, then click. If an app has a single window already in front, click again to minimize it. |
-| Preview or switch windows | With dot indicators, one dot means one window and two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
+| Preview or switch windows | With dot indicators, one dot means one window and two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. The icon stays in place while you browse, even when other apps open or close. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
 | Close one window | Click **×** (关闭此窗口) on the right of the thumbnail title row. This requests a normal close. Respond to any save prompt in the app. To dismiss the preview alone, move the pointer away. |

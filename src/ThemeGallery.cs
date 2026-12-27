@@ -147,10 +147,8 @@ namespace TideDock {
                 choice.Click+=delegate{
                     if(original){original=false;Preview(true);}
                 };
-                var offset=new TranslateTransform();
-                choice.RenderTransform=offset;
-                choice.MouseEnter+=delegate{Lift(offset,-2);};
-                choice.MouseLeave+=delegate{Lift(offset,0);};
+                choice.MouseEnter+=delegate{Lift(choice,-2);};
+                choice.MouseLeave+=delegate{Lift(choice,0);};
             }
             compare.Click+=delegate{
                 original=!original;
@@ -170,7 +168,12 @@ namespace TideDock {
             nav.Checked+=delegate{Refresh();};
             nav.Unchecked+=delegate{TidePalette.Apply(owner,current.Accent);};
         }
-        static void Lift(TranslateTransform offset,double y){
+        static void Lift(RadioButton choice,double y){
+            // Keep the full hit area still while the artwork and check move together.
+            var surface=choice.Template.FindName("LiftSurface",choice) as Grid;
+            if(surface==null)return;
+            var offset=surface.RenderTransform as TranslateTransform;
+            if(offset==null)surface.RenderTransform=offset=new TranslateTransform();
             if(!SystemParameters.ClientAreaAnimation){offset.Y=y;return;}
             var slide=new DoubleAnimation(y,TimeSpan.FromMilliseconds(115)){
                 EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop,

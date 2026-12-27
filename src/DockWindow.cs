@@ -202,7 +202,7 @@ namespace TideDock {
             var windows=Tasks.Scan();
             layoutWindows=windows;
             windowOrder.Observe(windows);
-            catalog.Rebuild(windows);lastScan=Now;scanAfter=0;
+            catalog.Rebuild(windows,previewIndex);lastScan=Now;scanAfter=0;
             if(notices!=null&&(p.Badges||p.PeekAlerts)){
                 IntPtr fg=Tasks.Foreground();
                 notices.Update(windows,fg);
@@ -210,7 +210,7 @@ namespace TideDock {
                 if(active!=null&&appCounts.ContainsKey(active.Key))acknowledged[active.Key]=appCounts[active.Key];
             }
             if(IsVisible)shelf.InvalidateVisual();
-            if(!old.Select(x=>x.Key).SequenceEqual(catalog.Items.Select(x=>x.Key))){
+            if(old!=catalog.Items&&!old.Select(x=>x.Key).SequenceEqual(catalog.Items.Select(x=>x.Key))){
                 ClosePicker();selected=-1; shelf.Reset(Width);
             } else if(picker!=null&&previewIndex>=0&&previewIndex<catalog.Items.Count){
                 var windowsForPreview=catalog.Items[previewIndex].Windows;
