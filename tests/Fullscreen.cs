@@ -100,6 +100,15 @@ namespace TideDock
             Check(!Native.FullScreen(IntPtr.Zero), "no foreground window is not full screen");
             Check(full(primary, primary, primary, popup), "borderless primary display player fills the screen");
             Check(full(primary, primary, primary, maximized), "F11 with retained caption style has no caption inset");
+            var playerMax = new Native.Box { Right = 2880, Bottom = 1799 };
+            Check(!full(playerMax, playerMax, playerMax, 0x97C70000u),
+                "maximized media player leaving a one-pixel taskbar strip stays windowed");
+            Check(full(primary, primary, primary, 0x96070000u),
+                "same media player entering exact full screen is recognized");
+            Check(!full(primary, playerMax, primary, maximized) && !full(playerMax, primary, primary, maximized),
+                "maximized client and outer rectangles must both match even with a full DWM frame");
+            Check(full(playerMax, playerMax, playerMax, popup) && !full(playerMax, playerMax, playerMax, 0x81000000u),
+                "one-pixel rounding is tolerated only without the maximize bit, even for captionless windows");
             Check(!full(overscan, caption, primary, maximized), "maximized app with native title bar stays windowed");
             Check(!full(overscan, primary, primary, maximized), "maximized custom frame has invisible resize margins");
             Check(!full(primary, caption, primary, maximized), "exact outer bounds alone cannot override title bar");
