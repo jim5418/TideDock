@@ -20,16 +20,69 @@ namespace TideDock
                   PROCESS_QUERY_LIMITED_INFORMATION = 0x1000, SW_RESTORE = 9, SW_MINIMIZE = 6;
         const string AppsFolder = @"shell:AppsFolder\";
         static readonly uint Self = GetCurrentProcessId();
-        static readonly Dictionary<string, string> Names = new Dictionary<string, string> {
-            {"explorer", "文件资源管理器"}, {"systemsettings", "设置"}, {"notepad", "记事本"},
-            {"chrome", "Google Chrome"}, {"msedge", "Microsoft Edge"}, {"firefox", "Firefox"},
-            {"weixin", "微信"}, {"wechat", "微信"}, {"wemeetapp", "腾讯会议"},
-            {"youdaodict", "网易有道翻译"}, {"ms-teams", "Microsoft Teams"}, {"todo", "Microsoft To Do"},
-            {"chatgpt", "ChatGPT"}, {"codex", "Codex"}, {"clash-verge", "Clash Verge"},
-            {"asusmyasus", "MyASUS"}, {"excel", "Excel"}, {"powerpnt", "PowerPoint"},
-            {"winword", "Word"}, {"outlook", "Outlook"}, {"windowsterminal", "终端"},
-            {"code", "Visual Studio Code"}, {"calculatorapp", "计算器"}, {"cloudmusic", "网易云音乐"}
-        };
+        // Cache only application metadata. A document or conversation title
+        // must never become the permanent name of a pinned shortcut.
+        static readonly Dictionary<string,string> names = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+
+        static string AppName(string source, string fallback)
+        {
+            if (String.IsNullOrEmpty(source)) return fallback;
+            lock (names)
+            {
+                string cached;
+                if (names.TryGetValue(source, out cached)) return cached;
+                if (names.Count >= 256) names.Clear();
+                names[source] = fallback;
+            }
+            // Shell and version-resource lookups must not block pointer movement.
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+                string value = null;
+                try
+                {
+                    if (source.StartsWith(AppsFolder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        IntPtr item;
+                        if (SHParseDisplayName(source, IntPtr.Zero, out item, 0, IntPtr.Zero) == 0)
+                        {
+                            try { SHGetNameFromIDList(item, 0, out value); } // SIGDN_NORMALDISPLAY
+                            finally { Marshal.FreeCoTaskMem(item); }
+                        }
+                    }
+                    else if (LocalPaths.Available(source))
+                    {
+                        var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(source);
+                        value = String.IsNullOrWhiteSpace(info.FileDescription) ? info.ProductName : info.FileDescription;
+                    }
+                }
+                catch (Exception) { return; } // Package removed or executable no longer readable.
+                if (!String.IsNullOrWhiteSpace(value))
+                    lock (names) { if (names.ContainsKey(source)) names[source] = value; }
+            });
+            return fallback;
+        }
+
+        static string ReadTitle(IntPtr hwnd, StringBuilder buffer)
+        {
+            for (;;)
+            {
+                buffer.Clear();
+                int length = GetWindowText(hwnd, buffer, buffer.Capacity);
+                if (length < buffer.Capacity - 1 || buffer.Capacity >= 32768)
+                    return buffer.ToString();
+                buffer.EnsureCapacity(Math.Min(32768, buffer.Capacity * 2));
+            }
+        }
+
+        // A tab can change between the catalog scan and the first hover. Read
+        // the actual caption again without changing the shared scan snapshot.
+        internal static string CurrentTitle(TaskItem item)
+        {
+            uint pid;
+            if (item.Handle == IntPtr.Zero || item.ProcessId == 0 ||
+                GetWindowThreadProcessId(item.Handle, out pid) == 0 || pid != item.ProcessId)
+                return item.Title;
+            return ReadTitle(item.Handle, new StringBuilder(256));
+        }
 
         // Preserve the system's stacking order. A minimized UWP frame can be detached
         // from its CoreWindow, so index both before resolving frame ownership.
@@ -75,10 +128,8 @@ namespace TideDock
                 uint pid;
                 GetWindowThreadProcessId(hwnd, out pid);
                 if (pid == 0 || pid == Self) continue;
-                buffer.Clear();
-                if (GetWindowText(hwnd, buffer, buffer.Capacity) == 0) continue;
-                string title = buffer.ToString().Trim();
-                if (title.Length == 0) continue;
+                string title = ReadTitle(hwnd, buffer);
+                if (String.IsNullOrWhiteSpace(title)) continue;
                 App app;
                 if (frames.Contains(hwnd))
                 {
@@ -103,15 +154,13 @@ namespace TideDock
                 if (key == "shellexperiencehost" || key == "startmenuexperiencehost" ||
                     key == "textinputhost" || key == "searchhost" || key == "applicationframehost" ||
                     key == "lockapp" || key == "sihost" || key == "widgets") continue;
-                string name;
-                if (!Names.TryGetValue(key, out name)) name = shortName;
                 // An application can be launched from a share. Keep the live
                 // window usable without handing its network path to the shell.
                 string source = AppsFolder + app.AppId;
                 if (!LocalPaths.IsShellItem(source))
                     source = LocalPaths.Available(app.Executable) ? app.Executable : "";
                 result.Add(new TaskItem {
-                    Handle = hwnd, ProcessId = pid, Title = title, Key = key, Name = name,
+                    Handle = hwnd, ProcessId = pid, Title = title, Key = key, Name = AppName(source, shortName),
                     Path = source
                 });
             }
@@ -221,6 +270,10 @@ namespace TideDock
         [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder path, ref int size);
         [DllImport("kernel32", CharSet = CharSet.Unicode, ExactSpelling = true)] static extern int GetApplicationUserModelId(IntPtr process, ref int size, StringBuilder id);
         [DllImport("shell32")] static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid, out IPropertyStore store);
+        [DllImport("shell32", CharSet=CharSet.Unicode, ExactSpelling=true)]
+        static extern int SHParseDisplayName(string path, IntPtr bind, out IntPtr item, uint flags, IntPtr attributes);
+        [DllImport("shell32", ExactSpelling=true)]
+        static extern int SHGetNameFromIDList(IntPtr item, uint mode, [MarshalAs(UnmanagedType.LPWStr)] out string name);
         [DllImport("ole32")] static extern int PropVariantClear(ref PropVariant value);
     }
 }

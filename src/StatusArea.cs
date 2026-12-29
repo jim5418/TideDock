@@ -17,9 +17,9 @@ namespace TideDock {
             public readonly double TrayEnd, NetworkEnd, VolumeEnd, QuickEnd, Width;
             public readonly int Signals, Key;
             public readonly bool Menu, Dark;
-            public Layout(Preferences p, bool menu = false) {
+            public Layout(Preferences p, bool menu = false, bool? menuDark = null) {
                 Menu = menu;
-                Dark = menu ? p.MenuDark : p.Dark;
+                Dark = menu ? (menuDark ?? p.MenuDark) : p.Dark;
                 double signalWidth = menu ? 30 : 25;
                 TrayEnd = p.ShowTray ? (menu ? MenuTrayWidth : 26) : 0;
                 NetworkEnd = TrayEnd + (p.ShowNetwork ? signalWidth : 0);
@@ -263,8 +263,8 @@ namespace TideDock {
         static Readings shown;
         static long clock;
         static int cacheKey;
-        public static void DrawMenu(DrawingContext d, Rect area, Preferences p, int hover) {
-            Draw(d,area,p,new Layout(p,true),hover);
+        public static void DrawMenu(DrawingContext d, Rect area, Preferences p, int hover, bool? dark = null) {
+            Draw(d,area,p,new Layout(p,true,dark),hover);
         }
         internal static void Draw(DrawingContext d, Rect rect, Preferences pref) {
             Draw(d,rect,pref,new Layout(pref),-1);

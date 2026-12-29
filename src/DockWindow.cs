@@ -215,7 +215,7 @@ namespace TideDock {
             } else if(picker!=null&&previewIndex>=0&&previewIndex<catalog.Items.Count){
                 var windowsForPreview=catalog.Items[previewIndex].Windows;
                 if(windowsForPreview.Count==0)ClosePicker();
-                else if(!previewHandles.SequenceEqual(windowOrder.Ordered(windowsForPreview).Select(w=>w.Handle)))ShowPicker(previewIndex,windowsForPreview);
+                else if(!picker.UpdateTitles(windowOrder.Ordered(windowsForPreview)))ShowPicker(previewIndex,windowsForPreview);
             }
         }
         void Tick(object sender,EventArgs args){
@@ -375,7 +375,7 @@ namespace TideDock {
             if(picker!=null){hover=true;selection=previewIndex;}
             if(want&&!hover&&!over&&now<until&&panel==null){selection=catalog.Items.Count/2;hover=true;}
             if(shelf.Drag<0)shelf.HoldStatus(startOpen||over&&shelf.InStatusColumn(pt.X)&&selection<0);
-            bool moving=shelf.Step(now,dt,want,pt.X,selection,hover);
+            bool moving=shelf.Step(now,dt,want,pt.X,selection,hover,picker!=null?(double?)previewOrigin.X:null);
             if(!want&&shelf.Progress==0){Frames(false);shelf.Peek=-1;Hide();return;}
             Frames(moving||pressed>=0||(over&&hover&&now-lastActivity<250));
         }
@@ -435,11 +435,11 @@ namespace TideDock {
                 if(w.ToInt32()==1)Reveal();else if(w.ToInt32()==2)Quit();
             }
             if((m==0x20A||m==0x20E)&&IsVisible&&!busy&&pressed<0&&p.Wheel&&shelf.Peek<0){
-                ClosePicker();
                 int delta=(short)((w.ToInt64()>>16)&0xffff);
                 if(p.ReverseWheel)delta=-delta;
                 if(Now-lastWheel>250)wheel=0;
                 lastActivity=lastWheel=Now;wheel+=m==0x20A?-delta:delta;
+                if(Math.Abs(wheel)>=100)ClosePicker();
                 while(Math.Abs(wheel)>=100){int step=Math.Sign(wheel);MoveSelection(step);wheel-=step*120;}
                 handled=true;
             }

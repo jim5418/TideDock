@@ -32,7 +32,7 @@ namespace TideDock {
         readonly Preferences p;
         Rect from=Rect.Empty,goal=Rect.Empty,shown=Rect.Empty,click=Rect.Empty;
         double started,pressed,opacity,initial,phase=-1;
-        bool tracking,leaving,opened;
+        bool tracking,leaving,opened,dark;
         Brush accent,gradient,shine,glow;
         Pen stroke;
         static readonly Geometry star=Geometry.Parse("M0,-1 Q.14,-.12 1,0 Q.14,.12 0,1 Q-.14,.12 -1,0 Q-.14,-.12 0,-1Z");
@@ -47,8 +47,12 @@ namespace TideDock {
         }
         internal void Configure(){
             Reset();
+            SetContrast(p.MenuDark);
+        }
+        internal void SetContrast(bool useDark){
+            dark=useDark;
             Color first=TidePalette.Accent(p.MenuTint),second=TidePalette.Pair(p.MenuTint);
-            if(p.MenuDark){
+            if(dark){
                 first=Mix(first,Colors.White,.30);
                 second=Mix(second,Colors.White,.18);
             }
@@ -138,7 +142,7 @@ namespace TideDock {
                 Rect box=shown;
                 box.Inflate(-1,-1);
                 if(!animate){
-                    var colors=SelectionBrushes.For(p.MenuTint,p.MenuDark);
+                    var colors=SelectionBrushes.For(p.MenuTint,dark);
                     d.DrawRoundedRectangle(opened?colors.Pressed:colors.Hover,null,box,4,4);
                     return;
                 }

@@ -12,22 +12,33 @@ namespace TideDock {
             p.MenuBar=true;
             p.ShowVolume=false;
             int dock=0,menu=0;
+            Action<Window,double> compact=(window,width)=>{
+                ((RadioButton)window.FindName("NavMenu")).IsChecked=true;
+                var root=(Grid)window.Content;
+                ((ColumnDefinition)window.FindName("SidebarWidth")).Width=new GridLength(180);
+                root.Measure(new Size(width,672));root.Arrange(new Rect(0,0,width,672));root.UpdateLayout();
+            };
             var w=Panel.CreateWithMenu(p,delegate{dock++;},delegate{},true,delegate{menu++;});
             try{
                 Func<string,Button> button=name=>(Button)w.FindName(name);
                 Action<string> click=name=>button(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button(name)));
                 var nav=(RadioButton)w.FindName("NavMenu");
-                nav.IsChecked=true;
-                var root=(Grid)w.Content;
-                ((ColumnDefinition)w.FindName("SidebarWidth")).Width=new GridLength(180);
-                root.Measure(new Size(680,672));root.Arrange(new Rect(0,0,680,672));root.UpdateLayout();
+                compact(w,680);
                 var scene=(Grid)w.FindName("MenuScene");
                 var bar=(Grid)scene.Children[scene.Children.Count-1];
                 Func<Color> plate=()=>((SolidColorBrush)bar.Resources["Surface"]).Color;
                 var height=(Slider)w.FindName("MenuHeight");
                 var opacity=(Slider)w.FindName("MenuOpacity");
+                var follow=(CheckBox)w.FindName("MenuFollowApp");
+                Action<bool> match=enabled=>{
+                    follow.IsChecked=enabled;
+                    follow.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,follow));
+                };
                 Check(dock+menu==0&&bar.Height==20&&plate().A==255&&button("ResetMenu").Visibility==Visibility.Visible,
                     "opening the Menu Bar page does not apply settings or reserve a screen edge");
+                Check(follow.IsChecked==false&&(string)follow.Content=="跟随当前应用"&&follow.ActualWidth>200&&
+                    ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0,
+                    "app matching is opt-in and visible in the compact menu appearance panel");
                 Check(button("MenuCustom").ActualWidth>=28&&height.ActualWidth>65&&height.Minimum==18&&height.Maximum==34,
                     "color controls and compact heights fit at minimum panel width");
                 click("MenuSwatch1");
@@ -60,6 +71,16 @@ namespace TideDock {
                 click("MenuCustom");hex.Text="ab34ED";click("ColorApply");
                 Check(p.MenuColor=="#AB34ED"&&menu==before+1&&dock==0&&plate()==p.MenuBackground,
                     "custom RGB editor commits a normalized menu color once");
+                before=menu;
+                match(true);
+                Check(p.MenuFollowApp&&menu==before+1&&dock==0&&p.MenuColor=="#AB34ED",
+                    "matching the active app updates only the menu and retains the base color");
+                click("MenuSwatch4");
+                Check(p.MenuFollowApp&&p.MenuColor=="#A9E4D5","base color stays editable while matching");
+                match(false);
+                Check(!p.MenuFollowApp&&menu==before+3&&plate()==p.MenuBackground&&p.MenuColor=="#A9E4D5",
+                    "disabling matching restores the selected base color");
+                match(true);
                 click("EditSignals");
                 Check(((RadioButton)w.FindName("NavItems")).IsChecked==true&&
                     ((TextBlock)w.FindName("LocationHint")).Text.Contains("顶部"),"display items link indicates the current status location");
@@ -67,9 +88,9 @@ namespace TideDock {
                 Check(nav.IsChecked==true,"display items links back to Menu Bar");
                 ((RadioButton)w.FindName("NavLook")).IsChecked=true;
                 click("DockCustom");hex.Text="#001D42";click("ColorApply");
-                Check(p.DockColor=="#001D42"&&p.MenuColor=="#AB34ED"&&dock==1,"custom dock color is independent");
+                Check(p.DockColor=="#001D42"&&p.MenuColor=="#A9E4D5"&&dock==1,"custom dock color is independent");
                 click("DockAuto");
-                Check(p.DockColor==""&&p.MenuColor=="#AB34ED"&&dock==2,"dock follows Windows while menu stays custom");
+                Check(p.DockColor==""&&p.MenuColor=="#A9E4D5"&&p.MenuFollowApp&&dock==2,"dock follows Windows while menu stays custom");
                 click("DockSwatch2");
                 nav.IsChecked=true;
                 opacity.Value=45;height.Value=31;
@@ -81,6 +102,7 @@ namespace TideDock {
                     "choosing overlay mode updates only the menu once");
                 before=menu;
                 click("ResetMenu");
+                Check(!p.MenuFollowApp&&follow.IsChecked==false,"menu appearance reset switches matching off");
                 Check(inApps.IsChecked==true&&p.MenuAutoHide==Preferences.InApps,"appearance reset preserves menu visibility policy");
                 Check(menu==before+1&&dock==3&&p.MenuHeight==20&&p.MenuOpacity==100&&p.MenuColor==""&&
                     p.MenuBar&&!p.ShowVolume&&p.DockColor=="#C4DFFF","menu reset is atomic and preserves placement, toggles and dock color");
@@ -94,6 +116,18 @@ namespace TideDock {
                 Check(menu==before&&plate()==ShellColors.Default(true,ShellColors.Dark)&&p.DockColor==""&&p.MenuColor=="",
                     "theme refresh uses automatic colors without changing preferences");
             }finally{w.Close();}
+            var english=SamplePreferences();
+            english.Language="en";english.MenuFollowApp=true;english.MenuColor="#354361";
+            Ui.Initialize(english);
+            w=Panel.CreateWithMenu(english,delegate{dock++;},delegate{},true,delegate{menu++;});
+            try{
+                compact(w,780);
+                var follow=(CheckBox)w.FindName("MenuFollowApp");
+                Check(follow.IsChecked==true&&(string)follow.Content=="Match active app"&&follow.ActualWidth>200&&
+                    ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0&&
+                    ((string)follow.ToolTip).Contains("base color")&&english.MenuColor=="#354361",
+                    "English menu restores the app matching setting and explains the fallback");
+            }finally{w.Close();Ui.Initialize(new Preferences{Language="zh"});}
             // At both display scales, none of the glyphs may touch the top or bottom edge.
             p.MenuColor="#FFFFFF";
             var m=new MenuBarWindow(p){Width=960};

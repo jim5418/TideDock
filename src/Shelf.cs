@@ -155,7 +155,7 @@ namespace TideDock {
             if(Math.Abs(b-a)<.005)return b;
             return a+(b-a)*(1-Math.Exp(-dt/tau));
         }
-        public bool Step(double now,double dt,bool show,double pointer,int selection,bool hover){
+        public bool Step(double now,double dt,bool show,double pointer,int selection,bool hover,double? previewX=null){
             if(sizes.Length!=Count)Reset(ActualWidth);
             if(Drag>=0&&Drag<Count){
                 // Freeze the hit targets as icons slide aside to show the drop slot.
@@ -176,7 +176,10 @@ namespace TideDock {
             if(r!=reveal){reveal=r;dirty=true;}
             double scale=show&&hover&&P.Magnify?(Compact?Math.Min(.18,P.Zoom-1):P.Zoom-1):0;
             double focus=selection;
-            if(selection<0&&scale>0) {
+            // Keep the same fractional magnification under the original pointer
+            // while travelling to a preview. Snapping to an integer shifts icons.
+            if((selection<0||previewX.HasValue)&&scale>0) {
+                pointer=previewX??pointer;
                 double lo=0,hi=Count-1;
                 for(int j=0;j<11;j++){
                     double f=(lo+hi)*.5;

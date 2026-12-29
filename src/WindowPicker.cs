@@ -19,7 +19,7 @@ namespace TideDock
         readonly Brush ink, muted;
         readonly SelectionBrushes selected;
         static readonly Brush CloseHover=Paint(0xC73541), ClosePressed=Paint(0xA12734);
-        readonly string[] titles;
+        readonly List<TextBlock> captions = new List<TextBlock>();
         readonly Canvas tiles = new Canvas();
         readonly List<IntPtr> thumbnails = new List<IntPtr>();
         readonly List<Border> targets = new List<Border>();
@@ -41,7 +41,6 @@ namespace TideDock
         {
             this.items = new List<TaskItem>(items);
             this.choose = choose;
-            titles = WindowTitles(items, name);
             searchTabs = findTabs;
             appIcon = icon;
             this.titlesBelow=titlesBelow;
@@ -177,35 +176,31 @@ namespace TideDock
             };
         }
 
-        static string[] WindowTitles(List<TaskItem> windows, string name)
+        // Window handles identify cards. Captions belong to the application:
+        // two windows with identical text are still two independent targets.
+        static void SetCaption(TextBlock caption, Border tile, string title)
         {
-            var labels = new string[windows.Count];
-            var counts = new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < windows.Count; i++)
+            caption.Text = title ?? "";
+            caption.ToolTip = caption.Text;
+            System.Windows.Automation.AutomationProperties.SetName(tile, caption.Text);
+        }
+
+        // Update text in place on a tab or document change. Keep hover, DWM
+        // thumbnails and close buttons intact while the window list is stable.
+        internal bool UpdateTitles(List<TaskItem> ordered)
+        {
+            if (ordered.Count != items.Count) return false;
+            for (int i = 0; i < items.Count; i++)
+                if (items[i].Handle != ordered[i].Handle || items[i].ProcessId != ordered[i].ProcessId)
+                    return false;
+            int first = page * capacity;
+            for (int i = 0; i < items.Count; i++)
             {
-                var task = windows[i];
-                string text = (task.Title ?? "").Replace('\r',' ').Replace('\n',' ').Trim();
-                // Keep the document, conversation or tab name, omitting the
-                // application suffix only when it is an exact match.
-                foreach (string app in new[] { name, task.Name })
-                {
-                    if (String.IsNullOrWhiteSpace(app)) continue;
-                    foreach (string sep in new[] { " - ", " — ", " – ", " | ", " · " })
-                    {
-                        string suffix = sep + app;
-                        if (text.Length > suffix.Length && text.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
-                            text = text.Substring(0,text.Length - suffix.Length).TrimEnd();
-                    }
-                }
-                if (text.Length == 0) text = String.IsNullOrWhiteSpace(name) ? Ui.T("窗口","Window") : name;
-                labels[i] = text;
-                int count;
-                counts.TryGetValue(text, out count);
-                counts[text] = count + 1;
+                int slot = i - first;
+                if (slot >= 0 && slot < captions.Count && captions[slot].Text != ordered[i].Title)
+                    SetCaption(captions[slot], (Border)tiles.Children[slot], ordered[i].Title);
             }
-            for (int i = 0; i < labels.Length; ++i)
-                if (counts[labels[i]] > 1) labels[i] = (i + 1) + "  " + labels[i];
-            return labels;
+            return true;
         }
 
         Border Interactive(UIElement content, Action action, bool isClose=false)
@@ -277,6 +272,7 @@ namespace TideDock
         void RenderPage()
         {
             targets.Clear();
+            captions.Clear();
             tiles.Children.Clear();
             if (counter != null) counter.Text = (page + 1) + " / " + pages;
             int first = page * capacity;
@@ -284,9 +280,15 @@ namespace TideDock
             for (int i = 0; i < length; ++i)
             {
                 TaskItem item = items[first + i];
-                string title = titles[first + i];
                 var stack = new DockPanel();
-                var caption = Label(title, 14, ink);
+                var caption = Label("", 14, ink);
+                captions.Add(caption);
+                caption.ToolTipOpening += delegate(object sender, ToolTipEventArgs args) {
+                    var line = new FormattedText(caption.Text, System.Globalization.CultureInfo.CurrentUICulture,
+                        caption.FlowDirection, new Typeface(caption.FontFamily, caption.FontStyle, caption.FontWeight,
+                        caption.FontStretch), caption.FontSize, ink, VisualTreeHelper.GetDpi(caption).PixelsPerDip);
+                    args.Handled = line.WidthIncludingTrailingWhitespace <= caption.ActualWidth && line.Height <= caption.ActualHeight + 1;
+                };
                 caption.Margin = new Thickness(0,0,1,0);
                 var rowHeader = new DockPanel { Height = CaptionHeight };
                 AddClose(rowHeader, item);
@@ -319,7 +321,7 @@ namespace TideDock
                 stack.Children.Add(target);
                 var tile = Interactive(stack, delegate { choose(item.Handle); });
                 tile.MouseLeave += delegate { StopPeek(); };
-                System.Windows.Automation.AutomationProperties.SetName(tile, item.Title ?? title);
+                SetCaption(caption, tile, Tasks.CurrentTitle(item));
                 tile.Width = widths[first + i];
                 tile.Height = tileHeight;
                 tile.Padding = titlesBelow ? new Thickness(Pad,Pad,Pad,0) : new Thickness(Pad,0,Pad,Pad);

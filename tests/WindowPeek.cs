@@ -13,6 +13,12 @@ namespace TideDock
     {
         internal IntPtr TestHost { get { return previewHost; } }
         internal TaskItem TestTarget { get { return candidate; } }
+        internal bool MatchesCaption(int index, string expected)
+        {
+            var block=captions[index];
+            return block.Text==expected && (string)block.ToolTip==expected &&
+                System.Windows.Automation.AutomationProperties.GetName(tiles.Children[index])==expected;
+        }
         internal bool TitleAndCloseClearImage(bool below)
         {
             foreach (var area in targets)
@@ -54,6 +60,7 @@ namespace TideDock
                 Width=640, Height=360, Left=-6200, Top=-6400, ShowActivated=false, ShowInTaskbar=false };
             try
             {
+                one.Title=two.Title="百度网盘";
                 one.Show(); two.Show();
                 uint pid=(uint)Process.GetCurrentProcess().Id;
                 var a = new TaskItem {Handle=new WindowInteropHelper(one).Handle,ProcessId=pid,Title="First"};
@@ -62,6 +69,8 @@ namespace TideDock
                 windowOrder.Observe(scan);
                 ShowPicker(1,scan);
                 picker.UpdateLayout();
+                Check(picker.MatchesCaption(0,"百度网盘")&&picker.MatchesCaption(1,"百度网盘"),
+                    "live Windows captions override stale scan data without numbering duplicates");
                 Check(Math.Abs(picker.Width - 351) < 2 && Math.Abs(picker.Height - 158) < 1, "native variable-width two-window sizing");
                 Check(picker.TitleAndCloseClearImage(false),"default title and close button above image");
                 var left = picker.TilePoint(0); var right = picker.TilePoint(1);
@@ -71,6 +80,17 @@ namespace TideDock
                 picker.TrackPeek(hwnd,left.X,left.Y,210);
                 var host = picker.TestHost;
                 Check(host != IntPtr.Zero && Native.IsWindow(host) && Tasks.Foreground() == fg, "hover shows preview without changing foreground");
+                one.Title="微信图片 2 - 微信";
+                two.Title="A & B · 03 | Google Chrome";
+                var freshA=new TaskItem{Handle=a.Handle,ProcessId=pid,Title=Tasks.CurrentTitle(a),Name="微信"};
+                var freshB=new TaskItem{Handle=b.Handle,ProcessId=pid,Title=Tasks.CurrentTitle(b),Name="Google Chrome"};
+                Check(picker.UpdateTitles(new List<TaskItem>{freshA,freshB})&&picker.MatchesCaption(0,one.Title)&&
+                    picker.MatchesCaption(1,two.Title)&&picker.TestHost==host&&picker.TestTarget==a,
+                    "a live title change preserves numbers, suffixes, ampersands and active peek");
+                Check(!picker.UpdateTitles(new List<TaskItem>{freshB,freshA})&&picker.MatchesCaption(0,one.Title),
+                    "mismatched window identity cannot relabel a card");
+                two.Title=new string('名',1125)+" - 微信";
+                Check(Tasks.CurrentTitle(b)==two.Title,"long Windows titles survive the scan buffer limit");
                 Check((Native.GetWindowLong(host,-20) & 0x08080020) == 0x08080020, "preview is non-activating and click-through");
                 picker.TrackPeek(hwnd,left.X,left.Y,20000);
                 Check(picker.TestHost == host, "steady hover keeps one preview host");
@@ -103,6 +123,8 @@ namespace TideDock
                 picker.UpdateLayout();
                 Check(picker.TitleAndCloseClearImage(true)&&CountCloseButtons(picker)==2,
                     "bottom titles keep each close button clear of thumbnail");
+                Check(picker.MatchesCaption(0,one.Title)&&picker.MatchesCaption(1,two.Title),
+                    "bottom captions and full text retain the complete Windows names");
                 Check(Math.Abs(picker.Width-351)<2 && Math.Abs(picker.Height-158)<1,
                     "bottom titles keep native preview sizes");
                 picker.TrackPeek(hwnd,right.X,right.Y,23000);

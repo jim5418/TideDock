@@ -167,6 +167,12 @@ namespace TideDock
             };
             picker.Bind("Dock", () => pref.DockColor, () => pref.DockBackground, hex => { pref.DockColor = hex; save(); });
             picker.Bind("Menu", () => pref.MenuColor, () => pref.MenuBackground, hex => { pref.MenuColor = hex; saveMenu(); });
+            var followApp = (CheckBox)w.FindName("MenuFollowApp");
+            followApp.IsChecked = pref.MenuFollowApp;
+            followApp.Click += delegate {
+                pref.MenuFollowApp = followApp.IsChecked == true;
+                saveMenu();
+            };
             picker.BindCustom("Hue",(StackPanel)w.FindName("HueStrip"),()=>pref.Accent,v=>{pref.Accent=v;save();});
             for(int i=0;i<4;i++){
                 int mode=i;
@@ -257,6 +263,7 @@ namespace TideDock
                 try
                 {
                     pref.MenuColor = defaults.MenuColor;
+                    followApp.IsChecked = pref.MenuFollowApp = defaults.MenuFollowApp;
                     ((Slider)w.FindName("MenuHeight")).Value = pref.MenuHeight = defaults.MenuHeight;
                     ((Slider)w.FindName("MenuOpacity")).Value = pref.MenuOpacity = defaults.MenuOpacity;
                 }

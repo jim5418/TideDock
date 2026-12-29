@@ -14,6 +14,19 @@ namespace TideDock {
                 using(var stream=new StringReader(text))return (Preferences)xml.Deserialize(stream);
             };
             var pref=new Preferences();
+            Check(!pref.MenuFollowApp&&!parse("<Preferences/>").MenuFollowApp,
+                "existing and new profiles keep their color until app matching is enabled");
+            var adaptive=new Preferences{MenuFollowApp=true,MenuColor="#212634",DockColor="#352958"};
+            var restored=parse(Snapshot(adaptive));
+            Check(restored.MenuFollowApp&&restored.MenuColor=="#212634"&&restored.DockColor=="#352958",
+                "app matching persists independently of both base colors");
+            var blue=Color.FromRgb(26,71,124);
+            var row=new[]{Colors.Black,blue,Colors.White,Color.FromRgb(27,71,124),blue,Colors.Red,
+                Color.FromRgb(25,71,124),blue,blue,Colors.White,Colors.White};
+            Check(AppTint.Dominant(row,row.Length)==blue,"title text and button pixels do not pollute a coherent color");
+            Check(AppTint.Dominant(row,4)==null&&AppTint.Dominant(new[]{Colors.Black,Colors.White,
+                Colors.Red,Colors.Green,Colors.Blue,Colors.Pink,Colors.Brown},7)==null,
+                "insufficient or unstructured samples fall back to base color");
             Check(pref.MenuHeight==20&&pref.MenuOpacity==100&&pref.BarOpacity==42,
                 "slim opaque menu does not change default dock opacity");
             Check(pref.DockColor==""&&pref.MenuColor==""&&pref.Dark==ShellColors.Dark&&

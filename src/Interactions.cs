@@ -11,9 +11,9 @@ using Forms=System.Windows.Forms;
 namespace TideDock{
     internal sealed partial class DockWindow {
         WindowPicker picker;
-        IntPtr[] previewHandles;
         int previewIndex=-1, dwellIndex=-1;
         double previewTime,dwellAt,nextStatus,nextBadges;
+        Point previewOrigin,previewLast;
         bool checkingBadges;
         Dictionary<string,int> appCounts=new Dictionary<string,int>();
         Dictionary<string,int> acknowledged=new Dictionary<string,int>();
@@ -57,7 +57,7 @@ namespace TideDock{
         int previewEpoch;
         void ClosePicker(){
             previewEpoch++;previewQueued=false;
-            var w=picker;picker=null;previewIndex=-1;dwellIndex=-1;previewHandles=null;
+            var w=picker;picker=null;previewIndex=-1;dwellIndex=-1;
             if(w!=null){shelf.NoLabel=false;shelf.InvalidateVisual();try{w.Close();}catch(InvalidOperationException ex){Program.Error(ex);}}
         }
         void ChooseWindow(string key,IntPtr target,bool search){
@@ -103,7 +103,7 @@ namespace TideDock{
                 Refresh();
             };refresh.Start();
         }
-        void ShowPicker(int index,List<TaskItem> windows){
+        void ShowPicker(int index,List<TaskItem> windows,Point? pointer=null){
             if(creatingPicker||exiting||windows.Count==0||index<0||index>=catalog.Items.Count)return;
             if(animating){
                 if(previewQueued)return;
@@ -117,13 +117,15 @@ namespace TideDock{
                     Point pt=CursorPoint();
                     if(pt.Y<0||pt.Y>=shelf.HitHeight||shelf.InStatusColumn(pt.X)||shelf.Closest(pt.X)!=index||
                        pt.X<shelf.LeftEdge-7||pt.X>shelf.LeftEdge+shelf.Total+7)return;
-                    ShowPicker(index,catalog.Items[index].Windows);
+                    ShowPicker(index,catalog.Items[index].Windows,pt);
                 });
                 return;
             }
             IntPtr activeWindow=windows[0].Handle;
             windows=windowOrder.Ordered(windows);
-            if(picker!=null&&previewIndex==index&&previewHandles.SequenceEqual(windows.Select(t=>t.Handle))){previewTime=Now;return;}
+            if(picker!=null&&previewIndex==index&&picker.UpdateTitles(windows)){previewTime=Now;return;}
+            // Preserve the original hover position across a live window-list refresh.
+            Point origin=pointer??(picker!=null&&previewIndex==index?previewOrigin:CursorPoint());
             ClosePicker();
             string key=catalog.Items[index].Key;
             Action search=null;
@@ -139,7 +141,8 @@ namespace TideDock{
                 // Show may pump nested WPF messages. Only publish a fully created HWND.
                 w.Show();
                 if(generation!=previewEpoch||exiting||!w.IsVisible){w.Close();return;}
-                picker=w;previewIndex=index;previewTime=Now;previewHandles=windows.Select(t=>t.Handle).ToArray();
+                picker=w;previewIndex=index;previewTime=Now;
+                previewOrigin=previewLast=origin;
                 shelf.NoLabel=true;shelf.InvalidateVisual();
             }catch(Exception ex){
                 Program.Error(ex);
@@ -159,13 +162,26 @@ namespace TideDock{
                 bool inside=picker.ContainsPoint(pt.X,baseY-pt.Y);
                 if(inside && p.WindowPeek)picker.TrackPeek(hwnd,pt.X-picker.Left,baseY-pt.Y-picker.Top,now);
                 else picker.StopPeek();
-                bool bridge=pt.Y>shelf.HitHeight-6&&pt.Y<=baseY-picker.Top-picker.Height+6&&
-                    Math.Abs(pt.X-shelf.Center(previewIndex))<Math.Max(58,p.Size*p.Zoom*.95);
-                if(inside||bridge||idx==previewIndex){
+                // Dock Y grows upwards. The magnified row still counts as "over"
+                // long after a pointer has left the face of an icon. Protect the
+                // whole path to the actual (possibly screen-clamped) card row.
+                double bottom=baseY-picker.Top-picker.Height;
+                double rise=pt.Y-previewOrigin.Y;
+                double progress=Math.Min(1,Math.Max(0,rise/Math.Max(1,bottom-previewOrigin.Y)));
+                double left=previewOrigin.X+(picker.Left-previewOrigin.X)*progress;
+                double right=left+picker.Width*progress;
+                bool toward=rise>=2&&pt.Y<=bottom+6&&pt.X>=left-24&&pt.X<=right+24;
+                bool gap=pt.Y>=Math.Min(shelf.HitHeight-8,bottom-12)&&pt.Y<=bottom+6&&
+                    pt.X>=picker.Left-10&&pt.X<=picker.Left+picker.Width+10;
+                bool advancing=pt.Y>previewLast.Y;
+                previewLast=pt;
+                if(inside||gap||idx==previewIndex||(pt-previewOrigin).LengthSquared<36||
+                   (toward&&advancing)){
                     previewTime=now;dwellIndex=-1;return;
                 }
-                // Preserve the crossing to a thumbnail, but release immediately on a lateral sweep.
-                if(!over&&now-previewTime<205)return;
+                // Pauses or small detours are common on a touchpad. Still allow
+                // deliberate horizontal sweeps along the row without that wait.
+                if((!over||rise>=2)&&now-previewTime<420)return;
                 ClosePicker();
             }
             if(idx!=dwellIndex){dwellIndex=idx;dwellAt=now;return;}
@@ -173,7 +189,7 @@ namespace TideDock{
             var entry=catalog.Items[idx];
             if(entry.Windows.Count>0){
                 dwellAt=now;
-                ShowPicker(idx,entry.Windows);
+                ShowPicker(idx,entry.Windows,pt);
             }
         }
 

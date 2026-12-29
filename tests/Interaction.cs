@@ -467,6 +467,38 @@ namespace TideDock {
             Check(IsVisible&&picker!=null,"stationary preview held");
             step(shelf.Center(item+1),30,1);
             Check(picker==null,"release preview on lateral movement without delay");
+            // A left-hand icon can open a wide picker clamped to the screen.
+            // Travel to its far card slowly enough to outlast a simple timeout.
+            step(Width/2,300,45);
+            catalog.Items[item].Windows=Enumerable.Range(1,3)
+                .Select(number=>new TaskItem{Title="百度网盘",Name="百度网盘",Handle=IntPtr.Zero}).ToList();
+            cx=shelf.Center(item);
+            step(cx,30,80);
+            var group=picker;
+            Check(group!=null&&previewIndex==item&&CountCloseButtons(group)==3,
+                "multi-window picker opens from the same icon");
+            Check(Enumerable.Range(0,3).All(slot=>group.MatchesCaption(slot,"百度网盘")),
+                "three same-name previews use Windows labels without prefixes or suffixes");
+            desktop=false;
+            wheel=0;
+            Message(hwnd,0x20A,new IntPtr(65536),IntPtr.Zero,ref handled);
+            Check(picker==group,"sub-threshold touchpad motion keeps the picker");
+            wheel=0;
+            double farX=group.Left+group.Width-36, gapY=baseY-group.Top-group.Height-1;
+            for(int frame=1;frame<=60;frame++){
+                double t=frame/60.0;
+                step(cx+(farX-cx)*t,30+(gapY-30)*t,1);
+            }
+            Check(IsVisible&&picker==group&&previewIndex==item,"slow diagonal crossing over adjacent icons keeps the original picker");
+            step(farX,gapY,60);
+            Check(IsVisible&&picker==group,"a pause under the far thumbnail keeps both surfaces visible");
+            step(farX,gapY+group.Height/2,90);
+            Check(IsVisible&&picker==group,"hovering the far thumbnail keeps the picker and Dock alive");
+            step(farX,baseY-group.Top+30,8);
+            Check(picker==group,"brief overshoot above the thumbnail row is tolerated");
+            step(farX,baseY-group.Top+30,30);
+            Check(picker==null,"leaving the preview and Dock dismisses the picker after the grace period");
+            desktop=true;
             p.Previews=false;p.Wheel=false;selected=-1;handled=false;
             Message(hwnd,0x20A,new IntPtr(-120*65536),IntPtr.Zero,ref handled);
             Check(!handled&&selected==-1,"wheel disabled");

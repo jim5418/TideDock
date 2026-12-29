@@ -112,20 +112,17 @@ namespace TideDock {
         public Pin Pin;
         internal bool SettingsPin;
         public string Key { get {return SettingsPin?"#settings":Pin.Key;} }
-        public string DisplayName { get {return LocalName(Key,Pin.Name);} }
-        // Translate TideDock's built-in Windows labels only. Never rewrite a
-        // saved pin, a user's shortcut name or the application's window title.
-        internal static string LocalName(string key,string name){
-            if(!Ui.English)return name;
-            switch(key){
-                case "wechat": case "weixin": if(name=="微信")return "WeChat"; break;
-                case "explorer": if(name=="文件资源管理器")return "File Explorer"; break;
-                case "systemsettings": if(name=="设置")return "Settings"; break;
-                case "notepad": if(name=="记事本")return "Notepad"; break;
-                case "windowsterminal": if(name=="终端")return "Terminal"; break;
-                case "calculatorapp": if(name=="计算器")return "Calculator"; break;
-            }
-            return name;
+        public string DisplayName { get {
+            if(Fixed||Section!=1||Windows.Count==0)return Pin.Name;
+            return RunningName(Windows[0],Windows);
+        } }
+        // If the executable only supplies a process name, use a shared window
+        // caption for display, never for the pin saved to the user's profile.
+        internal static string RunningName(TaskItem app,List<TaskItem> windows){
+            if(!String.Equals(app.Name,app.Key,StringComparison.OrdinalIgnoreCase)||
+                String.IsNullOrWhiteSpace(app.Title))return app.Name;
+            foreach(var w in windows)if(w.Key==app.Key&&w.Title!=app.Title)return app.Name;
+            return app.Title;
         }
         public bool Fixed;
         public int Section;

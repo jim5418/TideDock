@@ -54,6 +54,7 @@ namespace TideDock {
         readonly Preferences pref;
         readonly Action<int> invoke;
         int hover=-1;
+        internal bool Dark;
         Action<Rect,bool> interaction;
         internal event Action<Rect,bool> Interaction {
             add {interaction+=value;if(hover>=0)InvalidateVisual();}
@@ -66,7 +67,7 @@ namespace TideDock {
             return pen;
         }
         public MenuSignals(Preferences p,Action<int> onClick){
-            pref=p; invoke=onClick; ReloadLanguage();
+            pref=p; Dark=p.MenuDark; invoke=onClick; ReloadLanguage();
             HorizontalAlignment=HorizontalAlignment.Right;
             Margin=new Thickness(0,0,9,0);
             MouseEnter+=TrackPointer;
@@ -109,12 +110,12 @@ namespace TideDock {
             if(localHover==Search&&ActualWidth>2){
                 var box=BoundsFor(Search);
                 box.Inflate(-1,-1);
-                d.DrawRoundedRectangle(SelectionBrushes.For(pref.MenuTint,pref.MenuDark).Hover,null,box,4,4);
+                d.DrawRoundedRectangle(SelectionBrushes.For(pref.MenuTint,Dark).Hover,null,box,4,4);
             }
-            var line=pref.MenuDark?darkSearch:lightSearch;
+            var line=Dark?darkSearch:lightSearch;
             d.DrawEllipse(null,line,new Point(13.65,y-1.35),5,5);
             d.DrawLine(line,new Point(17.25,y+2.25),new Point(21.25,y+6.25));
-            StatusArea.DrawMenu(d,Area,pref,localHover);
+            StatusArea.DrawMenu(d,Area,pref,localHover,Dark);
         }
     }
 
@@ -297,23 +298,56 @@ namespace TideDock {
             if(reservation==null)Height=pref.MenuHeight;
             bar.Resources["BarHeight"]=pref.MenuHeight;
             signals.ResetHover();
-            motion.Configure();
-            bool dark=pref.MenuDark;
+            motion.Reset();
+            ResetSampling();
+            PaintMenu(pref.MenuFollowApp?matchedColor:null,true);
+            Fit(Width);
+        }
+        Color? matchedColor;
+        internal void PaintMenu(Color? match,bool force=false){
+            if(!force&&matchedColor==match)return;
+            matchedColor=match;
+            Color color=match??pref.MenuBackground;
+            bool dark=ShellColors.LightInk(color);
+            bool transition=!force&&IsVisible&&pref.AnimateMenu&&dark==signals.Dark;
+            signals.Dark=dark;
+            signals.InvalidateVisual();
+            motion.SetContrast(dark);
             var selected=SelectionBrushes.For(pref.MenuTint,dark);
             bar.Resources["Ink"]=BrushOf(dark?"FFFFFF":"101928");
             bar.Resources["Hover"]=selected.Hover;
             bar.Resources["ActiveWash"]=selected.Pressed;
             bar.Resources["GlyphAccent"]=selected.Glyph;
             bar.Resources["Line"]=BrushOf(dark?"21FFFFFF":"1B21354C");
-            bar.Resources["Sheet"]=BrushOf(dark?"FA252B39":"FBF8FAFF");
+            var sheet=BrushOf(dark?"FA252B39":"FBF8FAFF").Color;
+            var shadow=BrushOf("000B22").Color;
+            Brush edge=Brushes.Transparent;
+            if(match.HasValue){
+                sheet=AppTint.Mix(sheet,color,.16);
+                shadow=AppTint.Mix(Colors.Black,color,.34);
+                var fade=new LinearGradientBrush(Color.FromArgb(0,shadow.R,shadow.G,shadow.B),
+                    Color.FromArgb((byte)(pref.MenuOpacity*(dark?.32:.21)),shadow.R,shadow.G,shadow.B),90);
+                fade.Freeze();
+                edge=fade;
+            }
+            var effect=new System.Windows.Media.Effects.DropShadowEffect{
+                Color=shadow,BlurRadius=12,ShadowDepth=2,Opacity=match.HasValue&&dark?.28:.17
+            };
+            effect.Freeze();
+            bar.Resources["MenuShadow"]=effect;
+            bar.Resources["MenuEdge"]=edge;
+            bar.Resources["Sheet"]=TidePalette.Ink(sheet);
             // Keep text, icons and popups opaque. A single alpha step keeps
             // the layered window clickable even at the transparent endpoint.
-            Color color=pref.MenuBackground;
             color.A=(byte)Math.Max(1,Math.Min(255,Math.Round(255*pref.MenuOpacity/100)));
             var surface=new SolidColorBrush(color);
-            surface.Freeze();
+            if(transition){
+                Color start=((SolidColorBrush)bar.Resources["Surface"]).Color;
+                surface.BeginAnimation(SolidColorBrush.ColorProperty,new ColorAnimation(start,color,TimeSpan.FromMilliseconds(145)){
+                    FillBehavior=FillBehavior.Stop,EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}
+                });
+            }else surface.Freeze();
             bar.Resources["Surface"]=surface;
-            Fit(Width);
         }
         void Fit(double width){
             double menuWidth=StatusArea.MenuWidth(pref);
@@ -336,6 +370,7 @@ namespace TideDock {
             title.MaxWidth=Math.Min(178,Math.Max(36,space-reserved));
         }
         public bool Attach(double dpi){
+            screenScale=dpi;
             if(!pref.ReserveTop){
                 // Overlay modes never resize other applications, even when the
                 // desktop is active. Give back any work area reserved previously.
@@ -379,6 +414,7 @@ namespace TideDock {
         public void Detach(){
             if(disposing)return;
             disposing=true;
+            ResetSampling();
             motion.Reset();
             if(reservation!=null)reservation.Dispose();
             Close();
@@ -412,6 +448,12 @@ namespace TideDock {
             // on this HWND. Only an open menu or flyout should keep it pinned.
             bool show=reveal.Show(pref,desktop,fullScreen,MenuOpen||hold&&IsVisible,dragging,
                 cursor,new Rect(Left,Top,Width,Height),now);
+            if(pref.MenuFollowApp){
+                if(!show||fullScreen||desktop||ownPanel){
+                    if(sampleWindow!=IntPtr.Zero)ResetSampling();
+                    PaintMenu(null);
+                }else if(context&&!dragging)ObserveTint(fg,now);
+            }
             if(!show){
                 if(IsVisible){signals.ResetHover();motion.Reset();Hide();}
                 return;

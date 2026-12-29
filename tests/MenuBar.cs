@@ -56,6 +56,29 @@ namespace TideDock {
                 view.Reset(1440);
                 Check(view.BaseWidth==noStatus&&view.StatusRect.IsEmpty&&!view.InStatusColumn(700),
                     "menu position frees all status space and hit targets in the dock");
+                pref.MenuFollowApp=true;pref.MenuColor="#212634";pref.DockColor="#352958";
+                pref.MenuHeight=18;pref.MenuOpacity=63;m.ApplyPreferences();
+                string initial=Snapshot(pref);
+                Func<string,Color> read=id=>((SolidColorBrush)grid.Resources[id]).Color;
+                var dark=Color.FromRgb(24,51,96);
+                m.PaintMenu(dark);
+                var shadow=(System.Windows.Media.Effects.DropShadowEffect)grid.Resources["MenuShadow"];
+                Check(m.signals.Dark&&read("Ink")==Colors.White&&read("Surface")==Color.FromArgb(161,24,51,96)&&
+                    shadow.Color.B>shadow.Color.R&&grid.Resources["MenuEdge"] is LinearGradientBrush,
+                    "a dark application matches the bar, icons and tinted popup shadow with custom opacity");
+                m.PaintMenu(Colors.Ivory);
+                var lighter=grid.Resources["Surface"];
+                Check(!m.signals.Dark&&read("Ink").R<40&&read("Surface").B==Colors.Ivory.B&&
+                    ((System.Windows.Media.Effects.DropShadowEffect)grid.Resources["MenuShadow"]).Color!=shadow.Color,
+                    "switching to a bright app updates the clock, glyphs and shadow");
+                m.PaintMenu(Colors.Ivory);
+                Check(grid.Resources["Surface"]==lighter&&m.Height==18&&initial==Snapshot(pref),
+                    "matching a stable color does not allocate a new surface, resize or overwrite preferences");
+                m.PaintMenu(null);
+                Check(m.signals.Dark&&read("Surface").R==33&&grid.Resources["MenuEdge"]==Brushes.Transparent,
+                    "desktop fallback restores original color and shadow");
+                m.PaintMenu(Colors.White);pref.MenuFollowApp=false;m.ApplyPreferences();
+                Check(read("Surface").B==52&&m.signals.Dark,"turning off app matching restores the original bar immediately");
             }finally{m.Detach();}
         }
     }
