@@ -77,7 +77,8 @@
       </Setter>
     </Style>
   </Grid.Resources>
-  <Border Height="2" VerticalAlignment="Bottom" IsHitTestVisible="False" Background="{DynamicResource MenuEdge}"/>
+  <Border x:Name="BottomDivider" VerticalAlignment="Bottom" IsHitTestVisible="False"
+          Height="{DynamicResource MenuEdgeHeight}" Background="{DynamicResource MenuEdge}"/>
   <Menu x:Name="Headings" HorizontalAlignment="Left" Margin="6,0,0,0" Background="Transparent" BorderThickness="0"
         Padding="0" FontFamily="Microsoft YaHei UI" FontSize="12.5" IsMainMenu="False">
     <Menu.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Menu.ItemsPanel>

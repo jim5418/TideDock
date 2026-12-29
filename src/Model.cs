@@ -119,6 +119,9 @@ namespace TideDock {
         // If the executable only supplies a process name, use a shared window
         // caption for display, never for the pin saved to the user's profile.
         internal static string RunningName(TaskItem app,List<TaskItem> windows){
+            // Windows may publish a package label that differs from its
+            // process key only by case. Do not replace it with a chat title.
+            if(!String.IsNullOrWhiteSpace(app.Name)&&LocalPaths.IsShellItem(app.Path))return app.Name;
             if(!String.Equals(app.Name,app.Key,StringComparison.OrdinalIgnoreCase)||
                 String.IsNullOrWhiteSpace(app.Title))return app.Name;
             foreach(var w in windows)if(w.Key==app.Key&&w.Title!=app.Title)return app.Name;

@@ -418,7 +418,9 @@ namespace TideDock {
         bool themePending;
         void RefreshTheme(){
             themePending=false;
-            if(exiting||cleaned||!ShellColors.Refresh())return;
+            if(exiting||cleaned)return;
+            if(menuBar!=null&&p.MenuFollowApp)menuBar.ResetSampling();
+            if(!ShellColors.Refresh())return;
             ClosePicker();
             shelf.InvalidateVisual();
             if(menuBar!=null)menuBar.ApplyPreferences();

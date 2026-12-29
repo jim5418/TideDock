@@ -67,6 +67,7 @@ namespace TideDock {
         public string DockColor {get{return dockSurface.Hex;}set{dockSurface.Set(value);}}
         public string MenuColor {get{return menuSurface.Hex;}set{menuSurface.Set(value);}}
         public bool MenuFollowApp;
+        public bool MenuDivider;
         [XmlIgnore] public Color DockBackground {get{return dockSurface.ColorFor(false);}}
         [XmlIgnore] public Color MenuBackground {get{return menuSurface.ColorFor(true);}}
         [XmlIgnore] public bool MenuDark {get{return menuSurface.Dark;}}

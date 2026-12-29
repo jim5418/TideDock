@@ -154,6 +154,7 @@ namespace TideDock {
             Left=Top=0; Height=pref.MenuHeight;Width=SystemParameters.PrimaryScreenWidth;
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("MenuBar.xaml"))
                 Content=bar=(Grid)XamlReader.Load(stream);
+            bar.Loaded+=delegate{bar.Resources["MenuEdgeHeight"]=1/VisualTreeHelper.GetDpi(bar).DpiScaleY;};
             motion=new MenuMotion(p);
             bar.Children.Insert(0,motion);
             signals=new MenuSignals(p,i=>{if(Status!=null)Status(i);});
@@ -297,6 +298,7 @@ namespace TideDock {
             // bounds, while a detached preview can size itself immediately.
             if(reservation==null)Height=pref.MenuHeight;
             bar.Resources["BarHeight"]=pref.MenuHeight;
+            bar.Resources["MenuEdgeHeight"]=1/VisualTreeHelper.GetDpi(bar).DpiScaleY;
             signals.ResetHover();
             motion.Reset();
             ResetSampling();
@@ -321,21 +323,20 @@ namespace TideDock {
             bar.Resources["Line"]=BrushOf(dark?"21FFFFFF":"1B21354C");
             var sheet=BrushOf(dark?"FA252B39":"FBF8FAFF").Color;
             var shadow=BrushOf("000B22").Color;
-            Brush edge=Brushes.Transparent;
             if(match.HasValue){
                 sheet=AppTint.Mix(sheet,color,.16);
                 shadow=AppTint.Mix(Colors.Black,color,.34);
-                var fade=new LinearGradientBrush(Color.FromArgb(0,shadow.R,shadow.G,shadow.B),
-                    Color.FromArgb((byte)(pref.MenuOpacity*(dark?.32:.21)),shadow.R,shadow.G,shadow.B),90);
-                fade.Freeze();
-                edge=fade;
             }
+            // Draw the optional hairline inside the bar. Neither the AppBar
+            // reservation nor the shadow around a popup depends on this setting.
+            Color divider=dark?Colors.White:shadow;
+            divider.A=(byte)Math.Round(pref.MenuOpacity*(dark ? .36 : .30));
             var effect=new System.Windows.Media.Effects.DropShadowEffect{
                 Color=shadow,BlurRadius=12,ShadowDepth=2,Opacity=match.HasValue&&dark?.28:.17
             };
             effect.Freeze();
             bar.Resources["MenuShadow"]=effect;
-            bar.Resources["MenuEdge"]=edge;
+            bar.Resources["MenuEdge"]=pref.MenuDivider?TidePalette.Ink(divider):Brushes.Transparent;
             bar.Resources["Sheet"]=TidePalette.Ink(sheet);
             // Keep text, icons and popups opaque. A single alpha step keeps
             // the layered window clickable even at the transparent endpoint.
@@ -371,6 +372,7 @@ namespace TideDock {
         }
         public bool Attach(double dpi){
             screenScale=dpi;
+            bar.Resources["MenuEdgeHeight"]=1/dpi;
             if(!pref.ReserveTop){
                 // Overlay modes never resize other applications, even when the
                 // desktop is active. Give back any work area reserved previously.

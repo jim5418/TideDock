@@ -499,6 +499,30 @@ namespace TideDock {
             step(farX,baseY-group.Top+30,30);
             Check(picker==null,"leaving the preview and Dock dismisses the picker after the grace period");
             desktop=true;
+            step(Width/2,300,45);
+            cx=shelf.Center(item);
+            step(cx,30,80);
+            Check(picker!=null&&previewIndex==item,"reopen the group for a lateral sweep");
+            step(shelf.Center(item+1),33,1);
+            Check(picker==null&&dwellIndex==item+1,"three DIPs of upward drift do not delay a lateral sweep");
+
+            step(Width/2,300,45);
+            cx=shelf.Center(item);
+            step(cx,Math.Min(70,shelf.HitHeight-3),80);
+            group=picker;
+            Check(group!=null&&previewIndex==item,"preview opens high on the source icon");
+            double downX=cx+5;
+            step(downX,20,15);
+            Check(picker==group&&previewOrigin.X==cx,"moving down within the source icon keeps magnification anchored");
+            farX=group.Left+group.Width-36;
+            gapY=baseY-group.Top-group.Height-1;
+            for(int frame=1;frame<=60;frame++){
+                double t=frame/60.0;
+                step(downX+(farX-downX)*t,20+(gapY-20)*t,frame==30?14:1);
+            }
+            step(farX,gapY+group.Height/2,30);
+            Check(picker==group&&previewIndex==item,"a lower starting point and mid-route pause still reach the far thumbnail");
+            step(Width/2,300,45);
             p.Previews=false;p.Wheel=false;selected=-1;handled=false;
             Message(hwnd,0x20A,new IntPtr(-120*65536),IntPtr.Zero,ref handled);
             Check(!handled&&selected==-1,"wheel disabled");

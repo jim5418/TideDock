@@ -47,7 +47,11 @@ namespace TideDock
                 else if (e.Key == Key.Escape) { e.Handled = true; w.Close(); }
             };
             ((Button)w.FindName("EditSignals")).Click += delegate { ((RadioButton)w.FindName("NavItems")).IsChecked = true; };
-            ((Button)w.FindName("EditMenu")).Click += delegate { ((RadioButton)w.FindName("NavMenu")).IsChecked = true; };
+            ((Button)w.FindName("EditMenu")).Click += delegate {
+                // The Display Items shortcut leads to the status location controls.
+                ((RadioButton)w.FindName("AppearanceTab")).IsChecked = true;
+                ((RadioButton)w.FindName("NavMenu")).IsChecked = true;
+            };
             if (!hotkey)
             {
                 ((TextBlock)w.FindName("Keys")).Text = Ui.T("移到屏幕底边中央","Move to the bottom edge");
@@ -173,6 +177,12 @@ namespace TideDock
                 pref.MenuFollowApp = followApp.IsChecked == true;
                 saveMenu();
             };
+            var divider = (CheckBox)w.FindName("MenuDivider");
+            divider.IsChecked = pref.MenuDivider;
+            divider.Click += delegate {
+                pref.MenuDivider = divider.IsChecked == true;
+                saveMenu();
+            };
             picker.BindCustom("Hue",(StackPanel)w.FindName("HueStrip"),()=>pref.Accent,v=>{pref.Accent=v;save();});
             for(int i=0;i<4;i++){
                 int mode=i;
@@ -264,6 +274,7 @@ namespace TideDock
                 {
                     pref.MenuColor = defaults.MenuColor;
                     followApp.IsChecked = pref.MenuFollowApp = defaults.MenuFollowApp;
+                    divider.IsChecked = pref.MenuDivider = defaults.MenuDivider;
                     ((Slider)w.FindName("MenuHeight")).Value = pref.MenuHeight = defaults.MenuHeight;
                     ((Slider)w.FindName("MenuOpacity")).Value = pref.MenuOpacity = defaults.MenuOpacity;
                 }

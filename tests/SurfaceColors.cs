@@ -16,9 +16,11 @@ namespace TideDock {
             var pref=new Preferences();
             Check(!pref.MenuFollowApp&&!parse("<Preferences/>").MenuFollowApp,
                 "existing and new profiles keep their color until app matching is enabled");
-            var adaptive=new Preferences{MenuFollowApp=true,MenuColor="#212634",DockColor="#352958"};
+            Check(!pref.MenuDivider&&!parse("<Preferences><MenuFollowApp>true</MenuFollowApp></Preferences>").MenuDivider,
+                "updating an existing profile removes the simulated edge shadow by default");
+            var adaptive=new Preferences{MenuFollowApp=true,MenuDivider=true,MenuColor="#212634",DockColor="#352958"};
             var restored=parse(Snapshot(adaptive));
-            Check(restored.MenuFollowApp&&restored.MenuColor=="#212634"&&restored.DockColor=="#352958",
+            Check(restored.MenuFollowApp&&restored.MenuDivider&&restored.MenuColor=="#212634"&&restored.DockColor=="#352958",
                 "app matching persists independently of both base colors");
             var blue=Color.FromRgb(26,71,124);
             var row=new[]{Colors.Black,blue,Colors.White,Color.FromRgb(27,71,124),blue,Colors.Red,
@@ -27,6 +29,27 @@ namespace TideDock {
             Check(AppTint.Dominant(row,4)==null&&AppTint.Dominant(new[]{Colors.Black,Colors.White,
                 Colors.Red,Colors.Green,Colors.Blue,Colors.Pink,Colors.Brown},7)==null,
                 "insufficient or unstructured samples fall back to base color");
+            var frame=new Native.Box{Left=0,Top=36,Right=2880,Bottom=1800};
+            Native.Box band;
+            Check(AppTint.TitleBand(frame,2,2880,1800,36,out band)&&band.Left>=720&&band.Right<=2220&&
+                band.Top==44&&band.Bottom==62,"200% title sampling excludes side panels, chrome buttons and the document");
+            var stripe=Enumerable.Repeat(Colors.Black,17).Concat(Enumerable.Repeat(blue,34)).ToArray();
+            Check(AppTint.Dominant(stripe,stripe.Length)==blue,"one noisy scanline cannot win over two consistent title rows");
+            var narrow=new Native.Box{Left=100,Right=450,Top=0,Bottom=280};
+            Check(AppTint.TitleBand(narrow,1,1920,1080,0,out band)&&band.Right<=340&&
+                !AppTint.TitleBand(narrow,1,1920,1080,18,out band),
+                "narrow captions bypass close controls and never sample the menu bar itself");
+            var plan=new TintSchedule();
+            Check(plan.Due(1,frame,3)&&plan.Complete(1,true)&&!plan.Due(320,frame,3)&&
+                plan.Due(600,frame,3)&&plan.Complete(600,true)&&!plan.Due(60000,frame,3),
+                "a focus change settles once with no further pixel reads on an idle desktop");
+            Check(plan.Due(60001,frame,4)&&plan.Complete(60001,true)&&!plan.Due(60300,frame,5),
+                "same-window theme changes can refresh at a limited rate after user activity");
+            Check(plan.Due(60310,narrow,5)&&!plan.Complete(60310,false)&&plan.Due(60700,narrow,5)&&
+                !plan.Complete(60700,false)&&plan.Due(61100,narrow,5)&&plan.Complete(61100,false)&&
+                !plan.Due(99999,narrow,5),"geometry changes trigger sampling and transient failures have bounded retries");
+            plan.Reset();
+            Check(plan.Due(100000,narrow,5),"system theme notifications invalidate a settled window");
             Check(pref.MenuHeight==20&&pref.MenuOpacity==100&&pref.BarOpacity==42,
                 "slim opaque menu does not change default dock opacity");
             Check(pref.DockColor==""&&pref.MenuColor==""&&pref.Dark==ShellColors.Dark&&

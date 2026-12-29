@@ -16,6 +16,12 @@ namespace TideDock {
             try{
                 var grid=m.bar;
                 Func<string,MenuItem> heading=id=>(MenuItem)grid.FindName(id+"Menu");
+                var packaged=new TaskItem{Key="chatgpt",Name="ChatGPT",Title="A conversation title",
+                    Path=@"shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App",Handle=(IntPtr)8,ProcessId=80};
+                m.SetContext(packaged,packaged.Name,new List<TaskItem>{packaged});
+                Check(((TextBlock)grid.FindName("ApplicationName")).Text=="ChatGPT"&&
+                    ((TextBlock)((MenuItem)heading("Active").Items[0]).Header).Text==packaged.Title,
+                    "packaged app heading retains the Windows app name and its window entry retains the caption");
                 var fake=new TaskItem{Name="Google Chrome",Title="TideDock",Key="chrome",Handle=(IntPtr)11,ProcessId=152};
                 var second=new TaskItem{Name="Google Chrome",Key="chrome",Title="Second",Handle=(IntPtr)12,ProcessId=152};
                 var list=new List<TaskItem>{second,fake};
@@ -64,7 +70,7 @@ namespace TideDock {
                 m.PaintMenu(dark);
                 var shadow=(System.Windows.Media.Effects.DropShadowEffect)grid.Resources["MenuShadow"];
                 Check(m.signals.Dark&&read("Ink")==Colors.White&&read("Surface")==Color.FromArgb(161,24,51,96)&&
-                    shadow.Color.B>shadow.Color.R&&grid.Resources["MenuEdge"] is LinearGradientBrush,
+                    shadow.Color.B>shadow.Color.R&&grid.Resources["MenuEdge"]==Brushes.Transparent,
                     "a dark application matches the bar, icons and tinted popup shadow with custom opacity");
                 m.PaintMenu(Colors.Ivory);
                 var lighter=grid.Resources["Surface"];
@@ -79,6 +85,36 @@ namespace TideDock {
                     "desktop fallback restores original color and shadow");
                 m.PaintMenu(Colors.White);pref.MenuFollowApp=false;m.ApplyPreferences();
                 Check(read("Surface").B==52&&m.signals.Dark,"turning off app matching restores the original bar immediately");
+                pref.MenuDivider=true;m.ApplyPreferences();
+                Check(read("MenuEdge").A>0&&read("MenuEdge").A<40&&read("Surface").B==52,
+                    "bottom divider can be enabled on the base color independently of matching");
+                pref.MenuFollowApp=true;m.ApplyPreferences();m.PaintMenu(Colors.White);
+                var line=(Border)grid.FindName("BottomDivider");
+                Check(read("MenuEdge").A>0&&read("MenuEdge").R<128&&
+                    !line.IsHitTestVisible&&Math.Abs(line.Height*VisualTreeHelper.GetDpi(grid).DpiScaleY-1)<.01,
+                    "light application divider is one physical pixel and passes through input");
+                pref.MenuDivider=false;m.ApplyPreferences();
+                Check(grid.Resources["MenuEdge"]==Brushes.Transparent&&read("Surface").R==255&&m.Height==18&&
+                    ((System.Windows.Media.Effects.DropShadowEffect)grid.Resources["MenuShadow"]).Opacity>0,
+                    "removing the divider preserves the matched color, bar dimensions and popup shadow");
+                pref.MenuOpacity=100;
+                foreach(var background in new[]{Colors.White,dark})
+                foreach(bool showLine in new[]{false,true}){
+                    pref.MenuDivider=showLine;
+                    m.ApplyPreferences();m.PaintMenu(background);
+                    var size=new Size(1440,pref.MenuHeight);
+                    grid.Measure(size);grid.Arrange(new Rect(size));grid.UpdateLayout();
+                    var dpi=VisualTreeHelper.GetDpi(grid);
+                    int wide=(int)Math.Round(size.Width*dpi.DpiScaleX);
+                    int high=(int)Math.Round(size.Height*dpi.DpiScaleY);
+                    var pixels=new RenderTargetBitmap(wide,high,dpi.PixelsPerInchX,dpi.PixelsPerInchY,PixelFormats.Pbgra32);
+                    pixels.Render(grid);
+                    var column=new int[high];
+                    pixels.CopyPixels(new Int32Rect(wide/2,0,1,high),column,4,0);
+                    Check(column.Take(high-1).All(pixel=>pixel==column[0])&&
+                        (column[high-1]!=column[0])==showLine,
+                        "rendered bar has "+(showLine?"one physical edge pixel":"no edge residue")+" on "+background);
+                }
             }finally{m.Detach();}
         }
     }

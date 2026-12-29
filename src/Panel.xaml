@@ -701,8 +701,12 @@
                     </Border>
                   </Grid>
                   <Border Style="{StaticResource Rule}"/>
-                  <CheckBox x:Name="MenuFollowApp" Content="跟随当前应用" MinHeight="40"
-                            ToolTip="菜单栏颜色和阴影随当前窗口变化。回到桌面或无法取色时使用基础颜色。"/>
+                  <UniformGrid Columns="2">
+                    <CheckBox x:Name="MenuFollowApp" Content="跟随当前应用" MinHeight="40" Margin="0,0,19,0"
+                              ToolTip="菜单栏跟随当前窗口的顶栏配色。回到桌面或无法取色时使用基础颜色。"/>
+                    <CheckBox x:Name="MenuDivider" Content="底部分隔线" MinHeight="40" Margin="19,0,0,0"
+                              ToolTip="在菜单栏下沿显示一条细线。"/>
+                  </UniformGrid>
                   <Border Style="{StaticResource Rule}"/>
                   <DockPanel Height="50">
                     <TextBlock Text="基础颜色" VerticalAlignment="Center"/>
@@ -986,7 +990,7 @@
                     Foreground="White" BorderBrush="{DynamicResource Blue}" MinWidth="103"/>
           </Grid>
           <Button x:Name="ResetMotion" Content="恢复默认动效" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="只重置菜单栏动效"/>
-          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="关闭跟随当前应用，恢复系统配色、100% 不透明度和默认高度，保留显示位置和自动隐藏设置"/>
+          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="关闭跟随当前应用和底部分隔线，恢复系统配色、100% 不透明度和默认高度，保留显示位置和自动隐藏设置"/>
           <Button x:Name="ResetLook" Content="恢复默认外观" HorizontalAlignment="Left" ToolTip="只重置外观页中的设置"/>
           <StackPanel x:Name="StyleTools" Orientation="Horizontal" HorizontalAlignment="Left" Visibility="Collapsed">
             <Button x:Name="ResetStyle" Content="恢复默认风格" Padding="8,0" Width="103" ToolTip="只重置本页，保留收藏和其他设置"/>
