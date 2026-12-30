@@ -42,14 +42,38 @@ namespace TideDock {
                 pref.MenuAppIcon=true;m.ApplyPreferences();
                 Check(glyph.Source==packageImage,"reenabling app icons does not need a focus switch");
                 var appName=(TextBlock)grid.FindName("ApplicationName");
-                Check(appName.Text=="ChatGPT"&&heading("Active").FontWeight==FontWeights.SemiBold&&
-                    ((TextBlock)((MenuItem)heading("Windows").Items[5]).Header).Text==packaged.Title,
-                    "app heading retains the same name and weight while Window keeps the real caption");
+                Func<string> onlyWindow=()=>((TextBlock)((MenuItem)heading("Windows").Items[5]).Header).Text;
+                Check(appName.Text=="ChatGPT"&&heading("Active").FontWeight==FontWeights.Normal&&
+                    appName.FontWeight==FontWeights.Normal&&onlyWindow()==packaged.Name,
+                    "a packaged app uses its regular-weight label without exposing a chat title");
                 packaged.Title="ChatGPT";
                 m.SetContext(packaged,packaged.Name,new List<TaskItem>{packaged});
                 Check(heading("Active").Items.Count==4&&heading("Active").Items.Cast<MenuItem>()
                     .All(item=>!(item.Header is TextBlock)||((TextBlock)item.Header).Text!="ChatGPT"),
                     "single-window app menu has actions instead of a redundant checked app name");
+                var classic=new TaskItem{Key="sample editor",Name="Sample Editor",Title="First conversation",
+                    Path=@"C:\Apps\Sample Editor.exe",Handle=(IntPtr)9,ProcessId=81};
+                var running=new Entry(new Pin(classic.Name,classic.Path,classic.Key),1,false);
+                running.Windows.Add(classic);
+                m.SetContext(classic,classic.Name,new List<TaskItem>{classic});
+                Check(appName.Text=="Sample Editor"&&onlyWindow()==classic.Name&&running.DisplayName==classic.Name,
+                    "matching executable and product names never promote a caption to a menu or Dock label");
+                var updated=new TaskItem{Key=classic.Key,Name=classic.Name,Title="Second conversation",
+                    Path=classic.Path,Handle=classic.Handle,ProcessId=classic.ProcessId};
+                m.SetContext(updated,updated.Name,new List<TaskItem>{updated});
+                Check(appName.Text==classic.Name&&onlyWindow()==classic.Name,
+                    "switching conversations in one classic window leaves the app name alone");
+                running.Windows.Add(updated);
+                updated.Title=classic.Title;
+                Check(running.DisplayName==classic.Name,"two identical captions cannot override the executable name");
+                var anonymous=new TaskItem{Key="editor",Name=" ",Title="Private draft",Handle=(IntPtr)10,ProcessId=82};
+                m.SetContext(anonymous,anonymous.Name,new List<TaskItem>{anonymous});
+                Check(appName.Text=="editor"&&onlyWindow()=="editor","missing metadata falls back to the process name");
+                updated.Name=new string('a',120);
+                m.SetContext(updated,updated.Name,new List<TaskItem>{updated});
+                Check(appName.Text==updated.Name&&appName.TextTrimming==TextTrimming.CharacterEllipsis&&
+                    appName.TextWrapping==TextWrapping.NoWrap&&appName.MaxWidth<=178,
+                    "long app names stay in one bounded line without switching to a shorter caption");
                 var fake=new TaskItem{Name="Google Chrome",Title="TideDock",Key="chrome",Handle=(IntPtr)11,ProcessId=152};
                 var second=new TaskItem{Name="Google Chrome",Key="chrome",Title="Second",Handle=(IntPtr)12,ProcessId=152};
                 fake.Path=second.Path=@"C:\Apps\Chrome.exe";
@@ -67,6 +91,9 @@ namespace TideDock {
                       heading("Edit").Items.Count>=5,"browser menu has both windows and supported commands");
                 Func<int,string> label=i=>((TextBlock)((MenuItem)heading("Active").Items[i]).Header).Text;
                 Check(label(0)=="TideDock"&&label(1)=="Second","application menu lists newer window last");
+                Check(new[]{heading("Active"),heading("Windows")}.All(h=>h.Items.Cast<MenuItem>()
+                    .All(item=>!(item.Header is TextBlock)||((TextBlock)item.Header).FontWeight==FontWeights.Normal)),
+                    "active and inactive window rows use the same regular text weight");
                 Check(new[]{heading("Active"),heading("Windows")}.All(h=>h.Items.Cast<MenuItem>()
                     .All(item=>(string)item.Tag!="\uE73E")),"window titles have no checkmark in either menu");
                 list=new List<TaskItem>{fake,second};

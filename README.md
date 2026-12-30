@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.6/TideDock-1.9.6-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.6">v1.9.6 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.7/TideDock-1.9.7-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.7">v1.9.7 · Release notes</a>
 </p>
 
 <p align="center">
@@ -56,10 +56,10 @@ Under **程序坞设置 → Menu Bar → 外观 → 系统状态位置** (Settin
 
 ![顶部菜单栏 · TideDock menu bar with the active app, window menus, search and system status](docs/MenuBar.png)
 
-- **左侧**　单击图标打开 TideDock 菜单。单击应用名称时，单窗口应用直接显示「最小化」「最大化」或「还原」以及「关闭当前窗口」，不再重复显示应用名。多窗口应用按打开顺序列出原始标题，当前窗口用半粗体标出，列表不加勾号。部分应用还提供「文件」和「编辑」快捷操作。
+- **左侧**　左上角用常规字重显示应用名，过长时以省略号截断。切换对话、文档或网页时，应用名保持不变。单击图标打开 TideDock 菜单。单击应用名可操作当前窗口，有多个窗口时可按原始标题选择。部分应用还提供「文件」和「编辑」快捷操作。
 - **右侧**　放大镜打开 Windows 搜索。单击网络、音量或电量打开 Windows 快捷设置，单击日期或时间打开通知与日历。
 
-- **Left**　Click the icon for the TideDock menu. For an app with one window, click its name to see **Minimize**, **Maximize** (or **Restore**) and **Close Current Window**. The menu skips the duplicate app name. With multiple windows, it lists the original titles in opening order and shows the current one in semibold without checkmarks. Some apps also offer **File** and **Edit** shortcuts.
+- **Left**　The app name uses regular text and ends in an ellipsis if space runs out. It stays the same across chats, documents and tabs. Click the icon for the TideDock menu. Click the app name for window controls or to choose between multiple windows by title. Some apps also offer **File** and **Edit** shortcuts.
 - **Right**　The magnifying glass opens Windows Search. Click network, volume or battery for Windows Quick Settings, or the date or time for notifications and the calendar.
 
 ### 自动隐藏 · Auto-hide
@@ -133,7 +133,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.6)下载 **`TideDock-1.9.6-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.7)下载 **`TideDock-1.9.7-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启」即可开启。选择「暂不开启」、关闭弹窗或按 Esc 都不会开启。
 
@@ -166,7 +166,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.9.6-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.6).
+1. Download **`TideDock-1.9.7-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.7).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 

@@ -1,4 +1,4 @@
-# TideDock 1.9.6 User Guide
+# TideDock 1.9.7 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The inter
 
 ## First launch
 
-1. Download [`TideDock-1.9.6-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.6/TideDock-1.9.6-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.6).
+1. Download [`TideDock-1.9.7-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.7/TideDock-1.9.7-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.7).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -42,10 +42,10 @@ Settings opens on the theme gallery. Click a card to preview a theme in Settings
 2. The **外观** (Appearance) tab opens by default. Under **系统状态位置** (System status location), choose **顶部菜单栏** (Top menu bar) or **底部程序坞** (Bottom Dock). The app launcher stays at the bottom. New installations default to the bottom dock. Upgrades preserve your layout.
 3. Open **显示项目** (Visible items) to toggle the tray, network, volume, battery, date and time. TideDock remembers your switches across layouts and displays the indicators in one location at a time.
 
-**Left side**　The icon and name still identify the active app. The name keeps its existing font. Click the leftmost icon to open the TideDock menu for settings or **Move Status Icons to Dock**. Click the app name for window controls.
+**Left side**　The menu bar shows the active app name in regular text. It stays the same across chats, documents and tabs. Long names end in an ellipsis when space is limited. Click the leftmost icon to open the TideDock menu for settings or **Move Status Icons to Dock**. Click the app name for window controls.
 
 - **One window**　Choose **Minimize**, **Maximize** (or **Restore** when maximized) or **Close Current Window**. The menu skips the duplicate checked row with the app name.
-- **Multiple windows**　The menu lists the original window titles in opening order, newest last. The current title appears in semibold without a checkmark. Click another title to switch windows.
+- **Multiple windows**　The menu lists the original window titles in opening order, newest last. All titles use regular text. Click another title to switch windows.
 
 Use **前往** (Go) to open common locations and **窗口** (Window) to switch between apps’ windows. Some apps also offer **文件** (File) and **编辑** (Edit) shortcuts. Open the app itself for the full set of commands.
 

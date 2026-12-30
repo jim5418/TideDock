@@ -111,13 +111,15 @@ namespace TideDock {
             Rule(edit);
             Shortcut(edit,active,Ui.T("查找…","Find…"),"\uE721","f");
         }
-        void ListWindows(MenuItem parent,IEnumerable<TaskItem> list,TaskItem active){
+        void ListWindows(MenuItem parent,List<TaskItem> list){
+            var byApp=list.ToLookup(task=>task.Key,StringComparer.OrdinalIgnoreCase);
             foreach(var task in list){
-                var entry=Add(parent,task.Title,"",delegate{
+                // Only show individual titles when they distinguish multiple windows.
+                string label=byApp[task.Key].Count()>1?task.Title:task.AppLabel;
+                Add(parent,label??task.AppLabel??"Windows","",delegate{
                     if(SameWindow(task))Tasks.Activate(task.Handle,false);
                     else Report(Ui.T("此窗口已关闭。","This window has closed."));
                 });
-                if(task==active)((TextBlock)entry.Header).FontWeight=FontWeights.SemiBold;
             }
         }
         void WindowActions(MenuItem parent,TaskItem active){
@@ -129,11 +131,11 @@ namespace TideDock {
         internal void SetContext(TaskItem active,string name,List<TaskItem> list){
             if(system.Items.Count==0)CommonMenus();
             SyncIcon(active);
-            if(active!=null)name=Entry.RunningName(active,list)??name;
+            if(active!=null)name=active.AppLabel??name;
             bool sameApp=target==null?active==null:active!=null&&target.Handle==active.Handle&&target.ProcessId==active.ProcessId;
             if(app.Items.Count>0&&sameApp&&
                 title.Text==name&&tasks.Count==list.Count&&tasks.Zip(list,(a,b)=>a.Handle==b.Handle&&
-                a.ProcessId==b.ProcessId&&a.Title==b.Title).All(same=>same)&&
+                a.ProcessId==b.ProcessId&&a.Key==b.Key&&a.AppLabel==b.AppLabel&&a.Title==b.Title).All(same=>same)&&
                 (active==null||lastMaximized==Native.IsZoomed(active.Handle))){tasks=list;return;}
             target=active;tasks=list;
             title.Text=name;
@@ -142,7 +144,7 @@ namespace TideDock {
                 lastMaximized=Native.IsZoomed(active.Handle);
                 if(SupportsFiles(active.Key))Shortcuts(active);
                 var siblings=list.Where(t=>t.Key==active.Key).ToList();
-                if(siblings.Count>1)ListWindows(app,ordering.Ordered(siblings),active);
+                if(siblings.Count>1)ListWindows(app,ordering.Ordered(siblings));
                 else WindowActions(app,active);
                 Rule(app);
                 Add(app,Ui.T("关闭当前窗口","Close Current Window"),"\uE8BB",delegate{
@@ -156,7 +158,7 @@ namespace TideDock {
                 Add(app,Ui.T("个性化设置…","Personalization…"),"\uE771",()=>Process.Start(new ProcessStartInfo("ms-settings:personalization"){UseShellExecute=true}));
             }
             Add(windows,Ui.T("显示桌面","Show Desktop"),"\uE7F4",()=>Status(4),"Win+D");
-            if(list.Count>0){Rule(windows);ListWindows(windows,ordering.Ordered(list),active);}
+            if(list.Count>0){Rule(windows);ListWindows(windows,ordering.Ordered(list));}
             Fit(Width);
         }
         bool lastMaximized;

@@ -229,9 +229,9 @@ namespace TideDock {
                 Round(d,Grow(r,4,1.5),radius+4,"05001129");Round(d,Grow(r,1.5,1),radius+1.5,"08001129");
             }
         }
-        FormattedText Text(string text,double size,Brush brush){
+        FormattedText Text(string text,double size,Brush brush,FontWeight? weight=null){
             return new FormattedText(text,CultureInfo.GetCultureInfo(Ui.T("zh-CN","en-US")),FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Segoe UI, Microsoft YaHei UI"),FontStyles.Normal,FontWeights.Medium,FontStretches.Normal),size,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                new Typeface(new FontFamily("Segoe UI, Microsoft YaHei UI"),FontStyles.Normal,weight??FontWeights.Medium,FontStretches.Normal),size,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip);
         }
         // Cache each static icon face once. Motion draws one textured rectangle;
         // indicators and badges stay live and independent of the base texture.
@@ -399,7 +399,7 @@ namespace TideDock {
                 string label=FileHint??item.DisplayName;
                 if(label.Length>34)label=label.Substring(0,32)+"…";
                 if(cachedLabel==null||previousLabel!=label){
-                    previousLabel=label;cachedLabel=Text(label,13,B("FFFFFF"));
+                    previousLabel=label;cachedLabel=Text(label,13,B("FFFFFF"),FontWeights.Normal);
                 }
                 var txt=cachedLabel;
                 double w=txt.Width+25,y=baseline-MaxSize()-(MaxSize()-unit)*.135-43-(kick==hot?bounce:0);

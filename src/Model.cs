@@ -114,19 +114,9 @@ namespace TideDock {
         public string Key { get {return SettingsPin?"#settings":Pin.Key;} }
         public string DisplayName { get {
             if(Fixed||Section!=1||Windows.Count==0)return Pin.Name;
-            return RunningName(Windows[0],Windows);
+            var label=Windows[0].AppLabel;
+            return String.IsNullOrWhiteSpace(label)?Pin.Name:label;
         } }
-        // If the executable only supplies a process name, use a shared window
-        // caption for display, never for the pin saved to the user's profile.
-        internal static string RunningName(TaskItem app,List<TaskItem> windows){
-            // Windows may publish a package label that differs from its
-            // process key only by case. Do not replace it with a chat title.
-            if(!String.IsNullOrWhiteSpace(app.Name)&&LocalPaths.IsShellItem(app.Path))return app.Name;
-            if(!String.Equals(app.Name,app.Key,StringComparison.OrdinalIgnoreCase)||
-                String.IsNullOrWhiteSpace(app.Title))return app.Name;
-            foreach(var w in windows)if(w.Key==app.Key&&w.Title!=app.Title)return app.Name;
-            return app.Title;
-        }
         public bool Fixed;
         public int Section;
         public BitmapSource Icon;
@@ -193,7 +183,7 @@ namespace TideDock {
                     if(!Pref.ShowTasks&&key!="#settings")continue;
                     if(string.IsNullOrEmpty(key)||!seen.Add(key))continue;
                     var w=live.FirstOrDefault(x=>x.Key==key); if(w==null)continue;
-                    next.Add(new Entry(new Pin(string.IsNullOrEmpty(w.Name)?key:w.Name,w.Path??"",key),1,false));
+                    next.Add(new Entry(new Pin(w.AppLabel,w.Path??"",key),1,false));
                 }
             }
             if(Pref.ShowDownloads)next.Add(new Entry(new Pin(Ui.T("下载","Downloads"),"shell:Downloads","#down"),2,false));

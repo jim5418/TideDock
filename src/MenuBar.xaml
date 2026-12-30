@@ -98,7 +98,7 @@
         </Grid>
       </MenuItem.Header>
     </MenuItem>
-    <MenuItem x:Name="ActiveMenu" Style="{StaticResource Heading}" FontWeight="SemiBold">
+    <MenuItem x:Name="ActiveMenu" Style="{StaticResource Heading}" FontWeight="Normal">
       <MenuItem.Header><TextBlock x:Name="ApplicationName" FontFamily="Segoe UI, Microsoft YaHei UI" Text="桌面" TextTrimming="CharacterEllipsis" MaxWidth="178"/></MenuItem.Header>
     </MenuItem>
     <MenuItem x:Name="FileMenu" Style="{StaticResource Heading}" Header="文件"/>

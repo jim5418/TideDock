@@ -11,6 +11,9 @@ namespace TideDock
         public IntPtr Handle;
         public uint ProcessId;
         public string Title, Path, Key, Name;
+        // A caption describes a document, tab or conversation, never the app.
+        // Name already falls back to the executable name during metadata lookup.
+        public string AppLabel { get { return String.IsNullOrWhiteSpace(Name) ? Key : Name; } }
     }
 
     internal static class Tasks
