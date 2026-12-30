@@ -1,4 +1,4 @@
-# TideDock 1.9.7 User Guide
+# TideDock 1.9.8 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The inter
 
 ## First launch
 
-1. Download [`TideDock-1.9.7-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.7/TideDock-1.9.7-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.7).
+1. Download [`TideDock-1.9.8-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.8/TideDock-1.9.8-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.8).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -46,6 +46,7 @@ Settings opens on the theme gallery. Click a card to preview a theme in Settings
 
 - **One window**　Choose **Minimize**, **Maximize** (or **Restore** when maximized) or **Close Current Window**. The menu skips the duplicate checked row with the app name.
 - **Multiple windows**　The menu lists the original window titles in opening order, newest last. All titles use regular text. Click another title to switch windows.
+- **Dialogs**　When Windows identifies an owner window in the same process, the menu bar keeps the app name and icon. Click the app name and choose **Return to Dialog** to continue. The main window’s commands return when you dismiss the dialog.
 
 Use **前往** (Go) to open common locations and **窗口** (Window) to switch between apps’ windows. Some apps also offer **文件** (File) and **编辑** (Edit) shortcuts. Open the app itself for the full set of commands.
 
@@ -109,12 +110,12 @@ Both **动效颜色** and **风格与动效 → 点缀色** (Style & motion → 
 | --- | --- |
 | Open or switch apps | Point at an icon or use the mouse wheel over the dock to select one, then click. If an app has a single window already in front, click again to minimize it. |
 | Preview or switch windows | With dot indicators, one dot means one window and two dots mean multiple windows. Hover over an app icon to see thumbnails. Use the wheel or arrows to browse pages. The icon stays in place while you browse, even when other apps open or close. Hover over a thumbnail for a larger preview on the primary display. Move away to restore the previous view. Only clicking the thumbnail switches windows. |
-| Select a thumbnail | The previews stay open as you move diagonally from an icon to any thumbnail, even if you pause briefly along the way. |
+| Select a thumbnail | Thumbnails sit just above the scaled icons and stay open as you move diagonally or pause briefly. Hovering over **×** or Chrome’s search button keeps the thumbnails visible without showing a full-size preview. |
 | Window titles | Thumbnails show the title Windows reports for each window, including any app name at the end. TideDock adds no numbers to identical titles. Hover over a shortened title to read it in full. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |
 | Close one window | Click **×** (关闭此窗口) on the right of the thumbnail title row. This requests a normal close. Respond to any save prompt in the app. To dismiss the preview alone, move the pointer away. |
-| Choose from a list | Right-click the icon and select a window title. If you turn off **Show thumbnails when hovering over app icons** under **Interaction**, clicking an app with multiple windows also opens this list. |
+| Choose from a list | Right-click the icon. A single window appears under its app name. For multiple windows, choose a title. If you turn off **Show thumbnails when hovering over app icons** under **Interaction**, clicking an app with multiple windows also opens this list. |
 | Find a tab | Click the magnifying glass in the Chrome thumbnail title row, or right-click the Chrome icon and choose **搜索标签页** (Search tabs). |
 | Request a new window | Middle-click or Shift-click the app icon. The app decides whether to open another window. |
 | Use the keyboard | Press **Ctrl + Alt + Space** to bring up the dock. Use the arrow keys to select, Enter to open, and Esc to dismiss. If the shortcut is unavailable, use the bottom edge. |

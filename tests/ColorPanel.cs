@@ -56,6 +56,12 @@ namespace TideDock {
                 Check(appIcon.IsChecked==true&&appIcon.IsEnabled&&(string)appIcon.Content=="当前应用图标"&&labelFits(appIcon),
                     "the active app icon defaults on and fits in the compact appearance header");
                 Check(w.Icon!=null&&sampleIcon.Source==w.Icon,"the menu preview uses the local settings app icon");
+                var namePreview=(TextBlock)bar.FindName("ApplicationName");
+                Check(((MenuItem)bar.FindName("ActiveMenu")).Visibility==Visibility.Visible&&
+                    namePreview.Text=="TideDock"&&namePreview.ActualWidth>=50&&
+                    namePreview.TranslatePoint(new Point(namePreview.ActualWidth,0),bar).X<
+                        ((MenuSignals)bar.Children[bar.Children.Count-1]).TranslatePoint(new Point(),bar).X,
+                    "minimum-width settings preview retains the app name beside its icon without covering Search");
                 Check(follow.IsChecked==false&&(string)follow.Content=="跟随顶部背景"&&labelFits(follow)&&
                     ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0,
                     "top edge matching is opt-in and visible in the compact menu appearance panel");

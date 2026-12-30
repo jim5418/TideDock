@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.7/TideDock-1.9.7-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.7">v1.9.7 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.8/TideDock-1.9.8-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.8">v1.9.8 · Release notes</a>
 </p>
 
 <p align="center">
@@ -133,7 +133,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.7)下载 **`TideDock-1.9.7-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.8)下载 **`TideDock-1.9.8-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启」即可开启。选择「暂不开启」、关闭弹窗或按 Esc 都不会开启。
 
@@ -144,7 +144,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 | 设置窗口 | 拖动边框调整大小，双击标题栏切换最大化和还原。右上角可最小化，单击程序坞中的 TideDock 图标即可还原。 |
 | 显示与隐藏 | 在「交互」中关闭「底部有空位时保持显示」，即可在使用应用时始终自动隐藏。此选项需要同时开启「在桌面上保留一排小图标」和「使用应用时自动隐藏程序坞」。 |
 | 切换窗口 | 横向移动鼠标放大图标，悬停应用图标时显示缩略图。再悬停缩略图可在主屏预览大窗口。移开鼠标恢复原画面，单击缩略图才切换窗口。单击标题行右侧的 **×** 可请求关闭该窗口。 |
-| 选择缩略图 | 从图标斜着移向任意一张缩略图，途中短暂停顿，预览也会保持展开。 |
+| 选择缩略图 | 缩略图的位置会随图标实际大小调整。斜着移向缩略图、途中短暂停顿时，预览仍保持展开。停在「×」或 Chrome 的放大镜上时，只保留缩略图。 |
 | 窗口标题 | 缩略图沿用 Windows 窗口标题，保留末尾的应用名，同名窗口不另加编号。标题显示不全时，把鼠标停在标题上即可查看全文。 |
 | 预览大小 | 缩略图画面参照 Windows 原生预览，最大为 200 × 110 逻辑像素。大窗口预览尽量保留原尺寸和位置，过大时按比例缩小到主屏范围内。 |
 | 多窗口顺序 | 同一应用的新窗口依次排在右侧，切换焦点不会打乱顺序。启动程序坞前已打开的窗口，按当时的叠放层级估算初始顺序。 |
@@ -166,7 +166,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.9.7-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.7).
+1. Download **`TideDock-1.9.8-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.8).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 
@@ -177,7 +177,7 @@ Double-click the executable again and open **System → Language** (系统 → �
 | Settings window | Drag an edge to resize. Double-click the title bar to maximize or restore. After minimizing, click the TideDock icon in the Dock to bring settings back. |
 | Dock visibility | To always auto-hide in apps, turn off **底部有空位时保持显示** (Stay visible when space is clear) under **交互** (Interaction). This option requires both **在桌面上保留一排小图标** (Keep small icons on the desktop) and **使用应用时自动隐藏程序坞** (Auto-hide the Dock in apps). |
 | Switch windows | Move across icons to magnify them. Hover over an icon to see thumbnails, then over a thumbnail for a larger preview. Move away to restore the previous view. Click the thumbnail to switch, or click **×** on the right of the title row to request a close. |
-| Select a thumbnail | The previews stay open as you move diagonally from an icon to any thumbnail, even if you pause briefly along the way. |
+| Select a thumbnail | Thumbnails sit just above the scaled icons and stay open as you move diagonally or pause briefly. Hovering over **×** or Chrome’s search button keeps the thumbnails visible without showing a full-size preview. |
 | Window titles | Thumbnails show the title Windows reports for each window, including any app name at the end. TideDock adds no numbers to identical titles. Hover over a shortened title to read it in full. |
 | Preview size | Thumbnail images follow the Windows preview layout and fit within 200 × 110 logical pixels. The larger preview keeps the original size and position where possible and scales down proportionally to fit the primary display. |
 | Window order | New windows for the same app appear on the right. Switching focus keeps the order intact. TideDock estimates the initial order of windows already open at startup from their stacking order. |

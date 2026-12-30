@@ -131,7 +131,7 @@ namespace TideDock{
             string key=catalog.Items[index].Key;
             Action search=null;
             if(key=="chrome")search=delegate{ChooseWindow(key,activeWindow,true);};
-            double y=baseY-(shelf.Compact?54:Math.Min(205,p.Size*(p.Magnify?p.Zoom:1)+33));
+            double y=baseY-shelf.PreviewOffset;
             int generation=previewEpoch;
             WindowPicker w=null;
             creatingPicker=true;

@@ -172,6 +172,16 @@ namespace TideDock
 
         public static IntPtr Foreground() { return GetForegroundWindow(); }
 
+        // Owned dialogs are intentionally absent from Scan. They can borrow
+        // their app's identity, but never its command target or caption.
+        internal static IntPtr VisibleOwner(IntPtr hwnd, uint process)
+        {
+            IntPtr owner = GetWindow(hwnd, GW_OWNER);
+            uint pid;
+            return owner != IntPtr.Zero && GetWindowThreadProcessId(owner, out pid) != 0 &&
+                pid == process && IsWindowVisible(owner) && !Cloaked(owner) ? owner : IntPtr.Zero;
+        }
+
         public static void Activate(IntPtr hwnd, bool minimizeIfActive)
         {
             if (hwnd == IntPtr.Zero || !IsWindowVisible(hwnd) || Cloaked(hwnd)) return;

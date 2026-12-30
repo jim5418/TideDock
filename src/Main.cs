@@ -15,7 +15,7 @@ using System.Diagnostics;
 [assembly: AssemblyTitle("TideDock")]
 [assembly: AssemblyProduct("TideDock")]
 [assembly: AssemblyDescription("潮汐程序坞")]
-[assembly: AssemblyVersion("1.9.7.0")]
+[assembly: AssemblyVersion("1.9.8.0")]
 
 namespace TideDock {
     static class Native {

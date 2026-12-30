@@ -17,6 +17,19 @@ namespace TideDock {
             English=p.Language=="en"||(p.Language!="zh"&&CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="zh");
         }
         internal static string T(string zh,string en){return English?en:zh;}
+        // Native popup menus have no ellipsis layout. Keep surrogate pairs and
+        // combining marks intact when shortening a caption or shortcut name.
+        internal static string ShortLabel(string text,int limit){
+            if(String.IsNullOrEmpty(text))return "";
+            if(text.Length<=limit)return text;
+            var elements=StringInfo.GetTextElementEnumerator(text);
+            int cut=0;
+            for(int n=0;n<=limit;n++){
+                if(!elements.MoveNext())return text;
+                if(n==limit-1)cut=elements.ElementIndex;
+            }
+            return text.Substring(0,cut)+"…";
+        }
     }
 
     internal sealed partial class DockWindow {

@@ -23,6 +23,8 @@ namespace TideDock
         readonly Canvas tiles = new Canvas();
         readonly List<IntPtr> thumbnails = new List<IntPtr>();
         readonly List<Border> targets = new List<Border>();
+        readonly List<Border> closeButtons = new List<Border>();
+        Border searchButton;
         readonly int columns, capacity, pages;
         readonly double[] widths;
         readonly double tileHeight;
@@ -196,6 +198,10 @@ namespace TideDock
             int first = page * capacity;
             for (int i = 0; i < items.Count; i++)
             {
+                // Refresh off-page fallbacks too. Follow the same window across
+                // snapshots without restarting its hover delay or DWM preview.
+                if (candidate == items[i]) candidate = ordered[i];
+                items[i] = ordered[i];
                 int slot = i - first;
                 if (slot >= 0 && slot < captions.Count && captions[slot].Text != ordered[i].Title)
                     SetCaption(captions[slot], (Border)tiles.Children[slot], ordered[i].Title);
@@ -248,6 +254,7 @@ namespace TideDock
             close.MouseLeave+=delegate{cross.Stroke=muted;};
             DockPanel.SetDock(close,Dock.Right);
             caption.Children.Add(close);
+            closeButtons.Add(close);
         }
 
         void AddControl(DockPanel head, UIElement content, Action action)
@@ -273,6 +280,8 @@ namespace TideDock
         {
             targets.Clear();
             captions.Clear();
+            closeButtons.Clear();
+            searchButton = null;
             tiles.Children.Clear();
             if (counter != null) counter.Text = (page + 1) + " / " + pages;
             int first = page * capacity;
@@ -306,6 +315,7 @@ namespace TideDock
                     find.Width = find.Height = 26;
                     DockPanel.SetDock(find, Dock.Right);
                     rowHeader.Children.Add(find);
+                    searchButton = find;
                 }
                 if (appIcon != null)
                     rowHeader.Children.Add(new Image { Source=appIcon, Width=16, Height=16, Margin=new Thickness(0,0,7,0) });

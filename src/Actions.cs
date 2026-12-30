@@ -207,8 +207,7 @@ namespace TideDock {
             uint cmd=0;
             try{
                 for(int j=0;j<windows.Count;j++){
-                    string title=windows[j].Title;
-                    if(title.Length>60)title=title.Substring(0,59)+"…";
+                    string title=Ui.ShortLabel(windows[j].Title,60);
                     Native.AppendMenu(menu,0,(UIntPtr)(uint)(j+1),title.Replace("&","&&"));
                 }
                 if(key=="chrome"){
@@ -216,11 +215,15 @@ namespace TideDock {
                     Native.AppendMenu(menu,0,(UIntPtr)(uint)(windows.Count+1),Ui.T("搜索标签页","Search Tabs"));
                 }
                 Native.SetForegroundWindow(hwnd);
-                cmd=Native.TrackPopupMenuEx(menu,0x100|0x20|4,(int)(shelf.Center(index)*dpi),(int)((baseY-shelf.HitHeight)*dpi),hwnd,IntPtr.Zero);
+                cmd=Native.TrackPopupMenuEx(menu,0x100|0x20|4,(int)(shelf.Center(index)*dpi),(int)((baseY-shelf.PreviewOffset)*dpi),hwnd,IntPtr.Zero);
             }finally{Native.DestroyMenu(menu);busy=false;}
             if(cmd>0&&cmd<=windows.Count)ChooseWindow(key,windows[(int)cmd-1].Handle,false);
             else if(cmd>0&&key=="chrome")ChooseWindow(key,windows[0].Handle,true);
             else if(visibleByKey)Dismiss(true);
+        }
+        static string WindowMenuLabel(Entry entry,TaskItem task){
+            string label=entry.Windows.Count>1?task.Title:task.AppLabel;
+            return Ui.ShortLabel(String.IsNullOrWhiteSpace(label)?entry.DisplayName:label,42);
         }
         void Menu(){
             if(busy||pressed>=0)return;
@@ -240,8 +243,7 @@ namespace TideDock {
             }else if(item.Windows.Count>0) {
                 foreach(var w in windowOrder.Ordered(item.Windows)){
                     var a=w;
-                    string title=a.Title.Length>42?a.Title.Substring(0,41)+"…":a.Title;
-                    add(title,delegate{ChooseWindow(item.Key,a.Handle,false);});
+                    add(WindowMenuLabel(item,a),delegate{ChooseWindow(item.Key,a.Handle,false);});
                 }
                 gap();
             }
@@ -262,7 +264,7 @@ namespace TideDock {
             uint cmd=0;
             try{
                 Native.XY pt;Native.GetCursorPos(out pt);
-                if(visibleByKey){pt.X=(int)(shelf.Center(idx)*dpi);pt.Y=(int)((baseY-shelf.HitHeight)*dpi);}
+                if(visibleByKey){pt.X=(int)(shelf.Center(idx)*dpi);pt.Y=(int)((baseY-shelf.PreviewOffset)*dpi);}
                 Native.SetForegroundWindow(hwnd);
                 cmd=Native.TrackPopupMenuEx(menu,0x100|0x20|0x2,pt.X,pt.Y,hwnd,IntPtr.Zero);
             }finally{Native.DestroyMenu(menu);busy=false;lastActivity=Now;}

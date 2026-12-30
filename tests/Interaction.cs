@@ -38,6 +38,31 @@ namespace TideDock {
                 new TaskItem{Key="running-b",Name="Running B",Path=FixtureIcon,Title="B"}
             };
         }
+        static void TestPreviewClearance(){
+            var pref=SamplePreferences();
+            pref.Size=64;pref.Zoom=2.3;
+            for(int i=0;i<16;i++)pref.Pins.Add(new Pin("Extra "+i,FixtureIcon,"extra-"+i));
+            var scene=new Catalog(pref);
+            scene.Rebuild(SampleWindows());
+            var row=new Shelf(scene);
+            foreach(double width in new[]{1280.0,3840.0}){
+                var view=new Size(width,242);
+                row.Measure(view);row.Arrange(new Rect(view));
+                pref.Magnify=true;
+                row.Reset(width);
+                double unit=row.BaseHeight-31, peak=unit*pref.Zoom;
+                double offset=row.PreviewOffset, top=22+peak+(peak-unit)*.135;
+                Check((width==1280?unit<30:unit==64)&&offset-top>=10&&offset-top<=16,
+                    "preview clears the fitted magnified icon at "+width+" DIPs");
+                for(int frame=0;frame<60;frame++)row.Step(frame*16,16,true,0,frame<30?2:8,true);
+                Check(row.PreviewOffset==offset&&row.HitHeight-32<=peak+.01,
+                    "preview height stays fixed across a magnified icon change at "+width+" DIPs");
+                pref.Magnify=false;
+                row.Reset(width);
+                Check(row.PreviewOffset>=row.BaseHeight+5&&row.PreviewOffset<=row.BaseHeight+7,
+                    "preview rests just above the fitted plate without magnification at "+width+" DIPs");
+            }
+        }
         static void TestEffectsAtRest(){
             double width=0;
             for(int style=StyleOptions.Classic;style<=StyleOptions.Floating;style++){
@@ -329,6 +354,7 @@ namespace TideDock {
             TestSurfaceColors();
             TestColorPanel();
             TestMenuBar();
+            TestPreviewClearance();
             TestEffectsAtRest();
             hwnd=new WindowInteropHelper(this).EnsureHandle();
             catalog.Rebuild(SampleWindows());
@@ -463,6 +489,8 @@ namespace TideDock {
             var cx=shelf.Center(item);
             step(cx,30,80);
             Check(picker!=null&&previewIndex==item,"single window hover preview");
+            Check(Math.Abs(baseY-picker.Top-picker.Height-shelf.PreviewOffset)<1,
+                "picker is anchored to the fitted Dock height");
             step(cx,30,300);
             Check(IsVisible&&picker!=null,"stationary preview held");
             step(shelf.Center(item+1),30,1);

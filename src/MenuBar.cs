@@ -132,7 +132,7 @@ namespace TideDock {
         IntPtr handle,prior;
         uint priorPid;
         readonly WindowOrder ordering;
-        TaskItem target;
+        TaskItem target,dialogOwner;
         List<TaskItem> lastSnapshot;
         List<TaskItem> tasks=new List<TaskItem>();
         bool disposing,positioning;
@@ -261,6 +261,19 @@ namespace TideDock {
                 id==priorPid&&Tasks.IsWindowVisible(prior)&&!Tasks.IsIconic(prior)&&!Tasks.Cloaked(prior))
                 Native.SetForegroundWindow(prior);
         }
+        internal static TaskItem FindDialogOwner(IntPtr fg,uint pid,List<TaskItem> list,
+                                                Func<IntPtr,uint,IntPtr> visibleOwner){
+            // Nested dialogs can have intermediate owners missing from Scan.
+            // A bounded walk also handles ownership changing mid-query.
+            IntPtr window=fg;
+            for(int depth=0;depth<12;depth++){
+                window=visibleOwner(window,pid);
+                if(window==IntPtr.Zero||window==fg)break;
+                foreach(var item in list)
+                    if(item.Handle==window&&item.ProcessId==pid)return item;
+            }
+            return null;
+        }
         // Keep the command recipient tied to the window that owned focus on
         // mouse-down, even if the user switched apps between two timer ticks.
         void SyncTarget(IntPtr fg,List<TaskItem> list,bool desktop,bool ownPanel){
@@ -268,13 +281,18 @@ namespace TideDock {
             uint pid;
             if(Native.GetWindowThreadProcessId(fg,out pid)==0)return;
             var active=list.FirstOrDefault(t=>t.Handle==fg&&t.ProcessId==pid);
-            if(active==null&&!ownPanel&&!desktop&&(fg!=prior||pid!=priorPid)){
-                var fresh=Tasks.Scan();
-                active=fresh.FirstOrDefault(t=>t.Handle==fg&&t.ProcessId==pid);
-                if(active!=null)list=fresh;
+            TaskItem owner=null;
+            if(active==null&&!ownPanel&&!desktop){
+                owner=FindDialogOwner(fg,pid,list,Tasks.VisibleOwner);
+                if(owner==null&&(fg!=prior||pid!=priorPid)){
+                    var fresh=Tasks.Scan();
+                    active=fresh.FirstOrDefault(t=>t.Handle==fg&&t.ProcessId==pid);
+                    if(active==null)owner=FindDialogOwner(fg,pid,fresh,Tasks.VisibleOwner);
+                    if(active!=null||owner!=null)list=fresh;
+                }
             }
             prior=fg; priorPid=pid;
-            SetContext(active,ownPanel?"TideDock":desktop?Ui.T("桌面","Desktop"):active!=null?active.Name:"Windows",list);
+            SetContext(active,ownPanel?"TideDock":desktop?Ui.T("桌面","Desktop"):"Windows",list,owner);
         }
         IntPtr OnMessage(IntPtr hwnd,int msg,IntPtr w,IntPtr l,ref bool handled){
             if(msg==0x21){ // WM_MOUSEACTIVATE: allow keyboard traversal of menus, not status clicks.
@@ -304,7 +322,7 @@ namespace TideDock {
             if(reservation==null)Height=pref.MenuHeight;
             bar.Resources["BarHeight"]=pref.MenuHeight;
             bar.Resources["MenuEdgeHeight"]=1/VisualTreeHelper.GetDpi(bar).DpiScaleY;
-            SyncIcon(target);
+            SyncIcon(target??dialogOwner);
             signals.ResetHover();
             motion.Reset();
             ResetSampling();
@@ -371,7 +389,12 @@ namespace TideDock {
             double menuWidth=StatusArea.MenuWidth(pref);
             signals.Width=30+Math.Min(menuWidth,Math.Max(0,width-110));
             signals.InvalidateVisual();
-            double space=Math.Max(0,width-signals.Width-22);
+            // At the smallest settings width the preview still has room for
+            // both the icon and TideDock. Trim the gutters before dropping text.
+            bool compact=width-signals.Width<132;
+            double space=Math.Max(0,width-signals.Width-(compact?16:22));
+            system.Padding=new Thickness(compact?4:7,0,compact?4:7,0);
+            app.Padding=new Thickness(compact?3:8,0,compact?3:8,0);
             headings.MaxWidth=space;
 
             // Remove optional headings before the two groups could overlap.
@@ -380,12 +403,13 @@ namespace TideDock {
             help.Visibility=space>=(shortcuts&&space>=366?366:265)?Visibility.Visible:Visibility.Collapsed;
             places.Visibility=space>=210?Visibility.Visible:Visibility.Collapsed;
             windows.Visibility=space>=158?Visibility.Visible:Visibility.Collapsed;
-            app.Visibility=space>=98?Visibility.Visible:Visibility.Collapsed;
+            app.Visibility=space>=(compact?72:98)?Visibility.Visible:Visibility.Collapsed;
             // Save room for the headings actually present, including narrow preview strips.
-            double reserved=50+(file.Visibility==Visibility.Visible?88:0)
+            double reserved=(compact?32:50)+(file.Visibility==Visibility.Visible?88:0)
                 +(help.Visibility==Visibility.Visible?47:0)+(places.Visibility==Visibility.Visible?44:0)
                 +(windows.Visibility==Visibility.Visible?(Ui.English?65:44):0);
-            title.MaxWidth=Math.Min(178,Math.Max(36,space-reserved));
+            // Restoring normal padding at 132 DIPs leaves 60 for the title.
+            title.MaxWidth=Math.Min(compact?60:178,Math.Max(36,space-reserved));
         }
         public bool Attach(double dpi){
             screenScale=dpi;

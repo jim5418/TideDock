@@ -12,6 +12,11 @@ namespace TideDock
         double showAfter;
         IntPtr foreground, previewHost, largeThumbnail;
 
+        bool OverAction(FrameworkElement button, Point local)
+        {
+            return button != null && new Rect(button.RenderSize).Contains(tiles.TranslatePoint(local, button));
+        }
+
         internal void TrackPeek(IntPtr dock, double x, double y, double now)
         {
             TaskItem next = null;
@@ -21,6 +26,9 @@ namespace TideDock
                 var tile = (FrameworkElement)tiles.Children[i];
                 var bounds = new Rect(tile.TranslatePoint(new Point(), tiles), tile.RenderSize);
                 if (!bounds.Contains(local)) continue;
+                // A title-bar command should never bring up a full-size window
+                // behind the button, even when a neighboring card was peeking.
+                if (OverAction(closeButtons[i], local) || OverAction(searchButton, local)) break;
                 next = items[page * capacity + i];
                 break;
             }

@@ -55,15 +55,26 @@ namespace TideDock {
                     Path=@"C:\Apps\Sample Editor.exe",Handle=(IntPtr)9,ProcessId=81};
                 var running=new Entry(new Pin(classic.Name,classic.Path,classic.Key),1,false);
                 running.Windows.Add(classic);
+                Check(WindowMenuLabel(running,classic)==classic.Name,
+                    "Dock context menu does not expose a lone chat or document title");
+                Check(Ui.ShortLabel("应用\U0001F30A名称",4)=="应用\U0001F30A…"&&Ui.ShortLabel("e\u0301dit",3)=="e\u0301d…"&&
+                    Ui.ShortLabel("A\U0001F30AB",3)=="A\U0001F30AB",
+                    "native popup and hover labels keep surrogate pairs and combining accents intact");
                 m.SetContext(classic,classic.Name,new List<TaskItem>{classic});
                 Check(appName.Text=="Sample Editor"&&onlyWindow()==classic.Name&&running.DisplayName==classic.Name,
                     "matching executable and product names never promote a caption to a menu or Dock label");
+                var singleCommand=heading("Active").Items[0];
+                var singleEntry=heading("Windows").Items[5];
                 var updated=new TaskItem{Key=classic.Key,Name=classic.Name,Title="Second conversation",
                     Path=classic.Path,Handle=classic.Handle,ProcessId=classic.ProcessId};
                 m.SetContext(updated,updated.Name,new List<TaskItem>{updated});
                 Check(appName.Text==classic.Name&&onlyWindow()==classic.Name,
                     "switching conversations in one classic window leaves the app name alone");
+                Check(singleCommand==heading("Active").Items[0]&&singleEntry==heading("Windows").Items[5],
+                    "caption-only changes in a single-window app do not rebuild the WPF menus");
                 running.Windows.Add(updated);
+                Check(WindowMenuLabel(running,updated)==updated.Title&&WindowMenuLabel(running,classic)==classic.Title,
+                    "Dock context menu retains titles for switching between multiple windows");
                 updated.Title=classic.Title;
                 Check(running.DisplayName==classic.Name,"two identical captions cannot override the executable name");
                 var anonymous=new TaskItem{Key="editor",Name=" ",Title="Private draft",Handle=(IntPtr)10,ProcessId=82};
@@ -103,7 +114,39 @@ namespace TideDock {
                 var other=new TaskItem{Name="Other",Title="Other",Key=fake.Key,Path=@"C:\Other\chrome.exe",Handle=(IntPtr)15,ProcessId=153};
                 m.SetContext(other,other.Name,new List<TaskItem>{other});
                 Check(glyph.Source==null,"matching executable basenames alone cannot supply an icon");
+                other.Title="Unrelated chat";
+                m.SetContext(fake,fake.Name,new List<TaskItem>{fake,other});
+                Check(heading("Active").Items.Count==4&&heading("Windows").Items.Cast<MenuItem>()
+                    .Where(i=>i.Header is TextBlock).Select(i=>((TextBlock)i.Header).Text)
+                    .Skip(3).OrderBy(s=>s).SequenceEqual(new[]{fake.Name,other.Name}.OrderBy(s=>s)),
+                    "two programs named chrome.exe in separate directories each show their app name");
+                other=new TaskItem{Name=fake.Name,Key=fake.Key,Title="One more tab",Path=fake.Path.ToUpperInvariant(),
+                    Handle=other.Handle,ProcessId=other.ProcessId};
+                m.SetContext(fake,fake.Name,new List<TaskItem>{fake,other});
+                Check(new[]{label(0),label(1)}.Contains(other.Title),"one installation across processes lists both native titles");
+                var renamed=new TaskItem{Name=other.Name,Key=other.Key,Title="Updated tab",Path=other.Path,
+                    ProcessId=other.ProcessId,Handle=other.Handle};
+                m.SetContext(fake,fake.Name,new List<TaskItem>{fake,renamed});
+                Check(new[]{label(0),label(1)}.Contains(renamed.Title),"a new caption in a multiple-window app still updates");
+                var dialog=(IntPtr)70;
+                var intermediate=(IntPtr)69;
+                Func<IntPtr,uint,IntPtr> chain=(window,pid)=>window==dialog?intermediate:window==intermediate?fake.Handle:IntPtr.Zero;
+                var found=MenuBarWindow.FindDialogOwner(dialog,fake.ProcessId,list,chain);
+                Check(found==fake&&MenuBarWindow.FindDialogOwner(dialog,999,list,chain)==null&&
+                    MenuBarWindow.FindDialogOwner(dialog,fake.ProcessId,list,(window,pid)=>IntPtr.Zero)==null&&
+                    MenuBarWindow.FindDialogOwner(dialog,fake.ProcessId,list,(window,pid)=>intermediate)==null,
+                    "nested dialog ownership must reach a listed same-process window without loops or breaks");
+                m.SetContext(null,"Windows",list,found);
+                Check(appName.Text==fake.Name&&glyph.Source==browserImage&&heading("File").Items.Count==0&&
+                    heading("Edit").Items.Count==0&&heading("Active").Items.Count==1&&
+                    label(0)==Ui.T("返回对话框","Return to Dialog"),
+                    "an owned dialog borrows the app name and icon but no close, save or edit commands");
+                m.ApplyPreferences();
+                Check(glyph.Source==browserImage&&heading("File").Visibility==Visibility.Collapsed,
+                    "changing menu preferences in a dialog preserves its owner icon");
                 m.SetContext(second,second.Name,list);
+                Check(heading("File").Items.Count>0&&heading("Edit").Items.Count>0,
+                    "returning to the main window restores regular commands");
                 Check(label(0)=="TideDock"&&label(1)=="Second","application menu order survives focus switches");
                 foreach(double width in new[]{1440,960,768,640,540,440,360}){
                     m.Width=width;m.ApplyPreferences();

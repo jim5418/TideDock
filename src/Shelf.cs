@@ -48,6 +48,18 @@ namespace TideDock {
         public double BaseWidth {get{return restWidth;}}
         public double BaseHeight {get{return unit + compactOffset * 2 + 31;}}
         public double HitHeight {get{return Compact?50:MaxSize()+32;}}
+        double IconBaseline {get{return Compact?14:22;}}
+        double IconHeight(double size){return size+(size-unit)*.135;}
+        // Use the fitted row's peak, independent of which icon is still animating.
+        // Leave room for the plate at rest and the badge on a magnified icon.
+        internal double PreviewOffset {
+            get {
+                if(Compact)return 54;
+                double peak=unit*(P.Magnify?P.Zoom:1);
+                double clearance=Math.Max(11,peak*.39*.22+2);
+                return Math.Ceiling(Math.Max(BaseHeight+6,IconBaseline+IconHeight(peak)+clearance));
+            }
+        }
         public int Selected {get{return hot;}}
         public double Center(int index){return centers[index];}
         public Shelf(Catalog c){
@@ -330,7 +342,9 @@ namespace TideDock {
                 d.DrawImage(b,new Rect(rect.X+(s-w)*.5,rect.Y+(s-h)*.5,w,h));
                 if(full)d.Pop();
             } else {
-                    var t=Text(item.DisplayName.Substring(0,1).ToUpperInvariant(),s*.52,B("2464CD"));
+                string name=item.DisplayName;
+                string initial=String.IsNullOrWhiteSpace(name)?"?":StringInfo.GetNextTextElement(name).ToUpperInvariant();
+                var t=Text(initial,s*.52,B("2464CD"));
                 d.DrawText(t,new Point(rect.X+(s-t.Width)*.5,rect.Y+(s-t.Height)*.5));
             }
             if(tile)Round(d,Grow(rect,-.4,0),radius-.4,null,"88FFFFFF/11FFFFFF/1A223556",.8);
@@ -355,7 +369,7 @@ namespace TideDock {
                 DrawIcon(d,catalog.Items[Peek],tiny);DrawBadge(d,catalog.Items[Peek],tiny);
                 return;
             }
-            double bottom=ActualHeight-(Compact?4:8), h=unit+(Compact?15:23), baseline=bottom-(Compact?10:14);
+            double bottom=ActualHeight-(Compact?4:8), h=unit+(Compact?15:23), baseline=ActualHeight-IconBaseline;
             var bar=new Rect(left,bottom-h,width,h);double radius=h*.335;
             double dy=(1-reveal)*(h+29);
             d.PushTransform(new TranslateTransform(0,dy));
@@ -378,8 +392,8 @@ namespace TideDock {
                     Round(d,new Rect(x+.6,bar.Top+12,.75,Math.Max(1,h-24)),.35,"50FFFFFF");
                 }
                 if(Drag==i&&DropIndex>=0)continue;
-                var item=catalog.Items[i]; double s=Drag>=0?unit:sizes[i],cx=centers[i]+slide[i],rise=(s-unit)*.135+(kick==i?bounce:0);
-                var rect=new Rect(cx-s*.5,baseline-s-rise,s,s);
+                var item=catalog.Items[i]; double s=Drag>=0?unit:sizes[i],cx=centers[i]+slide[i];
+                var rect=new Rect(cx-s*.5,baseline-IconHeight(s)-(kick==i?bounce:0),s,s);
                 if(kick==i)DrawClick(d,rect);
                 DrawIcon(d,item,rect);
                 DrawBadge(d,item,rect);
@@ -397,12 +411,11 @@ namespace TideDock {
             }else if((FileHint!=null||P.Labels)&&hot>=0&&hot<Count&&reveal>.73&&!Compact&&!NoLabel) {
                 var item=catalog.Items[hot];
                 string label=FileHint??item.DisplayName;
-                if(label.Length>34)label=label.Substring(0,32)+"…";
                 if(cachedLabel==null||previousLabel!=label){
-                    previousLabel=label;cachedLabel=Text(label,13,B("FFFFFF"),FontWeights.Normal);
+                    previousLabel=label;cachedLabel=Text(Ui.ShortLabel(label,34),13,B("FFFFFF"),FontWeights.Normal);
                 }
                 var txt=cachedLabel;
-                double w=txt.Width+25,y=baseline-MaxSize()-(MaxSize()-unit)*.135-43-(kick==hot?bounce:0);
+                double w=txt.Width+25,y=baseline-IconHeight(MaxSize())-43-(kick==hot?bounce:0);
                 var box=new Rect(Math.Max(4,Math.Min(ActualWidth-w-4,centers[hot]-w*.5)),y,w,29);
                 Shade(d,box,9,true);
                 Round(d,box,9,"EE323743/EE232630","48FFFFFF",.75);

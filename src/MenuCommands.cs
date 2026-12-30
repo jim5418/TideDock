@@ -75,8 +75,8 @@ namespace TideDock {
             Rule(places);
             Add(places,Ui.T("回收站","Recycle Bin"),"\uE74D",()=>OpenShell("shell:RecycleBinFolder"));
             Add(help,Ui.T("使用菜单栏","Using the Menu Bar"),"\uE897",()=>MessageBox.Show(Ui.T(
-                "左上角的潮汐图标可打开设置或将状态移回底部。\n\n应用名下可切换同一应用的窗口。「窗口」列出所有应用窗口。支持的应用还会显示常用的文件与编辑命令。\n\n右侧可搜索、打开托盘、快捷设置和日历。全屏时在顶边稍作停留即可唤出菜单栏。启用全屏静默后，边缘唤出会暂停。\n\nCtrl + Alt + 空格    唤出程序坞\nCtrl + Alt + F12    退出并恢复任务栏",
-                "Click the TideDock icon at the top left to open settings or move status icons back to the Dock.\n\n"+
+                "点左上角图标可打开设置或将状态移回底部。\n\n应用名下可切换同一应用的窗口。「窗口」列出所有应用窗口。支持的应用还会显示常用的文件与编辑命令。\n\n右侧可搜索、打开托盘、快捷设置和日历。全屏时在顶边稍作停留即可唤出菜单栏。启用全屏静默后，边缘唤出会暂停。\n\nCtrl + Alt + 空格    唤出程序坞\nCtrl + Alt + F12    退出并恢复任务栏",
+                "Click the icon at the top left to open settings or move status icons back to the Dock.\n\n"+
                 "Click the app name to switch between its windows. The Window menu lists all open windows. Supported apps also offer File and Edit commands.\n\n"+
                 "Use the right side for Search, the system tray, Quick Settings, and the calendar. In full screen, pause at the top edge to show the menu bar. Quiet mode disables this shortcut.\n\n"+
                 "Ctrl + Alt + Space    Show Dock\nCtrl + Alt + F12    Quit and restore the taskbar"),
@@ -111,11 +111,32 @@ namespace TideDock {
             Rule(edit);
             Shortcut(edit,active,Ui.T("查找…","Find…"),"\uE721","f");
         }
+        // Separate installations can share an executable basename. Never use a
+        // document title to distinguish two unrelated single-window programs.
+        static string AppGroup(TaskItem task){
+            if(!String.IsNullOrEmpty(task.Path))return task.Path;
+            return task.ProcessId!=0?"pid:"+task.ProcessId:"key:"+task.Key;
+        }
+        static bool SameApp(TaskItem a,TaskItem b){
+            return String.Equals(AppGroup(a),AppGroup(b),StringComparison.OrdinalIgnoreCase);
+        }
+        bool SameWindowList(List<TaskItem> list){
+            if(tasks.Count!=list.Count)return false;
+            for(int i=0;i<list.Count;i++){
+                var a=tasks[i];var b=list[i];
+                if(a.Handle!=b.Handle||a.ProcessId!=b.ProcessId||a.Key!=b.Key||
+                   a.AppLabel!=b.AppLabel||!SameApp(a,b))return false;
+                // A single window's changing caption is not drawn anywhere in
+                // these menus. Avoid re-creating all WPF commands for each edit.
+                if(a.Title!=b.Title&&list.Any(t=>t.Handle!=b.Handle&&SameApp(t,b)))return false;
+            }
+            return true;
+        }
         void ListWindows(MenuItem parent,List<TaskItem> list){
-            var byApp=list.ToLookup(task=>task.Key,StringComparer.OrdinalIgnoreCase);
+            var byApp=list.ToLookup(AppGroup,StringComparer.OrdinalIgnoreCase);
             foreach(var task in list){
                 // Only show individual titles when they distinguish multiple windows.
-                string label=byApp[task.Key].Count()>1?task.Title:task.AppLabel;
+                string label=byApp[AppGroup(task)].Count()>1?task.Title:task.AppLabel;
                 Add(parent,label??task.AppLabel??"Windows","",delegate{
                     if(SameWindow(task))Tasks.Activate(task.Handle,false);
                     else Report(Ui.T("此窗口已关闭。","This window has closed."));
@@ -128,22 +149,23 @@ namespace TideDock {
                 if(SameWindow(active))ShowWindowAsync(active.Handle,Native.IsZoomed(active.Handle)?9:3);
             });
         }
-        internal void SetContext(TaskItem active,string name,List<TaskItem> list){
+        internal void SetContext(TaskItem active,string name,List<TaskItem> list,TaskItem owner=null){
             if(system.Items.Count==0)CommonMenus();
-            SyncIcon(active);
-            if(active!=null)name=active.AppLabel??name;
+            var identity=active??owner;
+            SyncIcon(identity);
+            if(identity!=null)name=identity.AppLabel??name;
             bool sameApp=target==null?active==null:active!=null&&target.Handle==active.Handle&&target.ProcessId==active.ProcessId;
-            if(app.Items.Count>0&&sameApp&&
-                title.Text==name&&tasks.Count==list.Count&&tasks.Zip(list,(a,b)=>a.Handle==b.Handle&&
-                a.ProcessId==b.ProcessId&&a.Key==b.Key&&a.AppLabel==b.AppLabel&&a.Title==b.Title).All(same=>same)&&
-                (active==null||lastMaximized==Native.IsZoomed(active.Handle))){tasks=list;return;}
-            target=active;tasks=list;
+            bool sameMode=(dialogOwner==null)==(owner==null);
+            bool reuse=app.Items.Count>0&&sameApp&&sameMode&&
+                title.Text==name&&SameWindowList(list)&&(active==null||lastMaximized==Native.IsZoomed(active.Handle));
+            target=active;dialogOwner=owner;tasks=list;
+            if(reuse)return;
             title.Text=name;
             app.Items.Clear(); file.Items.Clear(); edit.Items.Clear(); windows.Items.Clear();
             if(active!=null){
                 lastMaximized=Native.IsZoomed(active.Handle);
                 if(SupportsFiles(active.Key))Shortcuts(active);
-                var siblings=list.Where(t=>t.Key==active.Key).ToList();
+                var siblings=list.Where(t=>SameApp(t,active)).ToList();
                 if(siblings.Count>1)ListWindows(app,ordering.Ordered(siblings));
                 else WindowActions(app,active);
                 Rule(app);
@@ -152,6 +174,10 @@ namespace TideDock {
                 },"Alt+F4");
                 WindowActions(windows,active);
                 Rule(windows);
+            }else if(owner!=null){
+                // Keep focus on the dialog. Commands for the document behind it
+                // (including Close, Save and Paste) must not be offered here.
+                Add(app,Ui.T("返回对话框","Return to Dialog"),"\uE72B",RestoreFocus);
             }else{
                 if(name=="TideDock")Add(app,Ui.T("菜单栏设置…","Menu Bar Settings…"),"\uE713",()=>Settings());
                 Add(app,Ui.T("打开文件资源管理器","Open File Explorer"),"\uE8B7",()=>OpenShell("shell:MyComputerFolder"));
