@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.5/TideDock-1.9.5-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.5">v1.9.5 · Release notes</a>
+  <strong><a href="https://github.com/jim5418/TideDock/releases/download/v1.9.6/TideDock-1.9.6-Windows-x64.zip">下载 Windows 版 · Download for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/jim5418/TideDock/releases/tag/v1.9.6">v1.9.6 · Release notes</a>
 </p>
 
 <p align="center">
@@ -56,10 +56,10 @@ Under **程序坞设置 → Menu Bar → 外观 → 系统状态位置** (Settin
 
 ![顶部菜单栏 · TideDock menu bar with the active app, window menus, search and system status](docs/MenuBar.png)
 
-- **左侧**　单击最左侧图标可进入设置或将状态移回底部。当前应用名称旁有「前往」和「窗口」菜单。部分常用应用还提供「文件」「编辑」快捷操作，内容限于 TideDock 支持的命令。
+- **左侧**　单击图标打开 TideDock 菜单。单击应用名称时，单窗口应用直接显示「最小化」「最大化」或「还原」以及「关闭当前窗口」，不再重复显示应用名。多窗口应用按打开顺序列出原始标题，当前窗口用半粗体标出，列表不加勾号。部分应用还提供「文件」和「编辑」快捷操作。
 - **右侧**　放大镜打开 Windows 搜索。单击网络、音量或电量打开 Windows 快捷设置，单击日期或时间打开通知与日历。
 
-- **Left**　Click the leftmost icon to open the TideDock menu. The active app name appears beside **前往** (Go) and **窗口** (Window). For some apps, **文件** (File) and **编辑** (Edit) offer selected shortcuts. TideDock does not mirror every native app menu.
+- **Left**　Click the icon for the TideDock menu. For an app with one window, click its name to see **Minimize**, **Maximize** (or **Restore**) and **Close Current Window**. The menu skips the duplicate app name. With multiple windows, it lists the original titles in opening order and shows the current one in semibold without checkmarks. Some apps also offer **File** and **Edit** shortcuts.
 - **Right**　The magnifying glass opens Windows Search. Click network, volume or battery for Windows Quick Settings, or the date or time for notifications and the calendar.
 
 ### 自动隐藏 · Auto-hide
@@ -81,21 +81,21 @@ In full screen the Dock hides even if you normally keep it visible. Move to the 
 
 ### 颜色与不透明度 · Colors and opacity
 
-**Dock 外观** 和 **Menu Bar** 可分开调色。两者默认「跟随系统」，也可选预设色、打开取色器或输入 HEX 色值。菜单栏默认高 **20 个逻辑像素**，可调至 18–34。不透明度默认 **100%**，可调至 0–100%。程序坞底板默认 **42%**，可调至 10–95%。
+**Dock 外观** 和 **Menu Bar** 可分开调色。两者默认「跟随系统」，也可选预设色、打开取色器或输入 HEX 色值。菜单栏默认高 **20 个逻辑像素**，可调至 18–34。程序坞底板不透明度默认 **42%**，可调至 10–95%。
 
-Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each follows the Windows light or dark theme by default. Pick a swatch, use the color picker or enter a hex code. The menu bar defaults to **20 logical pixels** (18–34) and **100% opacity** (0–100%). Dock opacity defaults to **42%** (10–95%).
+Customize **Dock 外观** (Dock appearance) and **Menu Bar** independently. Each follows the Windows light or dark theme by default. Pick a swatch, use the color picker or enter a hex code. The menu bar defaults to **20 logical pixels** (18–34). Dock opacity defaults to **42%** (10–95%).
 
 **Menu Bar → 外观 → 当前应用图标** 默认开启。切换应用时，左上角的图标和应用名称一起更新。浏览器显示浏览器图标，切换网页不会换成网站图标。回到桌面、读不到图标或关闭选项时，显示 TideDock 波浪标志。单击此处始终打开 TideDock 菜单。
 
-**Menu Bar → 外观 → 跟随当前应用** 默认关闭。开启后，TideDock 优先从当前窗口标题栏中段的一条窄带取色，不会对整个页面取色。切换应用、重新最大化窗口或更换主题时，菜单栏会重新匹配底色、文字明暗和弹出菜单的阴影。回到桌面或无法取色时，菜单栏恢复你选的基础色或系统配色。程序坞保持原色。取色仅在本机内存中完成，不保存图像，也不联网。
+**Menu Bar → 外观 → 跟随顶部背景** 首次安装默认关闭，升级沿用原来的取色开关。开启后，TideDock 从屏幕顶部可见范围最宽的窗口标题栏取色。比如微信小窗浮在最大化的浏览器上，菜单栏仍显示微信图标和名称，底色跟随浏览器。无法取色时使用基础色。取色只在本机进行，不保存图像。
 
-**Menu Bar → 外观 → 底部分隔线** 默认关闭。打开后，菜单栏下沿会显示一条细线。无论是否跟随当前应用，都可以单独开关。
+**窗口不透明度** 和 **桌面不透明度** 可分别调至 0–100%。窗口占据顶边最宽区域时默认 **100%**，升级保留已有值。壁纸占据顶边最宽区域时默认 **0%**，图标和文字仍然可见，壁纸色调仅用于调整文字对比度。两项都独立于取色开关。悬停或用键盘选中桌面滑块可预览，单击旁边的「恢复默认」只重置这一项。**底部分隔线** 默认关闭，可单独开启。
 
 **Menu Bar → Appearance → Active app icon** is on by default. The leftmost icon changes with the app name. Browsers keep their own icon across tabs. On the desktop, when an icon is unavailable, or when the switch is off, the TideDock wave appears. Clicking this spot always opens the TideDock menu.
 
-**Menu Bar → Appearance → Match active app** is off by default. When enabled, TideDock samples only the title bar, starting with a narrow strip near the center. Switching apps, maximizing a window again or changing themes refreshes the menu bar color, text contrast and popup shadows. On the desktop or when sampling is unavailable, the bar uses your selected base color or system theme. Dock colors stay the same. Sampling runs locally in memory, without saving images or using the network.
+**Menu Bar → Appearance → Match top edge** is off on new installs and retains your previous color matching preference on upgrade. TideDock samples the title bar of the window with the widest visible stretch along the top edge. If WeChat floats over a maximized browser, the menu bar shows WeChat’s icon and name but matches the browser’s color. It falls back to the base color when sampling is unavailable. Sampling stays local and saves no images.
 
-**Menu Bar → Appearance → Bottom divider** adds a thin line along the bottom of the menu bar. It is off by default and works independently of **Match active app**.
+**Window opacity** and **Desktop opacity** each range from 0–100%, independent of color matching. Window opacity defaults to **100%** and keeps your previous value on upgrade. When wallpaper covers the widest stretch at the top, desktop opacity defaults to **0%**. Icons and text remain visible. The wallpaper tone only guides text contrast. Hover over the desktop slider or focus it with the keyboard to preview. Click **Reset** beside a slider to reset just that value. **Bottom divider** remains optional and off by default.
 
 <p align="center">
   <img src="docs/MenuSettings.png" width="680" alt="Menu Bar 设置 · Status location, auto-hide, color, opacity and height">
@@ -133,7 +133,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 桌面默认保留一排小图标。打开小窗口后，只要底部仍露出足够的桌面空间，程序坞就会保持显示。前台或后方窗口一旦挡住程序坞所在区域，它就会自动收起。将鼠标移到主屏幕底边中央即可唤出。
 
-1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.5)下载 **`TideDock-1.9.5-Windows-x64.zip`**。
+1. 在[发布页](https://github.com/jim5418/TideDock/releases/tag/v1.9.6)下载 **`TideDock-1.9.6-Windows-x64.zip`**。
 2. 右键选择「全部解压」，存放到准备长期保留的本机文件夹。双击 `TideDock.exe` 启动。默认会暂时隐藏 Windows 任务栏。
 3. 首次手动启动时，若当前程序尚未注册登录自启，TideDock 会询问一次。选择「允许自启」即可开启。选择「暂不开启」、关闭弹窗或按 Esc 都不会开启。
 
@@ -166,7 +166,7 @@ Both **风格与动效 → 点缀色** (Style & motion → Accent) and **Menu Ba
 
 By default, a row of small icons stays visible on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it.
 
-1. Download **`TideDock-1.9.5-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.5).
+1. Download **`TideDock-1.9.6-Windows-x64.zip`** from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.6).
 2. Choose **Extract All** and keep the folder in a permanent local location. Double-click `TideDock.exe`. By default, TideDock temporarily hides the Windows taskbar.
 3. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 

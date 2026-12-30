@@ -113,11 +113,18 @@ namespace TideDock {
         }
         void ListWindows(MenuItem parent,IEnumerable<TaskItem> list,TaskItem active){
             foreach(var task in list){
-                Add(parent,task.Title,task==active?"\uE73E":"",delegate{
+                var entry=Add(parent,task.Title,"",delegate{
                     if(SameWindow(task))Tasks.Activate(task.Handle,false);
                     else Report(Ui.T("此窗口已关闭。","This window has closed."));
                 });
+                if(task==active)((TextBlock)entry.Header).FontWeight=FontWeights.SemiBold;
             }
+        }
+        void WindowActions(MenuItem parent,TaskItem active){
+            Add(parent,Ui.T("最小化","Minimize"),"\uE921",delegate{if(SameWindow(active))ShowWindowAsync(active.Handle,6);});
+            Add(parent,lastMaximized?Ui.T("还原","Restore"):Ui.T("最大化","Maximize"),lastMaximized?"\uE923":"\uE922",delegate{
+                if(SameWindow(active))ShowWindowAsync(active.Handle,Native.IsZoomed(active.Handle)?9:3);
+            });
         }
         internal void SetContext(TaskItem active,string name,List<TaskItem> list){
             if(system.Items.Count==0)CommonMenus();
@@ -134,15 +141,14 @@ namespace TideDock {
             if(active!=null){
                 lastMaximized=Native.IsZoomed(active.Handle);
                 if(SupportsFiles(active.Key))Shortcuts(active);
-                ListWindows(app,ordering.Ordered(list.Where(t=>t.Key==active.Key).ToList()),active);
+                var siblings=list.Where(t=>t.Key==active.Key).ToList();
+                if(siblings.Count>1)ListWindows(app,ordering.Ordered(siblings),active);
+                else WindowActions(app,active);
                 Rule(app);
                 Add(app,Ui.T("关闭当前窗口","Close Current Window"),"\uE8BB",delegate{
                     if(!SameWindow(active)||!DockWindow.RequestWindowClose(active))Report(Ui.T("请在应用内关闭此窗口。","Close this window in the app."));
                 },"Alt+F4");
-                Add(windows,Ui.T("最小化","Minimize"),"\uE921",delegate{if(SameWindow(active))ShowWindowAsync(active.Handle,6);});
-                Add(windows,lastMaximized?Ui.T("还原","Restore"):Ui.T("最大化","Maximize"),lastMaximized?"\uE923":"\uE922",delegate{
-                    if(SameWindow(active))ShowWindowAsync(active.Handle,Native.IsZoomed(active.Handle)?9:3);
-                });
+                WindowActions(windows,active);
                 Rule(windows);
             }else{
                 if(name=="TideDock")Add(app,Ui.T("菜单栏设置…","Menu Bar Settings…"),"\uE713",()=>Settings());

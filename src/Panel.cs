@@ -203,6 +203,22 @@ namespace TideDock
             BindMotion(w,pref,saveMenu,picker,menuStrip);
             WindowControls(w);
             SliderFor(w, "MenuOpacity", pref.MenuOpacity, defaults.MenuOpacity, "0'%'", v => { pref.MenuOpacity = v; saveMenu(); });
+            SliderFor(w, "MenuDesktopOpacity", pref.MenuDesktopOpacity, defaults.MenuDesktopOpacity, "0'%'", v => {
+                pref.MenuDesktopOpacity = v;
+                saveMenu();
+            });
+            // Preview the wallpaper while adjusting this row, including a drag
+            // that leaves the track or a reset performed with the keyboard.
+            var desktopRow = (DockPanel)w.FindName("DesktopOpacityRow");
+            Action previewDesktop = () => menuStrip.PreviewDesktop(desktopRow.IsVisible &&
+                (desktopRow.IsMouseOver || desktopRow.IsMouseCaptureWithin ||
+                 (desktopRow.IsKeyboardFocusWithin && InputManager.Current.MostRecentInputDevice is KeyboardDevice)));
+            desktopRow.MouseEnter += delegate { previewDesktop(); };
+            desktopRow.MouseLeave += delegate { previewDesktop(); };
+            desktopRow.IsMouseCaptureWithinChanged += delegate { previewDesktop(); };
+            desktopRow.IsKeyboardFocusWithinChanged += delegate { previewDesktop(); };
+            desktopRow.IsVisibleChanged += delegate { previewDesktop(); };
+            desktopRow.PreviewKeyDown += delegate { menuStrip.PreviewDesktop(true); };
             // Resizing an appbar reflows every maximized window. During a drag,
             // update the scene only, then reserve the final height on release.
             var height = (Slider)w.FindName("MenuHeight");
@@ -284,6 +300,7 @@ namespace TideDock
                     divider.IsChecked = pref.MenuDivider = defaults.MenuDivider;
                     ((Slider)w.FindName("MenuHeight")).Value = pref.MenuHeight = defaults.MenuHeight;
                     ((Slider)w.FindName("MenuOpacity")).Value = pref.MenuOpacity = defaults.MenuOpacity;
+                    ((Slider)w.FindName("MenuDesktopOpacity")).Value = pref.MenuDesktopOpacity = defaults.MenuDesktopOpacity;
                 }
                 finally { sync = false; }
                 saveMenu();

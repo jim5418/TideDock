@@ -29,13 +29,15 @@ namespace TideDock
             }
         }
 
+        Landscape Print { get { return prints[theme] ?? (prints[theme] = new Landscape(theme)); } }
+        internal Color SkyColor { get { return Print.SkyColor; } }
+
         protected override void OnRender(DrawingContext dc)
         {
             if (RenderSize.Width <= 0 || RenderSize.Height <= 0) return;
-            if (prints[theme] == null) prints[theme] = new Landscape(theme);
             double sx = RenderSize.Width / WidthUnits, sy = RenderSize.Height / HeightUnits;
             dc.PushTransform(new ScaleTransform(sx, sy));
-            prints[theme].Draw(dc, sy / sx);
+            Print.Draw(dc, sy / sx);
             dc.Pop();
         }
 
@@ -107,8 +109,10 @@ namespace TideDock
                 return brush;
             }
 
+            public Color SkyColor { get; private set; }
             void Band(double top, double bottom, params uint[] colours)
             {
+                if (top == 0) SkyColor = Ink(colours[0]);
                 dc.DrawRectangle(Wash(colours), null, new Rect(0, top, WidthUnits, bottom - top));
             }
 

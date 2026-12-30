@@ -80,8 +80,8 @@ namespace TideDock {
         }
         public bool ShouldSerializeLegacyDark(){return false;}
 
-        public const int DefaultMenuHeight=20, DefaultMenuOpacity=100;
-        double height=DefaultMenuHeight,opacity=DefaultMenuOpacity;
+        public const int DefaultMenuHeight=20, DefaultMenuOpacity=100, DefaultMenuDesktopOpacity=0;
+        double height=DefaultMenuHeight,opacity=DefaultMenuOpacity,desktopOpacity=DefaultMenuDesktopOpacity;
         public double MenuHeight {
             get{return height;}
             set{height=value>=18&&value<=34?Math.Round(value):DefaultMenuHeight;}
@@ -89,6 +89,10 @@ namespace TideDock {
         public double MenuOpacity {
             get{return opacity;}
             set{opacity=value>=0&&value<=100?Math.Round(value):DefaultMenuOpacity;}
+        }
+        public double MenuDesktopOpacity {
+            get{return desktopOpacity;}
+            set{desktopOpacity=value>=0&&value<=100?Math.Round(value):DefaultMenuDesktopOpacity;}
         }
     }
 }

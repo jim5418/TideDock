@@ -8,6 +8,12 @@ using System.Windows.Media.Imaging;
 namespace TideDock {
     internal sealed partial class DockWindow {
         static void TestColorPanel(){
+            var range=new Preferences{MenuDesktopOpacity=36.7};
+            Check(range.MenuDesktopOpacity==37&&range.MenuOpacity==100,"desktop opacity rounds independently");
+            foreach(double invalid in new[]{-1.0,101.0,Double.NaN,Double.PositiveInfinity}){
+                range.MenuDesktopOpacity=invalid;
+                Check(range.MenuDesktopOpacity==0,"invalid desktop opacity restores a transparent desktop: "+invalid);
+            }
             var p=SamplePreferences();
             p.MenuBar=true;
             p.ShowVolume=false;
@@ -36,6 +42,7 @@ namespace TideDock {
                 Func<Color> plate=()=>((SolidColorBrush)bar.Resources["Surface"]).Color;
                 var height=(Slider)w.FindName("MenuHeight");
                 var opacity=(Slider)w.FindName("MenuOpacity");
+                var desktop=(Slider)w.FindName("MenuDesktopOpacity");
                 var appIcon=(CheckBox)w.FindName("MenuAppIcon");
                 var sampleIcon=(Image)bar.FindName("ApplicationIcon");
                 var follow=(CheckBox)w.FindName("MenuFollowApp");
@@ -49,9 +56,12 @@ namespace TideDock {
                 Check(appIcon.IsChecked==true&&appIcon.IsEnabled&&(string)appIcon.Content=="当前应用图标"&&labelFits(appIcon),
                     "the active app icon defaults on and fits in the compact appearance header");
                 Check(w.Icon!=null&&sampleIcon.Source==w.Icon,"the menu preview uses the local settings app icon");
-                Check(follow.IsChecked==false&&(string)follow.Content=="跟随当前应用"&&labelFits(follow)&&
+                Check(follow.IsChecked==false&&(string)follow.Content=="跟随顶部背景"&&labelFits(follow)&&
                     ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0,
-                    "app matching is opt-in and visible in the compact menu appearance panel");
+                    "top edge matching is opt-in and visible in the compact menu appearance panel");
+                Check(desktop.Minimum==0&&desktop.Maximum==100&&desktop.Value==0&&desktop.ActualWidth>65&&
+                    !button("ResetMenuDesktopOpacity").IsEnabled&&((TextBlock)w.FindName("MenuDesktopOpacityValue")).Text=="0%",
+                    "desktop opacity defaults to zero and fits the compact panel");
                 Check(divider.IsChecked==false&&divider.IsEnabled&&(string)divider.Content=="底部分隔线"&&labelFits(divider),
                     "the bottom divider is off by default and fits alongside the matching switch");
                 Check(button("MenuCustom").ActualWidth>=28&&height.ActualWidth>65&&height.Minimum==18&&height.Maximum==34,
@@ -63,6 +73,15 @@ namespace TideDock {
                 Check(plate().A==1&&((SolidColorBrush)bar.Resources["Ink"]).Color.A==255&&p.BarOpacity==42,
                     "transparent menu remains hit-testable with solid text and unchanged dock");
                 opacity.Value=50;
+                int beforeDesktop=menu;
+                desktop.Value=75;
+                Check(menu==beforeDesktop+1&&dock==0&&p.MenuDesktopOpacity==75&&p.MenuOpacity==50&&
+                    button("ResetMenuDesktopOpacity").IsEnabled&&((TextBlock)w.FindName("MenuDesktopOpacityValue")).Text=="75%",
+                    "desktop opacity applies only to the menu and preserves window opacity");
+                click("ResetMenuDesktopOpacity");
+                Check(menu==beforeDesktop+2&&p.MenuDesktopOpacity==0&&!button("ResetMenuDesktopOpacity").IsEnabled&&
+                    p.MenuOpacity==50&&p.MenuDark,"desktop opacity reset leaves the window appearance alone");
+                desktop.Value=100;
                 int beforeDrag=menu;
                 height.RaiseEvent(new DragStartedEventArgs(0,0){RoutedEvent=Thumb.DragStartedEvent});
                 height.Value=26;height.Value=23;height.Value=18;
@@ -74,8 +93,8 @@ namespace TideDock {
                 Check(p.MenuHeight==20&&p.MenuOpacity==50&&!button("ResetMenuHeight").IsEnabled,
                     "reset menu height keeps custom opacity");
                 click("ResetMenuOpacity");
-                Check(p.MenuOpacity==100&&plate().A==255&&!button("ResetMenuOpacity").IsEnabled&&p.MenuDark,
-                    "reset menu opacity keeps color");
+                Check(p.MenuOpacity==100&&plate().A==255&&!button("ResetMenuOpacity").IsEnabled&&p.MenuDark&&p.MenuDesktopOpacity==100,
+                    "reset window opacity keeps color and desktop opacity");
                 int before=menu;
                 var hex=(TextBox)w.FindName("ColorHex");
                 click("MenuCustom");hex.Text="#1234G6";
@@ -141,6 +160,8 @@ namespace TideDock {
                     "choosing overlay mode updates only the menu once");
                 before=menu;
                 click("ResetMenu");
+                Check(p.MenuDesktopOpacity==0&&desktop.Value==0&&!button("ResetMenuDesktopOpacity").IsEnabled,
+                    "menu appearance reset restores a transparent desktop");
                 Check(p.MenuAppIcon&&appIcon.IsChecked==true,"menu appearance reset restores the active app icon");
                 Check(!p.MenuFollowApp&&follow.IsChecked==false,"menu appearance reset switches matching off");
                 Check(!p.MenuDivider&&divider.IsChecked==false,"menu appearance reset switches the divider off");
@@ -158,6 +179,7 @@ namespace TideDock {
                     "theme refresh uses automatic colors without changing preferences");
             }finally{w.Close();}
             var english=SamplePreferences();
+            english.MenuDesktopOpacity=43;
             english.MenuAppIcon=false;
             english.Language="en";english.MenuFollowApp=true;english.MenuDivider=true;english.MenuColor="#354361";
             Ui.Initialize(english);
@@ -169,10 +191,14 @@ namespace TideDock {
                 var divider=(CheckBox)w.FindName("MenuDivider");
                 Check(appIcon.IsChecked==false&&(string)appIcon.Content=="Active app icon"&&labelFits(appIcon)&&
                     ((string)appIcon.ToolTip).Contains("TideDock wave"),"English app icon switch fits and restores its value");
-                Check(follow.IsChecked==true&&(string)follow.Content=="Match active app"&&labelFits(follow)&&
+                var desktop=(Slider)w.FindName("MenuDesktopOpacity");
+                Check(desktop.Value==43&&System.Windows.Automation.AutomationProperties.GetName(desktop)=="Desktop opacity"&&
+                    ((string)desktop.ToolTip).Contains("wallpaper")&&((string)((Button)w.FindName("ResetMenuDesktopOpacity")).ToolTip).Contains("0%"),
+                    "English desktop opacity restores its value, label and reset target");
+                Check(follow.IsChecked==true&&(string)follow.Content=="Match top edge"&&labelFits(follow)&&
                     ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0&&
                     ((string)follow.ToolTip).Contains("base color")&&english.MenuColor=="#354361",
-                    "English menu restores the app matching setting and explains the fallback");
+                    "English menu restores top edge matching and explains the fallback");
                 Check(divider.IsChecked==true&&(string)divider.Content=="Bottom divider"&&labelFits(divider)&&
                     ((string)divider.ToolTip).Contains("thin line"),"English divider switch fits and restores its value");
             }finally{w.Close();Ui.Initialize(new Preferences{Language="zh"});}

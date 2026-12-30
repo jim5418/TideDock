@@ -22,7 +22,26 @@ namespace TideDock {
             var restored=parse(Snapshot(adaptive));
             Check(restored.MenuFollowApp&&restored.MenuDivider&&restored.MenuColor=="#212634"&&restored.DockColor=="#352958",
                 "app matching persists independently of both base colors");
+            var upgrade=parse("<Preferences><MenuFollowApp>true</MenuFollowApp><MenuOpacity>67</MenuOpacity></Preferences>");
+            Check(upgrade.MenuDesktopOpacity==0&&upgrade.MenuOpacity==67&&upgrade.MenuFollowApp,
+                "a previous profile gets a transparent desktop and keeps its window opacity and matching choice");
+            upgrade.MenuDesktopOpacity=28;
+            var saved=parse(Snapshot(upgrade));
+            Check(saved.MenuDesktopOpacity==28&&saved.MenuOpacity==67,"the two menu opacity values persist separately");
             var blue=Color.FromRgb(26,71,124);
+            var wall=(IntPtr)1;var browser=(IntPtr)2;var dialog=(IntPtr)3;
+            Check(AppTint.Widest(new[]{browser,browser,dialog,dialog,dialog,browser,browser})==browser,
+                "a small centered foreground dialog cannot recolor the browser behind it");
+            Check(AppTint.Widest(new[]{wall,wall,dialog,wall,wall})==wall&&
+                AppTint.Widest(new[]{dialog,dialog,dialog,browser,browser})==dialog,
+                "a floating app leaves desktop mode only when a window covers the top edge");
+            Check(AppTint.Widest(new[]{browser,browser,wall,wall})==wall&&
+                AppTint.Widest(new[]{IntPtr.Zero,dialog,IntPtr.Zero})==dialog&&
+                AppTint.Widest(new IntPtr[5])==IntPtr.Zero,
+                "split-screen ties choose the center and ignore unknown hit targets");
+            Check(AppTint.Median(new[]{Colors.White,Colors.White,blue,blue,blue},5)==blue&&
+                !AppTint.Median(new[]{blue,blue},2).HasValue,
+                "wallpaper contrast ignores bright outliers and sparse samples");
             var row=new[]{Colors.Black,blue,Colors.White,Color.FromRgb(27,71,124),blue,Colors.Red,
                 Color.FromRgb(25,71,124),blue,blue,Colors.White,Colors.White};
             Check(AppTint.Dominant(row,row.Length)==blue,"title text and button pixels do not pollute a coherent color");
@@ -33,6 +52,9 @@ namespace TideDock {
             Native.Box band;
             Check(AppTint.TitleBand(frame,2,2880,1800,36,out band)&&band.Left>=720&&band.Right<=2220&&
                 band.Top==44&&band.Bottom==62,"200% title sampling excludes side panels, chrome buttons and the document");
+            Check(AppTint.ExpandBand(frame,2880,2,ref band)&&band.Top==44&&band.Bottom==62&&
+                band.Left<720&&band.Right>2220&&band.Right<=2880-276,
+                "an occluded title can use visible side patches without reaching controls or page content");
             var stripe=Enumerable.Repeat(Colors.Black,17).Concat(Enumerable.Repeat(blue,34)).ToArray();
             Check(AppTint.Dominant(stripe,stripe.Length)==blue,"one noisy scanline cannot win over two consistent title rows");
             var narrow=new Native.Box{Left=100,Right=450,Top=0,Bottom=280};

@@ -86,11 +86,23 @@ namespace TideDock {
             }
             Stop();
         }
+        bool showDesktop;
+        internal void PreviewDesktop(bool enabled){
+            if(sample==null||showDesktop==enabled)return;
+            showDesktop=enabled;
+            menu.SetContext(null,enabled?Ui.T("桌面","Desktop"):"TideDock",new System.Collections.Generic.List<TaskItem>());
+            Refresh();
+        }
         internal void Refresh(){
             Stop();
             if(scene.ActualWidth>0)menu.Width=scene.ActualWidth;
             menu.ApplyPreferences();
-            menu.ShowIcon(sampleIcon);
+            if(sample!=null){
+                var art=scene.Children[0] as ThemeScenery;
+                Color? tone=showDesktop&&art!=null?(Color?)art.SkyColor:null;
+                menu.PaintMenu(null,false,showDesktop,tone);
+            }
+            menu.ShowIcon(showDesktop?null:sampleIcon);
             menu.bar.Height=source.MenuHeight;
         }
     }

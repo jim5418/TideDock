@@ -41,9 +41,15 @@ namespace TideDock {
                 Check(glyph.Source==null&&wave.Visibility==Visibility.Visible,"disabling app icons immediately restores the wave");
                 pref.MenuAppIcon=true;m.ApplyPreferences();
                 Check(glyph.Source==packageImage,"reenabling app icons does not need a focus switch");
-                Check(((TextBlock)grid.FindName("ApplicationName")).Text=="ChatGPT"&&
-                    ((TextBlock)((MenuItem)heading("Active").Items[0]).Header).Text==packaged.Title,
-                    "packaged app heading retains the Windows app name and its window entry retains the caption");
+                var appName=(TextBlock)grid.FindName("ApplicationName");
+                Check(appName.Text=="ChatGPT"&&heading("Active").FontWeight==FontWeights.SemiBold&&
+                    ((TextBlock)((MenuItem)heading("Windows").Items[5]).Header).Text==packaged.Title,
+                    "app heading retains the same name and weight while Window keeps the real caption");
+                packaged.Title="ChatGPT";
+                m.SetContext(packaged,packaged.Name,new List<TaskItem>{packaged});
+                Check(heading("Active").Items.Count==4&&heading("Active").Items.Cast<MenuItem>()
+                    .All(item=>!(item.Header is TextBlock)||((TextBlock)item.Header).Text!="ChatGPT"),
+                    "single-window app menu has actions instead of a redundant checked app name");
                 var fake=new TaskItem{Name="Google Chrome",Title="TideDock",Key="chrome",Handle=(IntPtr)11,ProcessId=152};
                 var second=new TaskItem{Name="Google Chrome",Key="chrome",Title="Second",Handle=(IntPtr)12,ProcessId=152};
                 fake.Path=second.Path=@"C:\Apps\Chrome.exe";
@@ -61,6 +67,8 @@ namespace TideDock {
                       heading("Edit").Items.Count>=5,"browser menu has both windows and supported commands");
                 Func<int,string> label=i=>((TextBlock)((MenuItem)heading("Active").Items[i]).Header).Text;
                 Check(label(0)=="TideDock"&&label(1)=="Second","application menu lists newer window last");
+                Check(new[]{heading("Active"),heading("Windows")}.All(h=>h.Items.Cast<MenuItem>()
+                    .All(item=>(string)item.Tag!="\uE73E")),"window titles have no checkmark in either menu");
                 list=new List<TaskItem>{fake,second};
                 order.Observe(list);m.SetContext(second,second.Name,list);
                 Check(glyph.Source==browserImage&&wave.Visibility==Visibility.Collapsed,
@@ -120,7 +128,30 @@ namespace TideDock {
                     "matching a stable color does not allocate a new surface, resize or overwrite preferences");
                 m.PaintMenu(null);
                 Check(m.signals.Dark&&read("Surface").R==33&&grid.Resources["MenuEdge"]==Brushes.Transparent,
-                    "desktop fallback restores original color and shadow");
+                    "an unavailable title color restores the base color and shadow");
+                m.PaintMenu(null,false,true,Colors.White);
+                Check(read("Surface").A==0&&!m.signals.Dark&&read("Ink").R<40&&
+                    ((SolidColorBrush)m.signals.HitFill).Color.A!=0,
+                    "white wallpaper gives the desktop a transparent plate, dark labels and clickable controls");
+                m.PaintMenu(null,false,true,dark);
+                Check(read("Surface").A==0&&m.signals.Dark&&read("Ink")==Colors.White,
+                    "dark wallpaper keeps labels visible at zero opacity");
+                var area=new Size(1440,pref.MenuHeight);
+                grid.Measure(area);grid.Arrange(new Rect(area));grid.UpdateLayout();
+                var scale=VisualTreeHelper.GetDpi(grid).DpiScaleX;
+                int w=(int)Math.Round(area.Width*scale);
+                var clear=new RenderTargetBitmap(w,(int)Math.Round(area.Height*scale),96*scale,96*scale,PixelFormats.Pbgra32);
+                clear.Render(grid);
+                var row=new byte[w*4];
+                clear.CopyPixels(new Int32Rect(0,(int)(2*scale),w,1),row,w*4,0);
+                Check(row[(w/2)*4+3]==0&&row[(int)(10*scale)*4+3]>0&&row[(w-(int)(15*scale))*4+3]>0,
+                    "desktop center renders fully clear while heading and status padding remain hit targets");
+                pref.MenuDesktopOpacity=40;m.ApplyPreferences();
+                Check(read("Surface").A==102&&pref.MenuOpacity==63,
+                    "desktop opacity refreshes without changing window opacity");
+                m.PaintMenu(Colors.Ivory);
+                Check(read("Surface").A==161&&read("Surface").R==255,
+                    "switching back to a window restores regular opacity and color");
                 m.PaintMenu(Colors.White);pref.MenuFollowApp=false;m.ApplyPreferences();
                 Check(read("Surface").B==52&&m.signals.Dark,"turning off app matching restores the original bar immediately");
                 pref.MenuDivider=true;m.ApplyPreferences();

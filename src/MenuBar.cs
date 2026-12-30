@@ -55,6 +55,7 @@ namespace TideDock {
         readonly Action<int> invoke;
         int hover=-1;
         internal bool Dark;
+        internal Brush HitFill=Brushes.Transparent;
         Action<Rect,bool> interaction;
         internal event Action<Rect,bool> Interaction {
             add {interaction+=value;if(hover>=0)InvalidateVisual();}
@@ -103,7 +104,7 @@ namespace TideDock {
             if(interaction!=null)interaction(part<0?Rect.Empty:BoundsFor(part),click);
         }
         protected override void OnRender(DrawingContext d){
-            d.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
+            d.DrawRectangle(HitFill,null,new Rect(RenderSize));
             if(ActualHeight<=4)return;
             double y=ActualHeight*.5;
             int localHover=interaction==null?hover:-1;
@@ -307,17 +308,30 @@ namespace TideDock {
             signals.ResetHover();
             motion.Reset();
             ResetSampling();
-            PaintMenu(pref.MenuFollowApp?matchedColor:null,true);
+            PaintMenu(pref.MenuFollowApp?matchedColor:null,true,desktopSurface,wallpaperTone);
             Fit(Width);
         }
-        Color? matchedColor;
-        internal void PaintMenu(Color? match,bool force=false){
-            if(!force&&matchedColor==match)return;
+        Color? matchedColor,wallpaperTone;
+        bool desktopSurface;
+        static readonly Brush hitFill=BrushOf("01000000");
+        internal void PaintMenu(Color? match,bool force=false,bool desktop=false,Color? wallpaper=null){
+            if(desktop)match=null;
+            if(!force&&matchedColor==match&&desktop==desktopSurface&&wallpaper==wallpaperTone)return;
             matchedColor=match;
+            desktopSurface=desktop;
+            wallpaperTone=wallpaper;
+            double opacity=desktop?pref.MenuDesktopOpacity:pref.MenuOpacity;
             Color color=match??pref.MenuBackground;
-            bool dark=ShellColors.LightInk(color);
+            // Keep the user's color when a desktop tint is requested. Wallpaper
+            // brightness only informs contrast after compositing the surface.
+            var visible=desktop&&wallpaper.HasValue?AppTint.Mix(wallpaper.Value,color,opacity/100):color;
+            bool dark=ShellColors.LightInk(visible);
             bool transition=!force&&IsVisible&&pref.AnimateMenu&&dark==signals.Dark;
             signals.Dark=dark;
+            // Win32 passes clicks through zero-alpha layered-window pixels.
+            // Only the controls need a hit surface, never the empty desktop span.
+            signals.HitFill=desktop&&opacity==0?hitFill:Brushes.Transparent;
+            headings.Background=signals.HitFill;
             signals.InvalidateVisual();
             motion.SetContrast(dark);
             var selected=SelectionBrushes.For(pref.MenuTint,dark);
@@ -335,7 +349,7 @@ namespace TideDock {
             // Draw the optional hairline inside the bar. Neither the AppBar
             // reservation nor the shadow around a popup depends on this setting.
             Color divider=dark?Colors.White:shadow;
-            divider.A=(byte)Math.Round(pref.MenuOpacity*(dark ? .36 : .30));
+            divider.A=(byte)Math.Round(opacity*(dark ? .36 : .30));
             var effect=new System.Windows.Media.Effects.DropShadowEffect{
                 Color=shadow,BlurRadius=12,ShadowDepth=2,Opacity=match.HasValue&&dark?.28:.17
             };
@@ -343,9 +357,7 @@ namespace TideDock {
             bar.Resources["MenuShadow"]=effect;
             bar.Resources["MenuEdge"]=pref.MenuDivider?TidePalette.Ink(divider):Brushes.Transparent;
             bar.Resources["Sheet"]=TidePalette.Ink(sheet);
-            // Keep text, icons and popups opaque. A single alpha step keeps
-            // the layered window clickable even at the transparent endpoint.
-            color.A=(byte)Math.Max(1,Math.Min(255,Math.Round(255*pref.MenuOpacity/100)));
+            color.A=(byte)Math.Max(desktop?0:1,Math.Round(255*opacity/100));
             var surface=new SolidColorBrush(color);
             if(transition){
                 Color start=((SolidColorBrush)bar.Resources["Surface"]).Color;
@@ -455,11 +467,12 @@ namespace TideDock {
             // on this HWND. Only an open menu or flyout should keep it pinned.
             bool show=reveal.Show(pref,desktop,fullScreen,MenuOpen||hold&&IsVisible,dragging,
                 cursor,new Rect(Left,Top,Width,Height),now);
-            if(pref.MenuFollowApp){
-                if(!show||fullScreen||desktop||ownPanel){
-                    if(sampleWindow!=IntPtr.Zero)ResetSampling();
-                    PaintMenu(null);
-                }else if(context&&!dragging)ObserveTint(fg,now);
+            if(!show||fullScreen){
+                if(sampleWindow!=IntPtr.Zero)ResetSampling();
+                PaintMenu(null);
+            }else if(context&&!dragging){
+                if(desktop&&!desktopSurface&&sampleWindow!=fg)PaintMenu(null,false,true);
+                ObserveTint(fg,now,desktop);
             }
             if(!show){
                 if(IsVisible){signals.ResetHover();motion.Reset();Hide();}

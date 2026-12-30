@@ -329,7 +329,7 @@
       </StackPanel>
     </ControlTemplate>
     <Style x:Key="StatusCard" TargetType="RadioButton">
-      <Setter Property="Height" Value="102"/>
+      <Setter Property="Height" Value="94"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Foreground" Value="#425474"/>
       <Setter Property="Template">
@@ -664,7 +664,7 @@
 
             <StackPanel x:Name="MenuPage" Visibility="Collapsed">
               <StackPanel x:Name="MenuLocation">
-              <DockPanel x:Name="MenuLinks" LastChildFill="False" Margin="2,0,0,5">
+              <DockPanel x:Name="MenuLinks" LastChildFill="False" Margin="2,0,0,3">
                 <TextBlock Style="{StaticResource Caption}" Text="系统状态位置" VerticalAlignment="Center" Margin="0"/>
                 <Button x:Name="EditSignals" Content="显示项目  ›" DockPanel.Dock="Right" Height="27" FontSize="12.5" Foreground="{DynamicResource Blue}" Padding="8,0" Background="Transparent" BorderBrush="Transparent"/>
               </DockPanel>
@@ -681,10 +681,10 @@
                           ToolTip="在菜单栏左侧显示当前应用的图标。回到桌面或关闭此选项时显示 TideDock 波浪标志。"/>
               </DockPanel>
               </StackPanel>
-              <Grid x:Name="MenuScene" Height="92" Margin="0,0,0,10" ClipToBounds="True" Background="Transparent"/>
+              <Grid x:Name="MenuScene" Height="92" Margin="0,0,0,8" ClipToBounds="True" Background="Transparent"/>
               <Border x:Name="MenuAppearance" Style="{StaticResource Group}">
                 <StackPanel>
-                  <Grid Height="48">
+                  <Grid Height="42">
                     <TextBlock Text="自动隐藏" VerticalAlignment="Center"/>
                     <Border x:Name="MenuHideModes" HorizontalAlignment="Right" VerticalAlignment="Center"
                             CornerRadius="9" Width="302" Padding="3" Background="#ECF1F8">
@@ -706,25 +706,34 @@
                   </Grid>
                   <Border Style="{StaticResource Rule}"/>
                   <UniformGrid Columns="2">
-                    <CheckBox x:Name="MenuFollowApp" Content="跟随当前应用" MinHeight="40" Margin="0,0,19,0"
-                              ToolTip="菜单栏跟随当前窗口的顶栏配色。回到桌面或无法取色时使用基础颜色。"/>
-                    <CheckBox x:Name="MenuDivider" Content="底部分隔线" MinHeight="40" Margin="19,0,0,0"
+                    <CheckBox x:Name="MenuFollowApp" Content="跟随顶部背景" MinHeight="38" Margin="0,0,19,0"
+                              ToolTip="菜单栏跟随屏幕顶部可见的窗口配色。小窗口未贴顶时，使用背后窗口的颜色。无法取色时使用基础颜色。"/>
+                    <CheckBox x:Name="MenuDivider" Content="底部分隔线" MinHeight="38" Margin="19,0,0,0"
                               ToolTip="在菜单栏下沿显示一条细线。"/>
                   </UniformGrid>
                   <Border Style="{StaticResource Rule}"/>
-                  <DockPanel Height="50">
+                  <DockPanel Height="42">
                     <TextBlock Text="基础颜色" VerticalAlignment="Center"/>
                     <StackPanel x:Name="MenuColors" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                   </DockPanel>
                   <Border Style="{StaticResource Rule}"/>
-                  <DockPanel Height="45">
-                    <TextBlock Style="{StaticResource SliderLabel}" Text="不透明度"/>
+                  <DockPanel Height="39">
+                    <TextBlock Style="{StaticResource SliderLabel}" Text="窗口不透明度"/>
                     <Button x:Name="ResetMenuOpacity" Style="{StaticResource ResetValue}" DockPanel.Dock="Right"/>
                     <TextBlock x:Name="MenuOpacityValue" Style="{StaticResource Number}" DockPanel.Dock="Right"/>
-                    <Slider x:Name="MenuOpacity" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5" AutomationProperties.Name="菜单栏不透明度"/>
+                    <Slider x:Name="MenuOpacity" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5" AutomationProperties.Name="窗口不透明度"
+                            ToolTip="屏幕顶部有窗口时的菜单栏不透明度。"/>
                   </DockPanel>
                   <Border Style="{StaticResource Rule}"/>
-                  <DockPanel Height="45">
+                  <DockPanel x:Name="DesktopOpacityRow" Height="39" Background="Transparent">
+                    <TextBlock Style="{StaticResource SliderLabel}" Text="桌面不透明度"/>
+                    <Button x:Name="ResetMenuDesktopOpacity" Style="{StaticResource ResetValue}" DockPanel.Dock="Right"/>
+                    <TextBlock x:Name="MenuDesktopOpacityValue" Style="{StaticResource Number}" DockPanel.Dock="Right"/>
+                    <Slider x:Name="MenuDesktopOpacity" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5" AutomationProperties.Name="桌面不透明度"
+                            ToolTip="屏幕顶部露出桌面壁纸时的菜单栏不透明度。设为 0% 时仅背景透明，图标和文字仍然可见。"/>
+                  </DockPanel>
+                  <Border Style="{StaticResource Rule}"/>
+                  <DockPanel Height="39">
                     <TextBlock Style="{StaticResource SliderLabel}" Text="菜单栏高度"/>
                     <Button x:Name="ResetMenuHeight" Style="{StaticResource ResetValue}" DockPanel.Dock="Right"/>
                     <TextBlock x:Name="MenuHeightValue" Style="{StaticResource Number}" DockPanel.Dock="Right"/>
@@ -994,7 +1003,7 @@
                     Foreground="White" BorderBrush="{DynamicResource Blue}" MinWidth="103"/>
           </Grid>
           <Button x:Name="ResetMotion" Content="恢复默认动效" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="只重置菜单栏动效"/>
-          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="显示当前应用图标，关闭跟随当前应用和底部分隔线，恢复系统配色、100% 不透明度和默认高度，保留显示位置和自动隐藏设置"/>
+          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="显示当前应用图标，关闭跟随顶部背景和底部分隔线。恢复系统配色、默认高度、窗口不透明度 100% 和桌面不透明度 0%。保留显示位置和自动隐藏设置。"/>
           <Button x:Name="ResetLook" Content="恢复默认外观" HorizontalAlignment="Left" ToolTip="只重置外观页中的设置"/>
           <StackPanel x:Name="StyleTools" Orientation="Horizontal" HorizontalAlignment="Left" Visibility="Collapsed">
             <Button x:Name="ResetStyle" Content="恢复默认风格" Padding="8,0" Width="103" ToolTip="只重置本页，保留收藏和其他设置"/>

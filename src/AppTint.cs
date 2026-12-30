@@ -47,9 +47,56 @@ namespace TideDock {
         }
 
         internal static bool Current(IntPtr hwnd,uint pid){
+            return Tasks.Foreground()==hwnd&&SameOwner(hwnd,pid);
+        }
+        static bool SameOwner(IntPtr hwnd,uint pid){
             uint actual;
-            return hwnd!=IntPtr.Zero&&Tasks.Foreground()==hwnd&&
-                Native.GetWindowThreadProcessId(hwnd,out actual)!=0&&actual==pid;
+            return hwnd!=IntPtr.Zero&&Native.GetWindowThreadProcessId(hwnd,out actual)!=0&&actual==pid;
+        }
+
+        internal struct Edge {
+            public IntPtr Window;
+            public uint Pid;
+            public Native.Box Bounds;
+            public bool Desktop;
+            public bool Same(Edge other){
+                return Window==other.Window&&Pid==other.Pid&&Desktop==other.Desktop&&SameFrame(Bounds,other.Bounds);
+            }
+        }
+        static IntPtr RootAt(int x,int y){
+            var hit=WindowFromPoint(new Native.XY{X=x,Y=y});
+            return hit==IntPtr.Zero?hit:GetAncestor(hit,2); // GA_ROOT, including browser child surfaces
+        }
+        // The left menu follows focus. The background follows visible coverage
+        // along the strip immediately below the bar, even behind a dialog.
+        internal static IntPtr Widest(IntPtr[] roots){
+            IntPtr winner=IntPtr.Zero;
+            int best=0,center=roots.Length/2;
+            for(int i=0;i<roots.Length;i++){
+                int j=center+(i%2==0?i/2:-(i+1)/2);
+                IntPtr root=roots[j];
+                if(root==IntPtr.Zero)continue;
+                int n=0;
+                foreach(var h in roots)if(h==root)n++;
+                if(n>best){winner=root;best=n;}
+                if(best>roots.Length/2)break;
+            }
+            return winner;
+        }
+        internal static Edge TopEdge(double dpi,int barBottom){
+            int width=Native.GetSystemMetrics(0),y=barBottom+(int)Math.Round(4*dpi);
+            if(width<=0||y<0||y>=Native.GetSystemMetrics(1))return new Edge();
+            var roots=new IntPtr[17];
+            for(int i=0;i<roots.Length;i++)roots[i]=RootAt((int)((i+.5)*width/roots.Length),y);
+            var window=Widest(roots);
+            uint pid;
+            Native.Box box;
+            if(window==IntPtr.Zero||Native.GetWindowThreadProcessId(window,out pid)==0||
+                !Tasks.IsWindowVisible(window)||Tasks.IsIconic(window)||Tasks.Cloaked(window)||
+                !Frame(window,out box))return new Edge();
+            string cls=Native.Class(window);
+            if(Fullscreen.Transient(cls))return new Edge();
+            return new Edge{Window=window,Pid=pid,Bounds=box,Desktop=Fullscreen.Desktop(cls)};
         }
 
         // Crop relative to the actual frame before clipping to this monitor.
@@ -69,19 +116,46 @@ namespace TideDock {
         static bool Frame(IntPtr hwnd,out Native.Box box){
             return DwmGetWindowAttribute(hwnd,9,out box,16)==0||Native.GetWindowRect(hwnd,out box);
         }
-        // Only three one-pixel rows, with the middle sampled first. Never
-        // retain window images or include pixels belonging to another window.
-        internal static Color? Read(IntPtr hwnd,uint pid,double dpi,int barBottom){
+        // Wallpaper needs a readable foreground, not a uniform title color.
+        // The median ignores a few bright desktop icons on a dark scene.
+        internal static Color? Median(Color[] samples,int count){
+            if(count<4)return null;
+            Array.Sort(samples,0,count,System.Collections.Generic.Comparer<Color>.Create((a,b)=>
+                (a.R*2126+a.G*7152+a.B*722).CompareTo(b.R*2126+b.G*7152+b.B*722)));
+            return samples[count/2];
+        }
+        internal static bool ExpandBand(Native.Box frame,int screenWidth,double dpi,ref Native.Box band){
+            // A centered floating window may hide almost all of the preferred
+            // middle band. Stay on the same title rows and avoid caption buttons.
+            int left=Math.Max(0,frame.Left+(int)Math.Ceiling(44*dpi));
+            int right=Math.Min(screenWidth,frame.Right-(int)Math.Ceiling(138*dpi));
+            if(right-left<=band.Right-band.Left)return false;
+            band.Left=left;
+            band.Right=right;
+            return true;
+        }
+        internal static Color? Read(Edge edge,double dpi,int barBottom){
+            var hwnd=edge.Window;
             uint affinity;
-            if(!Current(hwnd,pid)||!Tasks.IsWindowVisible(hwnd)||Tasks.IsIconic(hwnd)||Tasks.Cloaked(hwnd)||
-               (GetWindowDisplayAffinity(hwnd,out affinity)&&affinity!=0)||Native.FullScreen(hwnd))return null;
-            Native.Box box,band,after;
-            if(!Frame(hwnd,out box)||!TitleBand(box,dpi,Native.GetSystemMetrics(0),Native.GetSystemMetrics(1),
-                barBottom,out band))return null;
-            int width=band.Right-band.Left;
-            int[] rows={(band.Top+band.Bottom)/2,band.Top,band.Bottom};
-            const int points=17;
+            if(!SameOwner(hwnd,edge.Pid)||(GetWindowDisplayAffinity(hwnd,out affinity)&&affinity!=0)||
+               (!edge.Desktop&&Native.FullScreen(hwnd)))return null;
+            Native.Box band,after;
+            int screen=Native.GetSystemMetrics(0);
+            if(edge.Desktop){
+                int y=barBottom+(int)Math.Round(4*dpi);
+                band=new Native.Box{Left=0,Right=screen,Top=y,Bottom=y};
+            }else if(!TitleBand(edge.Bounds,dpi,screen,Native.GetSystemMetrics(1),barBottom,out band))return null;
+            int[] rows=edge.Desktop?new[]{band.Top}:new[]{(band.Top+band.Bottom)/2,band.Top,band.Bottom};
             var samples=new Color[points*rows.Length];
+            int count=SampleRows(hwnd,band,rows,samples);
+            if(!edge.Desktop&&count<samples.Length/3&&ExpandBand(edge.Bounds,screen,dpi,ref band))
+                count=SampleRows(hwnd,band,rows,samples);
+            if(!SameOwner(hwnd,edge.Pid)||!Frame(hwnd,out after)||!SameFrame(edge.Bounds,after))return null;
+            return edge.Desktop?Median(samples,count):Dominant(samples,count);
+        }
+        const int points=17;
+        static int SampleRows(IntPtr hwnd,Native.Box band,int[] rows,Color[] samples){
+            int width=band.Right-band.Left;
             int count=0;
             using(var strip=new Drawing.Bitmap(width,rows.Length)){
                 using(var g=Drawing.Graphics.FromImage(strip)){
@@ -93,15 +167,13 @@ namespace TideDock {
                         // Tie-break between equal-size patches from the center out.
                         int slot=points/2+(i%2==0?i/2:-(i+1)/2);
                         int x=(int)((slot+.5)*width/points);
-                        var hit=WindowFromPoint(new Native.XY{X=band.Left+x,Y=rows[r]});
-                        if(hit!=hwnd&&GetAncestor(hit,2)!=hwnd)continue;
+                        if(RootAt(band.Left+x,rows[r])!=hwnd)continue;
                         var c=strip.GetPixel(x,r);
                         samples[count++]=Color.FromRgb(c.R,c.G,c.B);
                     }
                 }
             }
-            if(count<=samples.Length/2||!Current(hwnd,pid)||!Frame(hwnd,out after)||!SameFrame(box,after))return null;
-            return Dominant(samples,count);
+            return count;
         }
         internal static bool SameFrame(Native.Box a,Native.Box b){
             return a.Left==b.Left&&a.Top==b.Top&&a.Right==b.Right&&a.Bottom==b.Bottom;
@@ -136,8 +208,10 @@ namespace TideDock {
     }
 
     internal sealed partial class MenuBarWindow {
-        double screenScale=1,nextCheck;
+        double screenScale=1,nextCheck,nextProbe;
         readonly TintSchedule tintSchedule=new TintSchedule();
+        AppTint.Edge lastEdge;
+        uint lastProbeInput;
         int sampleEpoch;
         IntPtr sampleWindow;
         bool sampling;
@@ -145,10 +219,11 @@ namespace TideDock {
         internal void ResetSampling(){
             sampleEpoch++;
             sampleWindow=IntPtr.Zero;
+            lastEdge=new AppTint.Edge();
             tintSchedule.Reset();
-            nextCheck=0;
+            nextCheck=nextProbe=0;
         }
-        void ObserveTint(IntPtr window,double now){
+        void ObserveTint(IntPtr window,double now,bool desktop){
             if(sampleWindow!=window){
                 ResetSampling();
                 sampleWindow=window;
@@ -157,24 +232,51 @@ namespace TideDock {
             nextCheck=now+250;
             Native.Box frame;
             uint pid;
-            if(!Native.GetWindowRect(window,out frame)||Native.GetWindowThreadProcessId(window,out pid)==0||
-               !tintSchedule.Due(now,frame,AppTint.InputTick()))return;
+            if(!Native.GetWindowRect(window,out frame)||Native.GetWindowThreadProcessId(window,out pid)==0)return;
+            uint input=AppTint.InputTick();
+            bool due=tintSchedule.Due(now,frame,input);
+            // A window behind a floating app can move or close without a
+            // foreground change. When idle, check only ownership, never pixels.
+            if(!due&&now<nextProbe&&input==lastProbeInput)return;
+            lastProbeInput=input;
+            nextProbe=now+1800;
+            var previous=lastEdge;
+            bool follow=pref.MenuFollowApp,checkWallpaper=pref.MenuDesktopOpacity<100;
             int epoch=sampleEpoch;
             double scale=screenScale;
             int barBottom=(int)Math.Round((Top+Height)*scale);
             sampling=true;
             ThreadPool.QueueUserWorkItem(delegate{
+                var edge=new AppTint.Edge();
                 Color? result=null;
-                try{result=AppTint.Read(window,pid,scale,barBottom);}
+                bool read=false;
+                try{
+                    if(AppTint.Current(window,pid)){
+                        edge=AppTint.TopEdge(scale,barBottom);
+                        read=edge.Window!=IntPtr.Zero&&(edge.Desktop?checkWallpaper:follow);
+                        if(read&&(due||!edge.Same(previous)))result=AppTint.Read(edge,scale,barBottom);
+                    }
+                }
                 catch(System.ComponentModel.Win32Exception){}
                 catch(ExternalException){}
                 catch(ArgumentException){}
                 if(Dispatcher.HasShutdownStarted)return;
                 Dispatcher.BeginInvoke(DispatcherPriority.Background,(Action)delegate{
                     sampling=false;
-                    if(disposing||epoch!=sampleEpoch||!pref.MenuFollowApp||!IsVisible||MenuOpen||
+                    if(disposing||epoch!=sampleEpoch||!IsVisible||MenuOpen||
                         !AppTint.Current(window,pid))return;
-                    if(tintSchedule.Complete(now,result.HasValue))PaintMenu(result);
+                    bool changed=!edge.Same(previous);
+                    if(!due&&!changed)return;
+                    if(changed){
+                        lastEdge=edge;
+                        tintSchedule.Reset();
+                        tintSchedule.Due(now,frame,input);
+                    }
+                    bool wallpaper=edge.Window==IntPtr.Zero?desktop:edge.Desktop;
+                    bool valid=edge.Window!=IntPtr.Zero&&(!read||result.HasValue);
+                    bool settled=tintSchedule.Complete(now,valid);
+                    if(settled||changed||wallpaper!=desktopSurface)
+                        PaintMenu(wallpaper?null:result,false,wallpaper,wallpaper?result:null);
                 });
             });
         }
