@@ -141,6 +141,17 @@ namespace TideDock {
         // never the Dock, menu bar, popups or other TideDock windows.
         internal TaskItem SettingsWindow;
         readonly Dictionary<string,BitmapSource> images=new Dictionary<string,BitmapSource>(StringComparer.OrdinalIgnoreCase);
+        // The menu and Dock share frozen images on the dispatcher. Use the
+        // precise executable or package path, not a potentially shared basename.
+        internal BitmapSource CachedIcon(string path){
+            BitmapSource icon;
+            return !String.IsNullOrEmpty(path)&&images.TryGetValue(path,out icon)?icon:null;
+        }
+        internal void RememberIcon(string path,BitmapSource icon){
+            if(icon==null||String.IsNullOrEmpty(path))return;
+            if(images.Count>180)images.Clear();
+            images[path]=icon;
+        }
         List<TaskItem> current=new List<TaskItem>();
         Pin lastShortcut;
         string shortcutTarget;
@@ -193,17 +204,16 @@ namespace TideDock {
             if(Pref.ShowDesktop)next.Add(new Entry(new Pin(Ui.T("显示桌面","Show Desktop"),"","#desktop"),2,false));
             // Always keep a way back to settings if everything was removed.
             if(next.Count==0)next.Add(new Entry(new Pin(Ui.T("程序坞设置","Dock Settings"),System.Reflection.Assembly.GetExecutingAssembly().Location,"#settings"),0,false));
-            if(images.Count>180) images.Clear();
             foreach(var e in next) {
                 e.Windows=live.Where(x=>x.Key==e.Key).ToList();
                 if(e.Key=="#start"||e.Key=="#desktop")continue;
                 string src=e.Pin.Path;
                 string id=string.IsNullOrEmpty(src)?e.Key:src;
-                BitmapSource bmp;
-                if(!images.TryGetValue(id,out bmp)) {
+                BitmapSource bmp=CachedIcon(id);
+                if(bmp==null) {
                     try{
                         bmp=AppIcons.Load(src,e.Windows.Count>0?e.Windows[0].Handle:IntPtr.Zero);
-                        if(bmp!=null)images[id]=bmp;
+                        RememberIcon(id,bmp);
                     }catch{}
                 }
                 e.Icon=bmp;

@@ -145,8 +145,9 @@ namespace TideDock {
         public Action Settings, QuitDock, RevealDock, MoveToDock, Failed;
         public Action<string> Report;
         public Action<int> Status;
-        internal MenuBarWindow(Preferences p,WindowOrder order=null){
+        internal MenuBarWindow(Preferences p,WindowOrder order=null,Catalog catalog=null){
             pref=p;
+            iconCatalog=catalog;
             ordering=order??new WindowOrder();
             ShowInTaskbar=false; WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize;
             ShowActivated=false; Topmost=true; AllowsTransparency=true; Background=Brushes.Transparent;
@@ -162,6 +163,9 @@ namespace TideDock {
             bar.Children.Add(signals);
             headings=(Menu)bar.FindName("Headings");
             title=(TextBlock)bar.FindName("ApplicationName");
+            applicationIcon=(Image)bar.FindName("ApplicationIcon");
+            iconInk=(Border)bar.FindName("IconInk");
+            waveMark=(Viewbox)bar.FindName("WaveMark");
             system=Heading("System");app=Heading("Active");file=Heading("File");edit=Heading("Edit");
             places=Heading("Places");windows=Heading("Windows");help=Heading("Help");
             SourceInitialized+=delegate{
@@ -299,6 +303,7 @@ namespace TideDock {
             if(reservation==null)Height=pref.MenuHeight;
             bar.Resources["BarHeight"]=pref.MenuHeight;
             bar.Resources["MenuEdgeHeight"]=1/VisualTreeHelper.GetDpi(bar).DpiScaleY;
+            SyncIcon(target);
             signals.ResetHover();
             motion.Reset();
             ResetSampling();

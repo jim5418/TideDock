@@ -121,6 +121,7 @@ namespace TideDock {
         }
         internal void SetContext(TaskItem active,string name,List<TaskItem> list){
             if(system.Items.Count==0)CommonMenus();
+            SyncIcon(active);
             if(active!=null)name=Entry.RunningName(active,list)??name;
             bool sameApp=target==null?active==null:active!=null&&target.Handle==active.Handle&&target.ProcessId==active.ProcessId;
             if(app.Items.Count>0&&sameApp&&

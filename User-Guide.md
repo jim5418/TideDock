@@ -1,4 +1,4 @@
-# TideDock 1.9.4 User Guide
+# TideDock 1.9.5 User Guide
 
 [简体中文](使用说明.md) · **English** · [Project home](https://github.com/jim5418/TideDock) · [Latest release](https://github.com/jim5418/TideDock/releases/latest)
 
@@ -6,7 +6,7 @@ TideDock is a portable dock for the primary display on Windows 11 x64. The inter
 
 ## First launch
 
-1. Download [`TideDock-1.9.4-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.4/TideDock-1.9.4-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.4).
+1. Download [`TideDock-1.9.5-Windows-x64.zip`](https://github.com/jim5418/TideDock/releases/download/v1.9.5/TideDock-1.9.5-Windows-x64.zip) from the [release page](https://github.com/jim5418/TideDock/releases/tag/v1.9.5).
 2. Right-click the ZIP, select **Extract All**, and choose a dedicated local folder you plan to keep. Leave `TideDock.exe`, `Restore-Taskbar.cmd`, and both guides together in that folder.
 3. Double-click the extracted `TideDock.exe`. On the first manual launch, TideDock asks once about starting at sign-in if this copy is not already registered. Choose **Allow** to enable it. **Not Now**, closing the prompt, or pressing Esc leaves it off.
 4. By default, TideDock temporarily hides the Windows taskbar and keeps a row of small icons on the desktop. The dock stays in place when a small window leaves its area clear. It hides if any window covers that area, even one behind the active window. Move the pointer to the bottom center of the primary display to reveal it. Move across the icons to try magnification.
@@ -39,10 +39,10 @@ Settings opens on the theme gallery. Click a card to preview a theme in Settings
 ## Menu Bar and system status location
 
 1. Right-click an app icon on the dock, choose **程序坞设置…** (Dock settings) and open **Menu Bar** in the sidebar.
-2. The **外观** (Appearance) tab opens by default. Under **系统状态位置** (System status location), choose **顶部菜单栏** (Top menu bar) or **底部程序坞** (Bottom Dock). App icons stay at the bottom. New installations default to the bottom dock. Upgrades preserve your layout.
+2. The **外观** (Appearance) tab opens by default. Under **系统状态位置** (System status location), choose **顶部菜单栏** (Top menu bar) or **底部程序坞** (Bottom Dock). The app launcher stays at the bottom. New installations default to the bottom dock. Upgrades preserve your layout.
 3. Open **显示项目** (Visible items) to toggle the tray, network, volume, battery, date and time. TideDock remembers your switches across layouts and displays the indicators in one location at a time.
 
-**Left side**　Open settings from the TideDock icon or select **将状态移回底部** (Move Status Icons to Dock). Click the app name to pick one of its windows, newest last. Use **前往** (Go) to open common locations and **窗口** (Window) to switch windows. Some apps also have **文件** (File) and **编辑** (Edit) shortcuts. Use the app itself to access its full set of commands.
+**Left side**　Click the leftmost icon to open the TideDock menu or select **将状态移回底部** (Move Status Icons to Dock). Click the app name to pick one of its windows, newest last. Use **前往** (Go) to open common locations and **窗口** (Window) to switch windows. Some apps also have **文件** (File) and **编辑** (Edit) shortcuts. Use the app itself to access its full set of commands.
 
 **Right side**　The magnifying glass opens Windows Search. Tray and status icons open native Windows panels. **日期** (Date) includes the day of the week. **时间** (Time) is a separate switch.
 
@@ -71,11 +71,13 @@ Open **Menu Bar → Appearance → Auto-hide**. Choose **In apps** to keep the b
 
 Both backgrounds follow the Windows light or dark theme by default. On either page, pick a swatch, use the color picker or enter a hex code such as `#20304A`. TideDock chooses light or dark text based on the background. Select **跟随系统** (System) to resume automatic colors for that bar. If you manually enabled a dark dock in an older version, TideDock keeps that choice.
 
+**Menu Bar → Appearance → Active app icon** is on by default. The leftmost icon changes with the app name. Browsers keep their own icon across tabs. On the desktop, when an icon is unavailable, or when the switch is off, the TideDock wave appears. Clicking this spot always opens the TideDock menu.
+
 **Menu Bar → Appearance → Match active app** is off by default. When enabled, TideDock samples only the title bar, starting with a narrow strip near the center. Switching apps, maximizing a window again or changing themes refreshes the menu bar color, text contrast and popup shadows. On the desktop or when sampling is unavailable, the bar uses your selected base color or system theme. Dock colors stay the same. Sampling runs locally in memory, without saving images or using the network.
 
 **Menu Bar → Appearance → Bottom divider** adds a thin line along the bottom of the menu bar. It is off by default and works independently of **Match active app**.
 
-Adjust the menu bar height to change the vertical space around labels and icons. Use 18 for the most compact layout. Opacity is independent and 100% is fully opaque. **恢复菜单栏外观** (Reset appearance) turns off app matching and the divider, then resets color, opacity and height while preserving status location, auto-hide mode and dock settings.
+Adjust the menu bar height to change the vertical space around labels and icons. Use 18 for the most compact layout. Opacity is independent and 100% is fully opaque. **恢复菜单栏外观** (Reset appearance) turns on the active app icon, turns off app matching and the divider, then resets color, opacity and height while preserving status location, auto-hide mode and dock settings.
 
 ## Menu bar effects
 
@@ -143,7 +145,7 @@ While TideDock is running, double-click `TideDock.exe` again or right-click a do
 | --- | --- |
 | 主题画廊 · Theme gallery | Preview, apply or undo a theme, switch back to the regular dock or match the menu bar background. |
 | Dock 外观 · Dock appearance | Background color, opacity, icon size, hover magnification, zoom level and app names. **Reset appearance** (恢复默认外观) resets only this page. |
-| Menu Bar | **外观** (Appearance) controls status location, auto-hide, background, app color matching, bottom divider, opacity and height. **动效** (Effects) controls hover, click and opening effects, accent and intensity. |
+| Menu Bar | **外观** (Appearance) controls status location, auto-hide, background, active app icon, app color matching, bottom divider, opacity and height. **动效** (Effects) controls hover, click and opening effects, accent and intensity. |
 | 风格与动效 · Style & motion | Try backgrounds, colors, and effects. Choose running indicators and title placement, or save a favorite. |
 | 交互 · Interaction | Desktop visibility, auto-hide in apps, hide delay, full-screen edge activation, wheel selection and direction, window previews, and preview delay. Turn off **Preview full windows when hovering over thumbnails** to keep thumbnails without the larger preview. |
 | 显示项目 · Visible items | Toggle individual system status indicators, running apps, running indicators, Start, Show desktop, Downloads and Recycle Bin. |

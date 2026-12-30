@@ -13,6 +13,7 @@ namespace TideDock {
         readonly MenuBarWindow menu;
         readonly Grid scene;
         readonly Preferences source;
+        readonly System.Windows.Media.Imaging.BitmapSource sampleIcon;
         internal MenuStripPreview(Window owner,Grid host,Preferences p){
             scene=host;
             source=p;
@@ -27,6 +28,8 @@ namespace TideDock {
                 Refresh();
             };
             if(host.Name=="MenuScene"){
+                sampleIcon=owner.Icon as System.Windows.Media.Imaging.BitmapSource;
+                menu.SetContext(null,"TideDock",new System.Collections.Generic.List<TaskItem>());
                 sample=new Border{Visibility=Visibility.Collapsed,Width=138,Height=52,CornerRadius=new CornerRadius(8),
                     Padding=new Thickness(10,5,10,5),HorizontalAlignment=HorizontalAlignment.Left,
                     VerticalAlignment=VerticalAlignment.Top,IsHitTestVisible=false};
@@ -87,6 +90,7 @@ namespace TideDock {
             Stop();
             if(scene.ActualWidth>0)menu.Width=scene.ActualWidth;
             menu.ApplyPreferences();
+            menu.ShowIcon(sampleIcon);
             menu.bar.Height=source.MenuHeight;
         }
     }

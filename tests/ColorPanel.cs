@@ -36,6 +36,8 @@ namespace TideDock {
                 Func<Color> plate=()=>((SolidColorBrush)bar.Resources["Surface"]).Color;
                 var height=(Slider)w.FindName("MenuHeight");
                 var opacity=(Slider)w.FindName("MenuOpacity");
+                var appIcon=(CheckBox)w.FindName("MenuAppIcon");
+                var sampleIcon=(Image)bar.FindName("ApplicationIcon");
                 var follow=(CheckBox)w.FindName("MenuFollowApp");
                 var divider=(CheckBox)w.FindName("MenuDivider");
                 Action<bool> match=enabled=>{
@@ -44,6 +46,9 @@ namespace TideDock {
                 };
                 Check(dock+menu==0&&bar.Height==20&&plate().A==255&&button("ResetMenu").Visibility==Visibility.Visible,
                     "opening the Menu Bar page does not apply settings or reserve a screen edge");
+                Check(appIcon.IsChecked==true&&appIcon.IsEnabled&&(string)appIcon.Content=="当前应用图标"&&labelFits(appIcon),
+                    "the active app icon defaults on and fits in the compact appearance header");
+                Check(w.Icon!=null&&sampleIcon.Source==w.Icon,"the menu preview uses the local settings app icon");
                 Check(follow.IsChecked==false&&(string)follow.Content=="跟随当前应用"&&labelFits(follow)&&
                     ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0,
                     "app matching is opt-in and visible in the compact menu appearance panel");
@@ -90,12 +95,18 @@ namespace TideDock {
                 match(false);
                 Check(!p.MenuFollowApp&&menu==before+3&&plate()==p.MenuBackground&&p.MenuColor=="#A9E4D5",
                     "disabling matching restores the selected base color");
+                appIcon.IsChecked=false;
+                appIcon.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,appIcon));
+                Check(sampleIcon.Source==null&&((Viewbox)bar.FindName("WaveMark")).Visibility==Visibility.Visible,
+                    "the appearance preview switches back to the wave immediately");
+                Check(!p.MenuAppIcon&&!p.MenuFollowApp&&menu==before+4&&dock==0&&p.MenuColor=="#A9E4D5",
+                    "turning off the app icon updates only the menu and keeps the base color");
                 divider.IsChecked=true;
                 divider.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,divider));
-                Check(p.MenuDivider&&!p.MenuFollowApp&&menu==before+4&&dock==0&&p.MenuColor=="#A9E4D5",
+                Check(p.MenuDivider&&!p.MenuFollowApp&&menu==before+5&&dock==0&&p.MenuColor=="#A9E4D5",
                     "the divider works independently of app matching and repaints only the menu");
                 match(true);
-                Check(p.MenuDivider&&p.MenuFollowApp,"app matching preserves the divider preference");
+                Check(p.MenuDivider&&p.MenuFollowApp&&!p.MenuAppIcon,"app matching preserves divider and icon preferences");
                 click("EditSignals");
                 Check(((RadioButton)w.FindName("NavItems")).IsChecked==true&&
                     ((TextBlock)w.FindName("LocationHint")).Text.Contains("顶部"),"display items link indicates the current status location");
@@ -130,6 +141,7 @@ namespace TideDock {
                     "choosing overlay mode updates only the menu once");
                 before=menu;
                 click("ResetMenu");
+                Check(p.MenuAppIcon&&appIcon.IsChecked==true,"menu appearance reset restores the active app icon");
                 Check(!p.MenuFollowApp&&follow.IsChecked==false,"menu appearance reset switches matching off");
                 Check(!p.MenuDivider&&divider.IsChecked==false,"menu appearance reset switches the divider off");
                 Check(inApps.IsChecked==true&&p.MenuAutoHide==Preferences.InApps,"appearance reset preserves menu visibility policy");
@@ -146,13 +158,17 @@ namespace TideDock {
                     "theme refresh uses automatic colors without changing preferences");
             }finally{w.Close();}
             var english=SamplePreferences();
+            english.MenuAppIcon=false;
             english.Language="en";english.MenuFollowApp=true;english.MenuDivider=true;english.MenuColor="#354361";
             Ui.Initialize(english);
             w=Panel.CreateWithMenu(english,delegate{dock++;},delegate{},true,delegate{menu++;});
             try{
                 compact(w,780);
+                var appIcon=(CheckBox)w.FindName("MenuAppIcon");
                 var follow=(CheckBox)w.FindName("MenuFollowApp");
                 var divider=(CheckBox)w.FindName("MenuDivider");
+                Check(appIcon.IsChecked==false&&(string)appIcon.Content=="Active app icon"&&labelFits(appIcon)&&
+                    ((string)appIcon.ToolTip).Contains("TideDock wave"),"English app icon switch fits and restores its value");
                 Check(follow.IsChecked==true&&(string)follow.Content=="Match active app"&&labelFits(follow)&&
                     ((ScrollViewer)w.FindName("Scroll")).ScrollableHeight==0&&
                     ((string)follow.ToolTip).Contains("base color")&&english.MenuColor=="#354361",

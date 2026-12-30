@@ -30,7 +30,7 @@ namespace TideDock {
             if(!p.MenuBar){RemoveMenuBar();return;}
             try{
                 if(menuBar==null){
-                    menuBar=new MenuBarWindow(p,windowOrder){
+                    menuBar=new MenuBarWindow(p,windowOrder,catalog){
                         Settings=delegate{
                             Settings();
                             if(panel!=null)((System.Windows.Controls.RadioButton)panel.FindName("NavMenu")).IsChecked=true;

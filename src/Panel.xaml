@@ -675,7 +675,11 @@
                              Margin="5,0" Content="顶部菜单栏" AutomationProperties.Name="顶部菜单栏" ToolTip="顶部菜单栏 · Menu Bar"/>
               </UniformGrid>
 
-              <TextBlock Style="{StaticResource Caption}" Text="菜单栏外观" Margin="2,12,0,7"/>
+              <DockPanel Margin="2,0,0,0" LastChildFill="False">
+                <TextBlock Style="{StaticResource Caption}" Text="菜单栏外观" VerticalAlignment="Center" Margin="0"/>
+                <CheckBox x:Name="MenuAppIcon" Content="当前应用图标" DockPanel.Dock="Right" MinHeight="38" Width="162"
+                          ToolTip="在菜单栏左侧显示当前应用的图标。回到桌面或关闭此选项时显示 TideDock 波浪标志。"/>
+              </DockPanel>
               </StackPanel>
               <Grid x:Name="MenuScene" Height="92" Margin="0,0,0,10" ClipToBounds="True" Background="Transparent"/>
               <Border x:Name="MenuAppearance" Style="{StaticResource Group}">
@@ -990,7 +994,7 @@
                     Foreground="White" BorderBrush="{DynamicResource Blue}" MinWidth="103"/>
           </Grid>
           <Button x:Name="ResetMotion" Content="恢复默认动效" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="只重置菜单栏动效"/>
-          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="关闭跟随当前应用和底部分隔线，恢复系统配色、100% 不透明度和默认高度，保留显示位置和自动隐藏设置"/>
+          <Button x:Name="ResetMenu" Content="恢复菜单栏外观" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="显示当前应用图标，关闭跟随当前应用和底部分隔线，恢复系统配色、100% 不透明度和默认高度，保留显示位置和自动隐藏设置"/>
           <Button x:Name="ResetLook" Content="恢复默认外观" HorizontalAlignment="Left" ToolTip="只重置外观页中的设置"/>
           <StackPanel x:Name="StyleTools" Orientation="Horizontal" HorizontalAlignment="Left" Visibility="Collapsed">
             <Button x:Name="ResetStyle" Content="恢复默认风格" Padding="8,0" Width="103" ToolTip="只重置本页，保留收藏和其他设置"/>

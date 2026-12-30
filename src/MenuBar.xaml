@@ -83,12 +83,20 @@
         Padding="0" FontFamily="Microsoft YaHei UI" FontSize="12.5" IsMainMenu="False">
     <Menu.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Menu.ItemsPanel>
     <MenuItem x:Name="SystemMenu" Style="{StaticResource Heading}" AutomationProperties.Name="TideDock" Padding="7,0">
-      <MenuItem.Header><Viewbox Width="17" Height="16">
-        <Canvas Width="24" Height="24">
-          <Ellipse Canvas.Left="10" Canvas.Top="2.2" Width="6.5" Height="6.5" Fill="{DynamicResource Ink}"/>
-          <Path Fill="{DynamicResource Ink}" Data="M1,15 Q5,7 12,11 T23,9 Q21,18 12,15 Q6,12 1,16Z M2,19 Q6,14 12,17 T22,16 Q19,23 12,20 Q7,17 2,20Z"/>
-        </Canvas>
-      </Viewbox></MenuItem.Header>
+      <MenuItem.Header>
+        <Grid Width="17" Height="16" IsHitTestVisible="False">
+          <Viewbox x:Name="WaveMark">
+            <Canvas Width="24" Height="24">
+              <Ellipse Canvas.Left="10" Canvas.Top="2.2" Width="6.5" Height="6.5" Fill="{DynamicResource Ink}"/>
+              <Path Fill="{DynamicResource Ink}" Data="M1,15 Q5,7 12,11 T23,9 Q21,18 12,15 Q6,12 1,16Z M2,19 Q6,14 12,17 T22,16 Q19,23 12,20 Q7,17 2,20Z"/>
+            </Canvas>
+          </Viewbox>
+          <Image x:Name="ApplicationIcon" Width="16" Height="16" Stretch="Uniform"
+                 SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Border x:Name="IconInk" Width="16" Height="16" Visibility="Collapsed"
+                  Background="{DynamicResource Ink}" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Grid>
+      </MenuItem.Header>
     </MenuItem>
     <MenuItem x:Name="ActiveMenu" Style="{StaticResource Heading}" FontWeight="SemiBold">
       <MenuItem.Header><TextBlock x:Name="ApplicationName" FontFamily="Segoe UI, Microsoft YaHei UI" Text="桌面" TextTrimming="CharacterEllipsis" MaxWidth="178"/></MenuItem.Header>

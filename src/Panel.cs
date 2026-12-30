@@ -171,6 +171,12 @@ namespace TideDock
             };
             picker.Bind("Dock", () => pref.DockColor, () => pref.DockBackground, hex => { pref.DockColor = hex; save(); });
             picker.Bind("Menu", () => pref.MenuColor, () => pref.MenuBackground, hex => { pref.MenuColor = hex; saveMenu(); });
+            var appIcon = (CheckBox)w.FindName("MenuAppIcon");
+            appIcon.IsChecked = pref.MenuAppIcon;
+            appIcon.Click += delegate {
+                pref.MenuAppIcon = appIcon.IsChecked == true;
+                saveMenu();
+            };
             var followApp = (CheckBox)w.FindName("MenuFollowApp");
             followApp.IsChecked = pref.MenuFollowApp;
             followApp.Click += delegate {
@@ -273,6 +279,7 @@ namespace TideDock
                 try
                 {
                     pref.MenuColor = defaults.MenuColor;
+                    appIcon.IsChecked = pref.MenuAppIcon = defaults.MenuAppIcon;
                     followApp.IsChecked = pref.MenuFollowApp = defaults.MenuFollowApp;
                     divider.IsChecked = pref.MenuDivider = defaults.MenuDivider;
                     ((Slider)w.FindName("MenuHeight")).Value = pref.MenuHeight = defaults.MenuHeight;

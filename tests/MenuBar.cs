@@ -12,27 +12,63 @@ namespace TideDock {
             var pref=SamplePreferences();
             pref.MenuBar=true;
             var order=new WindowOrder();
-            var m=new MenuBarWindow(pref,order);
+            var icons=new Catalog(pref);
+            var m=new MenuBarWindow(pref,order,icons);
             try{
                 var grid=m.bar;
                 Func<string,MenuItem> heading=id=>(MenuItem)grid.FindName(id+"Menu");
                 var packaged=new TaskItem{Key="chatgpt",Name="ChatGPT",Title="A conversation title",
                     Path=@"shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App",Handle=(IntPtr)8,ProcessId=80};
+                var glyph=(Image)grid.FindName("ApplicationIcon");
+                var ink=(Border)grid.FindName("IconInk");
+                var wave=(Viewbox)grid.FindName("WaveMark");
+                var systemMenu=heading("System");
+                var settingsCommand=systemMenu.Items[0];
+                var packageImage=BitmapSource.Create(2,1,96,96,PixelFormats.Pbgra32,null,new byte[]{0,0,0,0,0,0,0,255},8);
+                var browserImage=BitmapSource.Create(2,1,96,96,PixelFormats.Pbgra32,null,new byte[]{0,0,0,0,255,56,44,255},8);
+                icons.RememberIcon(packaged.Path,packageImage);
+                Check(glyph.Source==null&&wave.Visibility==Visibility.Visible,"desktop starts with TideDock wave");
                 m.SetContext(packaged,packaged.Name,new List<TaskItem>{packaged});
+                Check(glyph.Source==packageImage&&wave.Visibility==Visibility.Collapsed&&!pref.MenuFollowApp,
+                    "the packaged app icon replaces the wave even with color matching off");
+                m.PaintMenu(Colors.Black);
+                Check(ink.Visibility==Visibility.Visible&&((ImageBrush)ink.OpacityMask).ImageSource==packageImage&&
+                    ink.Background==grid.Resources["Ink"]&&((SolidColorBrush)ink.Background).Color==Colors.White,
+                    "a black mark with transparency keeps its shape and uses light ink on a dark bar");
+                m.PaintMenu(Colors.White);
+                Check(((SolidColorBrush)ink.Background).Color.R<40,"a color change re-inks the same mark without switching apps");
+                pref.MenuAppIcon=false;m.ApplyPreferences();
+                Check(glyph.Source==null&&wave.Visibility==Visibility.Visible,"disabling app icons immediately restores the wave");
+                pref.MenuAppIcon=true;m.ApplyPreferences();
+                Check(glyph.Source==packageImage,"reenabling app icons does not need a focus switch");
                 Check(((TextBlock)grid.FindName("ApplicationName")).Text=="ChatGPT"&&
                     ((TextBlock)((MenuItem)heading("Active").Items[0]).Header).Text==packaged.Title,
                     "packaged app heading retains the Windows app name and its window entry retains the caption");
                 var fake=new TaskItem{Name="Google Chrome",Title="TideDock",Key="chrome",Handle=(IntPtr)11,ProcessId=152};
                 var second=new TaskItem{Name="Google Chrome",Key="chrome",Title="Second",Handle=(IntPtr)12,ProcessId=152};
+                fake.Path=second.Path=@"C:\Apps\Chrome.exe";
                 var list=new List<TaskItem>{second,fake};
                 order.Observe(list);
                 m.SetContext(fake,fake.Name,list);
+                Check(glyph.Source==null&&wave.Visibility==Visibility.Visible,"a missing icon never leaves the previous app visible");
+                icons.RememberIcon(fake.Path.ToLowerInvariant(),browserImage);
+                m.SetContext(fake,fake.Name,list);
+                Check(glyph.Source==browserImage&&systemMenu.Items[0]==settingsCommand,
+                    "a late Dock icon updates an unchanged menu without replacing its settings command");
+                Check(glyph.Visibility==Visibility.Visible&&ink.Visibility==Visibility.Collapsed&&ink.OpacityMask==null,
+                    "a color icon retains its original pixels after a single-color mark");
                 Check(heading("Active").Items.Count==4&&heading("File").Items.Count>=3&&
                       heading("Edit").Items.Count>=5,"browser menu has both windows and supported commands");
                 Func<int,string> label=i=>((TextBlock)((MenuItem)heading("Active").Items[i]).Header).Text;
                 Check(label(0)=="TideDock"&&label(1)=="Second","application menu lists newer window last");
                 list=new List<TaskItem>{fake,second};
                 order.Observe(list);m.SetContext(second,second.Name,list);
+                Check(glyph.Source==browserImage&&wave.Visibility==Visibility.Collapsed,
+                    "different windows of the same browser share the app icon");
+                var other=new TaskItem{Name="Other",Title="Other",Key=fake.Key,Path=@"C:\Other\chrome.exe",Handle=(IntPtr)15,ProcessId=153};
+                m.SetContext(other,other.Name,new List<TaskItem>{other});
+                Check(glyph.Source==null,"matching executable basenames alone cannot supply an icon");
+                m.SetContext(second,second.Name,list);
                 Check(label(0)=="TideDock"&&label(1)=="Second","application menu order survives focus switches");
                 foreach(double width in new[]{1440,960,768,640,540,440,360}){
                     m.Width=width;m.ApplyPreferences();
@@ -47,6 +83,8 @@ namespace TideDock {
                 }
                 m.Width=1440;m.ApplyPreferences();
                 m.SetContext(null,"桌面",list);
+                Check(glyph.Source==null&&wave.Visibility==Visibility.Visible&&systemMenu.Items[0]==settingsCommand,
+                    "returning to the desktop keeps the original icon menu and clears the app icon");
                 Check(heading("File").Visibility==Visibility.Collapsed&&heading("Edit").Visibility==Visibility.Collapsed&&
                     heading("Windows").Items.Count==4,"desktop menu hides inapp shortcuts, retains window list");
                 Check(m.signals.Hit(new Point(15,pref.MenuHeight/2))==MenuSignals.Search,"search has its own hit area");
